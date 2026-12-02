@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "orchestration": {
+      "source": "stablyai/orca",
+      "sourceType": "github",
+      "skillPath": "skills/orchestration/SKILL.md",
+      "computedHash": "bc20668ce7a7898bba95927840711d408836b30825da959c1155d5d547bbc9ca"
+    }
+  }
+}
