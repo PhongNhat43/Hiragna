@@ -1,0 +1,11 @@
+# Software Factory runtime & evidence (generated / local only, never commit)
+.factory/runtime/
+.factory/evidence/
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS metadata
+.DS_Store

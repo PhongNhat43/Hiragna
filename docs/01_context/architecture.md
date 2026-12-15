@@ -1,0 +1,84 @@
+# Kiến trúc hiện tại & hướng retrofit Hiragna
+
+- **Trạng thái tài liệu:** mô tả codebase thực tế tại base `develop` @ `7b36410` (đọc trực tiếp `index.html`, `src/index.html`, danh sách `src/`, `scripts/verify.sh`); H001 không sửa code app.
+
+## 1. Kiến trúc tổng thể
+
+- **Kiểu ứng dụng:** static web app thuần HTML/CSS/JS, không framework, không build tool, không module ES (`type="module"`), không backend/database.
+- **Entry:** `index.html` ở root chỉ redirect bằng `<meta http-equiv="refresh">` sang `src/index.html`.
+- **UI:** toàn bộ màn hình nằm trong `src/index.html`; style tập trung tại `src/style.css` (một stylesheet, có `@media (max-width: 480px)`).
+- **Logic:** các file JS trong `src/` đăng ký sự kiện trong `DOMContentLoaded` và dùng chung global scope; không có đóng gói IIFE/module, không có bundler.
+- **Data:** các object/array hằng số toàn cục trong các file `*Data.js`.
+- **Persistence:** `localStorage`/`sessionStorage` qua `src/progress.js` và trực tiếp trong `src/vocabStudy.js`.
+- **TTS:** Web Speech API (`SpeechSynthesisUtterance`), hàm dùng chung `speakJapanese(text)` khai báo trong `src/quiz.js`; `src/vocabStudy.js` thêm `speakJapaneseSlow(text)`.
+
+## 2. Thứ tự load script (contract bắt buộc)
+
+Trong `src/index.html`, cuối `<body>`:
+
+1. `hiraganaData.js` — `hiraganaData`, `katakanaData`, `kanjiData`, `GROUP_CONFIG`, `QUIZ_TYPE_CONFIG`, `CONTENT_SCOPE_CONFIG`.
+2. `progress.js` — helpers persistence (`localStorage`/`sessionStorage`).
+3. `numberData.js` — `NT_UNIT_PRIMARY`, `NT_UNIT_ALT`, `NT_TENS_PRIMARY`, `numberData`, `NUMBER_LESSONS`.
+4. `lessonsData.js` — `lessonsData` (Minna no Nihongo, 7 bài đầu, lesson → sections → vocabularies).
+5. `vocabData.js` — `VOCAB_DECKS` (dùng `hiraganaData`/`katakanaData`), `VOCAB_MINNA_LESSONS`, `VOCAB_KANJI_INFO`; phụ thuộc `hiraganaData.js` đã load trước.
+6. `quiz.js` — `DIFFICULTY_CONFIG`, `quizState`, `generateQuestion()`, `pickWeighted()`, `validateAnswer()`, `speakJapanese()` và flow Quiz/Flashcard/Weak Review/Progress/Pronunciation Trainer; `vocabStudy.js` gọi `speakJapanese()` nên phải load trước.
+7. `numberTrainer.js` — `ntState`, flow Luyện Số.
+8. `dailyLesson.js` — `dlState`, flow Học Theo Bài.
+9. `vocabStudy.js` — `vsState`, flow Học Từ vựng và điều hướng 6 mục menu chính; phụ thuộc `vocabData.js`, `progress.js`, `quiz.js`.
+
+Đảo thứ tự có thể làm biến/hàm toàn cục `undefined` ngay lúc chạy. Khi retrofit cần giữ contract này hoặc cập nhật đồng thời `src/index.html`, data/logic liên quan và ghi rõ trong ticket (không làm ở H001).
+
+## 3. Module hiện có
+
+| File | Vai trò | Ghi chú / phụ thuộc |
+| :--- | :--- | :--- |
+| `index.html` | Redirect root | `meta refresh` → `src/index.html` |
+| `src/index.html` | Toàn bộ màn hình DOM | Chứa screen 6 mục chính, legacy quiz/flashcard/PT/number/daily/vocab; khai báo `<script>` theo thứ tự contract |
+| `src/style.css` | Toàn bộ CSS | Style cho mọi màn hình, gồm block Vocab Learning (`HIRA-019`) |
+| `src/hiraganaData.js` | Data & config quiz | `hiraganaData`, `katakanaData`, `kanjiData`, `GROUP_CONFIG`, `QUIZ_TYPE_CONFIG`, `CONTENT_SCOPE_CONFIG` |
+| `src/progress.js` | Persistence dùng chung | Progress, weak items, session, item stats, daily lesson progress |
+| `src/quiz.js` | Logic quiz legacy + helper dùng chung | `quizState` closure lớn; cung cấp `speakJapanese`, `pickWeighted` |
+| `src/numberData.js` | Data luyện số | Bảng đơn vị/chục và `NUMBER_LESSONS` |
+| `src/lessonsData.js` | Data Học Theo Bài | `lessonsData`: 7 bài, sections, vocabularies |
+| `src/vocabData.js` | Data Học Từ vựng | `VOCAB_DECKS` (bảng chữ chunk 5), `VOCAB_MINNA_LESSONS` (7 bài × 4 unit × 5–7 từ), `VOCAB_KANJI_INFO` (strokes/radical/meaning) |
+| `src/numberTrainer.js` | Logic luyện số | Học → Luyện → Đảo → Ôn, dùng `speakJapanese` |
+| `src/dailyLesson.js` | Logic Học Theo Bài | Overview → Learn vocab → Practice → Summary |
+| `src/vocabStudy.js` | Logic Học Từ vựng (legacy hiện tại) | ~1.214 dòng trộn state/SRS/sinh câu hỏi/render/điều hướng/6-menu |
+
+## 4. Luồng màn hình chính
+
+- **Trang chính (`mode-selection-screen`):**
+  - Khung 6 mục `.main-menu-btn`: `vocab` mở module Học Từ vựng; 5 mục còn lại mở `placeholder-screen`.
+  - Cụm legacy `#mode-buttons`: Quiz, Flashcard, Ôn Điểm Yếu, Xem Tiến Trình, Luyện Phát Âm, Luyện Số, Học Theo Bài.
+- **Học Từ vựng hiện tại (`vocabStudy.js`):** `vocab-home-screen` → chọn tầng (Hiragana/Katakana/Minna) → `vocab-list-screen` (bài/unit) → danh sách từ → `vocab-detail-screen` (chi tiết từ) / `vocab-learn-screen` (thẻ lật) / `vocab-practice-screen` (luyện 4 dạng) / `vocab-review-screen` (ôn hôm nay) / `vocab-settings-screen`.
+- **Legacy Quiz:** `quiztype-screen` → `scope-screen`/`difficulty-screen` → `group-filter-screen` → `settings-screen` → `main-quiz`; Weak Review đi thẳng vào quiz; Flashcard có màn riêng; Pronunciation Trainer và Number Trainer có cụm màn hình riêng; Daily Lesson có cụm `daily-*-screen`.
+
+## 5. Persistence hiện tại
+
+| Key | Storage | Nội dung / nơi dùng |
+| :--- | :--- | :--- |
+| `hiragna_progress` | localStorage | Aggregate progress Quiz Dashboard (`progress.js`, `quiz.js`) |
+| `hiragna_weak_items` | localStorage | Weak items theo quiz type (`progress.js`) |
+| `hiragna_session` | sessionStorage | Session restore Quiz (`progress.js`, `quiz.js`) |
+| `hiragna_item_stats` | localStorage | Per-item stats adaptive selection (`progress.js`; vocab dùng bucket `vocab`) |
+| `hiragna_daily_lessons` | localStorage | Trạng thái section Học Theo Bài (`progress.js`, `dailyLesson.js`) |
+| `hiragna_vocab_settings` | localStorage | Thiết lập học từ vựng (`vocabStudy.js`) |
+| `hiragna_vocab_srs` | localStorage | Lịch SRS từ vựng hiện tại (`vocabStudy.js`) |
+
+- H001 không đổi bất kỳ key/schema/hành vi persistence nào. Backup/migration và contract SRS mới sẽ thuộc H002 trở đi theo [srs_engine.md](../02_specs/srs_engine.md).
+
+## 6. Rủi ro & điểm dễ vỡ
+
+- `src/quiz.js`: object `quizState` và closure `DOMContentLoaded` lớn; sửa lan dễ regression legacy.
+- `src/hiraganaData.js`: config/data global phụ thuộc load order.
+- `src/index.html`: thứ tự `<script>` và việc mọi màn hình nằm chung một file là contract.
+- `src/progress.js`: key localStorage dùng chung giữa nhiều module; đổi schema ảnh hưởng Quiz/Daily/Vocab.
+- `src/vocabStudy.js` + `src/vocabData.js`: hiện trộn SRS/storage/UI; đây là trọng tâm retrofit nhưng phải giữ legacy flow chạy được cho đến khi thay thế có kiểm chứng.
+
+## 7. Hướng retrofit module Từ vựng Phase 1
+
+- **Nguyên tắc:** retrofit từng phần, không đập toàn bộ; giữ repo/lịch sử, `src/` chạy được, GitHub Pages, khung 6 mục, dữ liệu Minna/Kanji/TTS hiện có; thay dần luồng Từ vựng theo Spec đã chốt.
+- **H001:** chỉ dựng lớp Software Factory (lock/setup/verify), tài liệu context, Spec, backlog, ticket; không sửa code app.
+- **H002 trở đi:** bám [vocab_phase1.md](../02_specs/vocab_phase1.md) và [srs_engine.md](../02_specs/srs_engine.md); H002 khai báo rõ contract dữ liệu/SRS/trạng thái/mốc ngày/múi giờ/quá hạn/giới hạn phiên/chống ghi trùng/cập nhật theo kết quả cuối phiên và migration persistence trước khi retrofit UI.
+- **Giữ tương thích:** các module legacy (`quiz.js`, `numberTrainer.js`, `dailyLesson.js`) và helper dùng chung (`speakJapanese`, `pickWeighted`, `progress.js`) không bị phá; nếu cần tách module mới, khai báo file và điểm nối qua ticket + cập nhật tài liệu này.
+- **Dữ liệu:** Hán Việt/On/Kun/stroke order chỉ hiển thị khi có dữ liệu đã duyệt thật; thiếu thì `null`/`incomplete` và ẩn gọn, không bịa.
