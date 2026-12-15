@@ -5,25 +5,27 @@
 - **ID:** `H001`
 - **Risk:** `A2` (khởi tạo lớp vận hành/docs/setup; không đổi hành vi app, không migration dữ liệu)
 - **Discussion status:** `approved_for_execution`
-- **Status (`status`):** `in_review`
-- **Execution status:** `in_review`
+- **Status (`status`):** `blocked`
+- **Execution status:** `blocked`
 - **Action mode:** `context_load_then_comprehension_check_then_execute`
 - **Required participants:** `Phong` (chốt phạm vi/merge), `Antigravity` (Factory-Lead/Coordinator + Reviewer), `OpenCode` (Builder), `Rika` (review cuối khi cần)
-- **Next action owner:** `Rika/Phong`
-- **Next action:** `Rika review một lần ở cuối (đối chiếu commit_sha trên nhánh feature/h001-init-factory) và trình Phong duyệt merge cuối vào develop; chưa merge/push/tag/xóa nhánh.`
+- **Next action owner:** `Phong`
+- **Next action:** `Cấp quyền SSH/GitHub truy cập git@github.com:PhongNhat43/software-factory.git, sau đó chạy lại ./scripts/setup-worktree.sh và ./scripts/verify.sh trước khi chuyển in_review`
 - **Created at:** `2026-12-15 15:57 Asia/Saigon`
-- **Updated at:** `2026-12-15 16:35 Asia/Saigon`
+- **Updated at:** `2026-12-15 16:40 Asia/Saigon`
 - **Decision owner:** `Phong`
 - **Project repo:** `/Users/protonmn004/Documents/GitHub/Hiragna`
 - **Project base branch:** `develop` @ `7b364107b51d78f7c371eb4b84978cbb574e197c` (không tự merge vào `main`)
 - **Working branch:** `feature/h001-init-factory` (tách từ `develop`, worktree Orca `h001-init-factory`)
 - **Factory repo:** `git@github.com:PhongNhat43/software-factory.git` (private; không ghi token vào lock/file)
-- **Factory local fallback:** `/Users/protonmn004/NhatPhongSama/software-factory` (đang dùng trong `.factory/lock.json` vì SSH publickey chưa chạy; giới hạn ghi tại `docs/01_context/decisions_log.md` và mục Evidence)
+- **Factory source policy:** Chỉ lấy nguồn factory từ GitHub private `git@github.com:PhongNhat43/software-factory.git`; không dùng local fallback; khi GitHub lỗi kết nối/xác thực/quyền thì dừng bước lấy nguồn và báo Phong cấp quyền.
 - **Factory version:** `0.1.0-draft`
 - **Factory commit pin:** `de49e52b9d003d83f3ba23bf4e608fb77083bc35`
 - **Factory kits:** `web-frontend@0.1.0-draft`, `japanese-learning@0.1.0-draft`
 - **Orca Task ID:** `task_a15680e5af42`
 - **Orca Dispatch ID:** `ctx_0b346245bfa8`
+- **Orca correction Task ID:** `task_47929a8ea0fd`
+- **Orca correction Dispatch ID:** `ctx_9a9da9939bd9`
 - **Orca worker session:** `orca_session_id:17d19ee2-d880-48b9-9e21-74b3f2689bf9`
 - **Orca coordinator session:** `orca_session_id:e5ee8cf6-9ca6-478a-a18c-b0eb38883176`
 
@@ -54,6 +56,7 @@ Khởi tạo lớp Software Factory tối thiểu quanh Hiragna để từ H002 
 - `docs/ai` cũ đóng băng tại chỗ trong H001, chỉ đọc legacy; archive/xóa xét riêng sau kiểm kê.
 - Phong chỉ duyệt phạm vi/rủi ro và merge cuối. Antigravity critique → điều phối thi công → verify; Rika review một lần ở cuối; chỉ escalate Gemini khi bất đồng, bảo mật/schema hoặc verify fail lặp.
 - Không evidence commit/merge phụ và không push lần hai nếu không có lý do truy vết thật.
+- **2026-12-15 16:38 — Phong:** Chỉ lấy nguồn factory từ GitHub private `git@github.com:PhongNhat43/software-factory.git`; không dùng local fallback; khi GitHub lỗi kết nối/xác thực/quyền thì dừng bước lấy nguồn và báo Phong cấp quyền.
 
 ## 4. Spec Học Từ Vựng Phase 1 phải đưa vào `docs/02_specs/vocab_phase1.md`
 
@@ -131,16 +134,16 @@ Không tạo folder/file rỗng. Không tạo `docs/04_knowledge/INDEX.md` nếu
 
 ## 10. Acceptance criteria
 
-- [x] Orca Task/Worker H001 được dispatch thật: Task ID `task_a15680e5af42`, Dispatch ID `ctx_0b346245bfa8`, worker session `orca_session_id:17d19ee2-d880-48b9-9e21-74b3f2689bf9`; Run ID không được trả về trong dispatch spec (chưa xác minh, không tự bịa).
-- [x] `.factory/lock.json` pin đúng factory commit `de49e52b9d003d83f3ba23bf4e608fb77083bc35`, Core hash `5615e2a80e4b30e8ec7e840394c022820958f53462545a425836446c7f56010b` và hai kit hash tính từ commit pin bằng `--hash-core`/`--hash-kit`: `web-frontend` `5f9d63bc1f2ee9fd84ab0ef3ba53a56362c98fc0bb22fdf54d04433d34fb82c6`, `japanese-learning` `0aecf3e0978e9fe974bd994df30fff2d578d065eb7fbb7d32e407b38af27fead`.
-- [x] `scripts/setup-worktree.sh` executable, dựng runtime Core + hai kit, chạy lần hai idempotent, `--verify` PASS, sai hash fail rõ.
+- [x] Orca Task/Worker H001 được dispatch thật: Task ID `task_a15680e5af42`, Dispatch ID `ctx_0b346245bfa8`, worker session `orca_session_id:17d19ee2-d880-48b9-9e21-74b3f2689bf9`; correction dispatch Task ID `task_47929a8ea0fd`, Dispatch ID `ctx_9a9da9939bd9`; Run ID không được trả về trong dispatch spec (chưa xác minh, không tự bịa).
+- [x] `.factory/lock.json` pin đúng factory commit `de49e52b9d003d83f3ba23bf4e608fb77083bc35`, `factory_repo` là GitHub private `git@github.com:PhongNhat43/software-factory.git`, Core hash `5615e2a80e4b30e8ec7e840394c022820958f53462545a425836446c7f56010b` và hai kit hash `web-frontend` `5f9d63bc1f2ee9fd84ab0ef3ba53a56362c98fc0bb22fdf54d04433d34fb82c6`, `japanese-learning` `0aecf3e0978e9fe974bd994df30fff2d578d065eb7fbb7d32e407b38af27fead`; hash chưa thể tính lại từ GitHub do SSH bị chặn.
+- [ ] `scripts/setup-worktree.sh` executable, dựng runtime Core + hai kit, chạy lần hai idempotent, `--verify` PASS, sai hash fail rõ — **chưa đạt** vì GitHub SSH trả `Permission denied (publickey)`, không có runtime từ nguồn đạt.
 - [x] `.factory/runtime/` và `.factory/evidence/` không bị Git theo dõi; `.env*` bị ignore (giữ `!.env.example`); `.factory/lock.json` không bị ignore và được commit theo dõi.
 - [x] `AGENTS.md` là bản đồ duy nhất và ghi `docs/ai` legacy chỉ đọc/ngừng dùng.
 - [x] Spec vocab Phase 1 và SRS engine khớp mục 4–5, gồm Cần ôn sớm Thuộc lòng đã chốt.
 - [x] Backlog ghi H001–H005, H002 được phép tách H002a/H002b nếu critique thấy quá lớn.
-- [x] `./scripts/verify.sh` PASS.
+- [ ] `./scripts/verify.sh` PASS — **chưa đạt** vì bước 3 (`setup-worktree.sh --verify`) fail do `.factory/runtime/` không tồn tại khi GitHub SSH bị chặn; các bước kiểm tra tĩnh 1,2,4,5,6 OK.
 - [x] `git status`/diff chỉ gồm Allowed files; không sửa `src/**`, `index.html`, `docs/ai/**`.
-- [x] Ticket dừng `in_review`, `next_action_owner: Rika/Phong` chờ Rika review/Phong duyệt merge cuối; chưa merge/push/tag/xóa nhánh.
+- [ ] Ticket dừng `in_review` chờ Rika review/Phong duyệt merge cuối — hiện chuyển `blocked`, `next_action_owner: Phong` chờ cấp quyền SSH/GitHub; chưa merge/push/tag/xóa nhánh.
 
 ## 11. Discussion Log
 
@@ -178,23 +181,35 @@ Không tạo folder/file rỗng. Không tạo `docs/04_knowledge/INDEX.md` nếu
   - Allowed files cấp phép `docs/03_backlog/BACKLOG.md` và `tickets/H001-init-factory-orca.md` (không tạo `docs/03_tasks/` ngoài danh sách Allowed files, không tạo `docs/04_knowledge/INDEX.md` rỗng).
   - Protected paths: giữ nguyên `src/**`, `index.html`, `docs/ai/**`, `docs/WORKFLOW-GUIDE.md`, `workFlow_main.md`; không commit `.factory/runtime/**`, `.factory/evidence/**`, `.env*`.
 - **Rủi ro phát hiện khi kiểm chứng môi trường:**
-  1. `git ls-remote git@github.com:PhongNhat43/software-factory.git` trả `Permission denied (publickey)`. Trong khi `/Users/protonmn004/NhatPhongSama/software-factory` đang ở đúng commit pin `de49e52b9d003d83f3ba23bf4e608fb77083bc35` (`core_bundle_sha256=5615e2a80e4b30e8ec7e840394c022820958f53462545a425836446c7f56010b`, `web-frontend=5f9d63bc1f2ee9fd84ab0ef3ba53a56362c98fc0bb22fdf54d04433d34fb82c6`, `japanese-learning=0aecf3e0978e9fe974bd994df30fff2d578d065eb7fbb7d32e407b38af27fead`).
+  1. `git ls-remote git@github.com:PhongNhat43/software-factory.git` trả `Permission denied (publickey)`. (Correction 16:38 của Phong đã bãi bỏ phương án local fallback; chỉ dùng nguồn GitHub private.)
   2. Chưa có tài liệu xác nhận cú pháp `orca.yaml` cho local worktree setup hook (Orca repo đang lưu `hookSettings.scripts.setup` ở metadata repo).
   3. Khi Phong duyệt merge `feature/h001-init-factory` vào `develop`, cần dọn/di dời file untracked `tickets/H001-init-factory-orca.md` trên `develop` trước để `git merge` không bị chặn do ghi đè untracked file.
 - **Điều kiện thực thi (không đổi phạm vi/luật/bảo mật/schema):**
-  1. Dùng local fallback `/Users/protonmn004/NhatPhongSama/software-factory` trong `.factory/lock.json` theo đúng mục 1 của ticket, và ghi rõ giới hạn SSH chưa chạy vào `docs/01_context/decisions_log.md` + evidence.
+  1. Dùng `.factory/lock.json` với `factory_repo` là GitHub private `git@github.com:PhongNhat43/software-factory.git`; ghi rõ giới hạn SSH trong `docs/01_context/decisions_log.md` + evidence; không dùng local fallback.
   2. Không đoán/không tạo `orca.yaml`; ghi nhận trạng thái mở vào `decisions_log.md` và evidence.
   3. Worker OpenCode Go chạy trên model ngoài họ Gemini để giữ độc lập `vs_builder`, trên branch `feature/h001-init-factory` tách từ `develop`.
 - **Kế hoạch:** Tạo Item + Run H001 + Task H001 tự chứa → khởi động OpenCode Go worker trong worktree `new-child` từ `develop` (branch `feature/h001-init-factory`) → chờ `worker_done` → Lead review kỹ `.factory/lock.json`, `scripts/verify.sh`, protected paths, diff và chạy lại setup/verify → dừng `in_review` chờ Rika/Phong duyệt merge.
 - **Tiêu chí nghiệm thu:** Khớp 10/10 mục ở phần 10 của ticket này; không mở sẵn H002–H005; không tự merge/push/tag/xóa nhánh.
 
-### 2026-12-15 16:36 Asia/Saigon — OpenCode Go (Builder) — execution report H001
+### 2026-12-15 16:36 Asia/Saigon — OpenCode Go (Builder) — execution report H001 (superseded bởi correction 16:38)
 
-- **Trạng thái:** `in_review`, `next_action_owner: Rika/Phong`.
-- **Đã làm:** Tạo/cập nhật đủ các Allowed files của H001: `tickets/H001-init-factory-orca.md`, `.factory/lock.json`, `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `docs/01_context/{project_overview.md,architecture.md,decisions_log.md}`, `docs/02_specs/{vocab_phase1.md,srs_engine.md}`, `docs/03_backlog/BACKLOG.md`, `scripts/setup-worktree.sh`, `scripts/verify.sh`. Không tạo `orca.yaml`, không tạo `docs/04_knowledge/INDEX.md`, không tạo `docs/03_tasks/`, không sửa `src/**`/`index.html`/`docs/ai/**`.
-- **Bằng chứng chính:** `./scripts/setup-worktree.sh` lần 1 PASS dựng `.factory/runtime/core/` + 2 kit; lần 2 PASS idempotent (`Runtime already up to date and verified`); `--verify` PASS; fail-closed sai `core_bundle_sha256` và sai kit hash đều fail rõ, exit 1, không tạo runtime; `./scripts/verify.sh` PASS; `git diff --name-only develop` sau commit chỉ gồm 13 Allowed files; không có `.factory/runtime/**`, `.factory/evidence/**`, `.env*` nào bị Git theo dõi.
-- **Giới hạn còn lại:** SSH tới `git@github.com:PhongNhat43/software-factory.git` chưa chạy (`Permission denied (publickey)`) nên `.factory/lock.json` dùng local fallback `/Users/protonmn004/NhatPhongSama/software-factory` (điều kiện gỡ ghi tại `docs/01_context/decisions_log.md`); chưa tạo `orca.yaml` do chưa xác nhận schema local setup hook (ghi việc còn mở tại decisions log); Orca Run ID không được trả về trong dispatch spec; `commit_sha` được ghi trong `worker_done`/Orca sau khi commit snapshot này vì ticket không thể tự tham chiếu SHA của chính commit chứa nó.
-- **Đề xuất tiếp theo:** Rika review một lần ở cuối và trình Phong duyệt merge `feature/h001-init-factory` vào `develop`; lưu ý dọn/di dời file untracked `tickets/H001-init-factory-orca.md` trên `develop` trước khi merge để tránh chặn ghi đè; chưa merge/push/tag/xóa nhánh.
+- **Trạng thái ban đầu:** báo `in_review`; bị correction 16:38 của Phong thay thế vì đã dùng nguồn local fallback, không được phép.
+- **Đã làm ban đầu:** Tạo/cập nhật đủ các Allowed files của H001: `tickets/H001-init-factory-orca.md`, `.factory/lock.json`, `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `docs/01_context/{project_overview.md,architecture.md,decisions_log.md}`, `docs/02_specs/{vocab_phase1.md,srs_engine.md}`, `docs/03_backlog/BACKLOG.md`, `scripts/setup-worktree.sh`, `scripts/verify.sh`. Không tạo `orca.yaml`, không tạo `docs/04_knowledge/INDEX.md`, không tạo `docs/03_tasks/`, không sửa `src/**`/`index.html`/`docs/ai/**`.
+- **Bằng chứng bị bãi bỏ:** runtime dựng từ nguồn local fallback đã bị xóa (`rm -rf .factory/runtime`) và không được coi là evidence đạt. Xem correction report bên dưới và mục 12 Evidence.
+- **Đề xuất tiếp theo (cũ):** Rika/Phong review; đã thay bằng trạng thái `blocked` chờ Phong cấp quyền GitHub SSH.
+
+### 2026-12-15 16:38 Asia/Saigon — Phong — chỉ lấy nguồn factory từ GitHub
+
+- **Quyết định:** Chỉ lấy nguồn factory từ GitHub private `git@github.com:PhongNhat43/software-factory.git`; không dùng local fallback.
+- **Khi lỗi:** Khi GitHub lỗi kết nối/xác thực/quyền thì dừng bước lấy nguồn và báo Phong cấp quyền (không thay bằng nguồn khác, không coi runtime dựng từ nguồn khác là evidence đạt).
+- **Áp dụng ngay:** `.factory/lock.json` đổi `factory_repo` về GitHub SSH; xóa runtime dựng từ local; sửa `AGENTS.md`, `docs/01_context/decisions_log.md`, ticket/evidence; thử lại `./scripts/setup-worktree.sh`; nếu GitHub chặn thì cập nhật ticket `blocked`, `next_action_owner: Phong`.
+
+### 2026-12-15 16:40 Asia/Saigon — OpenCode Go (Builder) — correction report H001
+
+- **Trạng thái:** `blocked`, `next_action_owner: Phong`.
+- **Đã làm:** Đổi `.factory/lock.json` `factory_repo` thành `git@github.com:PhongNhat43/software-factory.git` (giữ nguyên version/commit/core hash/2 kit hash); xóa `.factory/runtime/`; bỏ tham chiếu local fallback khỏi `AGENTS.md` và `docs/01_context/decisions_log.md`; ghi quyết định 16:38 của Phong vào decisions log + ticket; chạy thử `./scripts/setup-worktree.sh 2>&1` với nguồn GitHub SSH.
+- **Kết quả:** `./scripts/setup-worktree.sh` fail với `[FAIL] git clone --no-checkout --quiet git@github.com:PhongNhat43/software-factory.git ... failed: git@github.com: Permission denied (publickey).` (EXIT=1); `.factory/runtime/` không tồn tại; dừng bước lấy nguồn, không fallback. `./scripts/verify.sh` fail đúng 1 lỗi ở bước 3 (`Missing runtime directory .../.factory/runtime`) do chưa có runtime từ GitHub; các bước kiểm tra tĩnh 1,2,4,5,6 đều OK; không sửa `verify.sh` để bỏ qua check runtime.
+- **Còn lại:** Phong cấp quyền SSH/GitHub truy cập `git@github.com:PhongNhat43/software-factory.git`; sau đó chạy lại `./scripts/setup-worktree.sh`, kiểm tra idempotent + `--verify`, chạy `./scripts/verify.sh`, cập nhật evidence thực tế từ GitHub rồi mới chuyển `in_review` (`next_action_owner: Rika/Phong`); chưa merge/push/tag/xóa nhánh.
 
 ## 12. Evidence
 
@@ -202,74 +217,38 @@ Không tạo folder/file rỗng. Không tạo `docs/04_knowledge/INDEX.md` nếu
 
 - **Base:** `develop` @ `7b364107b51d78f7c371eb4b84978cbb574e197c` (audit `7b36410`).
 - **Nhánh:** `feature/h001-init-factory` (worktree `/Users/protonmn004/orca/workspaces/Hiragna/h001-init-factory`).
-- **Commit:** snapshot commit trên `feature/h001-init-factory`; SHA thực tế ghi trong `worker_done` và Orca Task `task_a15680e5af42` / Dispatch `ctx_0b346245bfa8`.
+- **Commit:** snapshot correction commit trên `feature/h001-init-factory`; SHA thực tế ghi trong `worker_done` và Orca correction Task `task_47929a8ea0fd` / Dispatch `ctx_9a9da9939bd9`.
 - **Môi trường:** macOS `26.5.1` (arm64-apple-darwin25), GNU bash `3.2.57`, git `2.50.1 (Apple Git-155)`, Python `3.9.6`; không chạy browser/UI trong H001.
-- **Nguồn factory đã pin:** `de49e52b9d003d83f3ba23bf4e608fb77083bc35` tại local fallback `/Users/protonmn004/NhatPhongSama/software-factory` (HEAD local đúng commit pin).
+- **Nguồn factory:** chỉ `git@github.com:PhongNhat43/software-factory.git` (private), pin `de49e52b9d003d83f3ba23bf4e608fb77083bc35`; không dùng local fallback; `.factory/runtime/` không tồn tại.
 
-### 12.2. Hash tính từ đúng commit pin
-
-Các lệnh đã chạy với `scripts/setup-worktree.sh` copy từ `core/templates/project/setup-worktree.template.sh`:
+### 12.2. Kết quả fetch nguồn GitHub SSH (nguyên văn)
 
 ```sh
-./scripts/setup-worktree.sh --hash-core /Users/protonmn004/NhatPhongSama/software-factory de49e52b9d003d83f3ba23bf4e608fb77083bc35
-# 5615e2a80e4b30e8ec7e840394c022820958f53462545a425836446c7f56010b
-./scripts/setup-worktree.sh --hash-kit /Users/protonmn004/NhatPhongSama/software-factory de49e52b9d003d83f3ba23bf4e608fb77083bc35 web-frontend
-# 5f9d63bc1f2ee9fd84ab0ef3ba53a56362c98fc0bb22fdf54d04433d34fb82c6
-./scripts/setup-worktree.sh --hash-kit /Users/protonmn004/NhatPhongSama/software-factory de49e52b9d003d83f3ba23bf4e608fb77083bc35 japanese-learning
-# 0aecf3e0978e9fe974bd994df30fff2d578d065eb7fbb7d32e407b38af27fead
-```
+$ rm -rf .factory/runtime
+$ ./scripts/setup-worktree.sh 2>&1
+[FAIL] git clone --no-checkout --quiet git@github.com:PhongNhat43/software-factory.git /var/folders/rl/hk9bcx4j2yl157nccwkhj47r0000gn/T/sf-fetch-l5onpwv9/factory failed: git@github.com: Permission denied (publickey).
+fatal: Could not read from remote repository.
 
-- Khớp 100% hash kỳ vọng của ticket và đã ghi vào `.factory/lock.json`.
-
-### 12.3. Setup lần 1, idempotent lần 2, `--verify`
-
-```sh
-$ ./scripts/setup-worktree.sh
-[OK]   Runtime provisioned and verified at de49e52b9d003d83f3ba23bf4e608fb77083bc35 (0.1.0-draft).
-EXIT=0
-
-$ ./scripts/setup-worktree.sh
-[OK]   Runtime already up to date and verified at de49e52b9d003d83f3ba23bf4e608fb77083bc35 (0.1.0-draft).
-EXIT=0
-
-$ ./scripts/setup-worktree.sh --verify
-[OK]   Runtime verified against lock (de49e52b9d003d83f3ba23bf4e608fb77083bc35, 2 kit(s)).
-VERIFY_EXIT=0
-```
-
-- Runtime tạo đủ `.factory/runtime/core/` và `.factory/runtime/kits/{web-frontend,japanese-learning}/`; `.factory/runtime/` nằm trong `.gitignore`, không bị Git theo dõi.
-
-### 12.4. Fail-closed khi sai hash (bản copy tạm ngoài repo)
-
-Test trong thư mục tạm `mktemp -d` ngoài repo, chỉ copy `scripts/setup-worktree.sh` + lock sai hash (không chạm `.factory/lock.json`/runtime thật của repo; đã xóa thư mục tạm sau test):
-
-```sh
-# Case 1 — sai core_bundle_sha256 (0000...):
-[FAIL] core_bundle_sha256 mismatch: lock expects 0000000000000000000000000000000000000000000000000000000000000000, computed 5615e2a80e4b30e8ec7e840394c022820958f53462545a425836446c7f56010b
+Please make sure you have the correct access rights
+and the repository exists.
 EXIT=1
-runtime_exists_after_case1=no
-
-# Case 2 — sai bundle_sha256 của kit web-frontend (ffff...):
-[FAIL] bundle_sha256 mismatch for kit 'web-frontend': lock expects ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, computed 5f9d63bc1f2ee9fd84ab0ef3ba53a56362c98fc0bb22fdf54d04433d34fb82c6
-EXIT=1
-runtime_exists_after_case2=no
-
-temp_cleaned=yes
 ```
 
-- Sau test, repo thật vẫn sạch và `./scripts/setup-worktree.sh --verify` PASS lại.
+- Sau lệnh: `.factory/` chỉ còn `lock.json`; `runtime_exists=no` (không có `.factory/runtime/`).
+- Đã dừng ngay bước lấy nguồn theo quyết định 16:38 của Phong; **không fallback** sang local, không coi runtime cũ là evidence.
+- Vì vậy chưa thể chạy `./scripts/setup-worktree.sh` lần 2 (idempotent) hoặc `./scripts/setup-worktree.sh --verify` thành công.
 
-### 12.5. `./scripts/verify.sh`
+### 12.3. `./scripts/verify.sh` (trạng thái blocked do thiếu runtime GitHub)
 
 ```sh
-$ ./scripts/verify.sh
+$ ./scripts/verify.sh 2>&1
 === 1. Required factory files exist & non-empty ===
 [OK]   All required factory files exist, are non-empty and scripts are executable.
 === 2. Validate .factory/lock.json ===
 [OK]   .factory/lock.json is valid JSON and pins exact commit, core hash, 2 kits; no secrets/credentials found.
 === 3. Run setup-worktree.sh --verify ===
-[OK]   Runtime verified against lock (de49e52b9d003d83f3ba23bf4e608fb77083bc35, 2 kit(s)).
-[OK]   setup-worktree.sh --verify PASSED.
+[FAIL] Missing runtime directory: /Users/protonmn004/orca/workspaces/Hiragna/h001-init-factory/.factory/runtime. Run ./scripts/setup-worktree.sh first.
+[FAIL] setup-worktree.sh --verify FAILED.
 === 4. No runtime/evidence/env tracked by Git ===
 [OK]   No .factory/runtime/**, .factory/evidence/** or .env* (except .env.example) is tracked by Git.
 === 5. Check .gitignore factory/runtime/evidence/env rules ===
@@ -281,13 +260,23 @@ $ ./scripts/verify.sh
 === 6. Check internal markdown links ===
 [OK]   Internal markdown links in factory docs/tickets resolve to existing files.
 === Summary ===
-Verify PASSED.
-EXIT=0
+Verify FAILED with 1 error(s).
+VERIFY_EXIT=1
 ```
 
-### 12.6. Phạm vi file & Git
+- Nguyên nhân fail duy nhất: bước 3 `setup-worktree.sh --verify` không có `.factory/runtime/` do GitHub SSH bị chặn; **không sửa `verify.sh`** để bỏ qua check runtime. Các bước kiểm tra tĩnh 1,2,4,5,6 pass.
 
-- **File đã tạo/sửa (13 Allowed files):**
+### 12.4. `.factory/lock.json` & hash pin
+
+- `factory_repo`: `git@github.com:PhongNhat43/software-factory.git`.
+- `factory_version`: `0.1.0-draft`; `factory_commit`: `de49e52b9d003d83f3ba23bf4e608fb77083bc35`.
+- `core_bundle_sha256`: `5615e2a80e4b30e8ec7e840394c022820958f53462545a425836446c7f56010b`.
+- `kits`: `web-frontend@0.1.0-draft` (`5f9d63bc1f2ee9fd84ab0ef3ba53a56362c98fc0bb22fdf54d04433d34fb82c6`), `japanese-learning@0.1.0-draft` (`0aecf3e0978e9fe974bd994df30fff2d578d065eb7fbb7d32e407b38af27fead`).
+- `verify.sh` bước 2 xác nhận lock hợp lệ JSON, đúng pin và không chứa token/credential; do GitHub SSH bị chặn nên chưa tính lại hash trực tiếp từ GitHub trong lượt này.
+
+### 12.5. Phạm vi file & Git
+
+- **File đã tạo/sửa trên nhánh (13 Allowed files, không thêm file ngoài Allowed):**
   - `tickets/H001-init-factory-orca.md`
   - `.factory/lock.json`
   - `.gitignore`
@@ -302,12 +291,12 @@ EXIT=0
   - `scripts/setup-worktree.sh` (executable `755`)
   - `scripts/verify.sh` (executable `755`)
 - **Không có trong diff:** `src/**`, `index.html`, `docs/ai/**`, `docs/WORKFLOW-GUIDE.md`, `workFlow_main.md`, `.claude/**`, `.codex/**`, `orca.yaml`, `docs/04_knowledge/**`, `docs/03_tasks/**`.
-- **Git status/diff:** trước commit chỉ có các Allowed files (modified/untracked); sau commit `git status` sạch, `git diff --name-only develop` đúng danh sách 13 file trên; `.factory/runtime/**` và `.factory/evidence/**` không xuất hiện trong `git ls-files`; `.factory/lock.json` được commit theo dõi.
-- **Bảo mật:** không có token/secret/`.env` trong file commit, lock, log hay evidence.
+- **Git status/diff:** các thay đổi correction chỉ trong các Allowed files (`.factory/lock.json`, `AGENTS.md`, `docs/01_context/decisions_log.md`, `tickets/H001-init-factory-orca.md`); `.factory/runtime/**` và `.factory/evidence/**` không tồn tại/không bị Git theo dõi; `.factory/lock.json` được theo dõi.
+- **Bảo mật:** không có token/secret/`.env` trong file commit, lock, log hay evidence; không dùng local fallback ở bất kỳ file evidence nào.
 
-### 12.7. Giới hạn & việc còn mở
+### 12.6. Giới hạn & việc còn mở (blocked)
 
-1. **Factory repo local fallback:** SSH tới `git@github.com:PhongNhat43/software-factory.git` trả `Permission denied (publickey)`, nên `.factory/lock.json` dùng `/Users/protonmn004/NhatPhongSama/software-factory` đúng commit pin; điều kiện gỡ: cấu hình SSH key đọc được repo remote chuẩn rồi cập nhật lock qua ticket được duyệt.
+1. **GitHub SSH bị chặn:** `git@github.com: Permission denied (publickey)` khi clone `git@github.com:PhongNhat43/software-factory.git`. Cần Phong cấp quyền SSH/GitHub; sau đó chạy lại `./scripts/setup-worktree.sh`, kiểm tra idempotent + `--verify`, chạy `./scripts/verify.sh`, cập nhật evidence thực tế từ GitHub và chuyển `in_review`.
 2. **`orca.yaml`:** chưa xác nhận cú pháp local worktree setup hook nên không tạo/không đoán schema; ghi nhận việc còn mở tại `docs/01_context/decisions_log.md`.
 3. **Orca Run ID:** không có trong dispatch spec; Task/Dispatch/Worker ID đã ghi tại metadata.
-4. **Chưa chạy kiểm thử hành vi app/UI:** đúng phạm vi H001; sẽ thực hiện từ H002 trở đi.
+4. **Chưa chạy kiểm thử hành vi app/UI:** đúng phạm vi H001; sẽ thực hiện từ H002 trở đi sau khi runtime được dựng từ GitHub.

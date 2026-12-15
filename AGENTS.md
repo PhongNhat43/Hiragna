@@ -1,6 +1,6 @@
 # AGENTS.md — Hiragna
 
-> Điểm vào ngắn gọn cho mọi agent làm việc trên repo Hiragna. File này chỉ giữ bản đồ định tuyến, thứ tự đọc và các luật bất biến; không nhồi nội dung Spec dài dòng. Tham chiếu mẫu tại `/Users/protonmn004/NhatPhongSama/software-factory/core/templates/AGENTS.template.md`.
+> Điểm vào ngắn gọn cho mọi agent làm việc trên repo Hiragna. File này chỉ giữ bản đồ định tuyến, thứ tự đọc và các luật bất biến; không nhồi nội dung Spec dài dòng. Tham chiếu mẫu `AGENTS.template.md` trong `.factory/runtime/core/templates/AGENTS.template.md`.
 
 ## 1. Tóm tắt Project
 

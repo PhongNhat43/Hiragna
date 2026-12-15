@@ -32,12 +32,11 @@ Ghi nhận các quyết định đã chốt của Phong và các workaround/gi�
 - **Quyết định:** Phong chỉ duyệt phạm vi/rủi ro và merge cuối. Luồng làm việc: Antigravity (Factory-Lead) critique → điều phối thi công → verify; Rika review một lần ở cuối; chỉ escalate Gemini khi bất đồng, bảo mật/schema hoặc verify fail lặp.
 - **Bổ sung từ critique 16:25:** Không evidence commit/merge phụ và không push lần hai nếu không có lý do truy vết thật.
 
-## 2026-12-15 — Workaround: local fallback cho `factory_repo`
+## 2026-12-15 16:38 — Nguồn factory duy nhất là GitHub private
 
-- **Workaround:** `.factory/lock.json` dùng local fallback `/Users/protonmn004/NhatPhongSama/software-factory` thay vì remote chuẩn `git@github.com:PhongNhat43/software-factory.git`.
-- **Lý do:** `git ls-remote git@github.com:PhongNhat43/software-factory.git` trả `Permission denied (publickey)`; SSH publickey trên máy chưa chạy. Local repo đang ở đúng commit pin `de49e52b9d003d83f3ba23bf4e608fb77083bc35` và hash khớp template.
-- **Phạm vi ảnh hưởng:** Chỉ trường `factory_repo` trong `.factory/lock.json` (và ghi nhận ở ticket/evidence); `factory_version`, `factory_commit`, `core_bundle_sha256`, 2 kit và hash không đổi.
-- **Điều kiện gỡ bỏ:** Cấu hình SSH key đọc được `git@github.com:PhongNhat43/software-factory.git` (clone/fetch commit pin thành công), sau đó cập nhật `factory_repo` về remote chuẩn qua ticket được duyệt và chạy lại setup/verify.
+- **Quyết định của Phong:** Chỉ lấy nguồn factory từ GitHub private `git@github.com:PhongNhat43/software-factory.git`; **không dùng local fallback**.
+- **Hành vi khi lỗi:** Khi GitHub lỗi kết nối/xác thực/quyền thì dừng bước lấy nguồn và báo Phong cấp quyền; không thay thế bằng nguồn local, không coi runtime dựng từ nguồn khác là evidence đạt.
+- **Phạm vi ảnh hưởng:** `.factory/lock.json` trường `factory_repo` dùng đúng SSH URL GitHub private; giữ nguyên `factory_version`, `factory_commit`, `core_bundle_sha256` và 2 kit đã pin. Nếu `.factory/runtime/` chưa dựng được từ GitHub thì dừng ở trạng thái `blocked` chờ Phong cấp quyền SSH/GitHub.
 
 ## 2026-12-15 — Việc còn mở: `orca.yaml` local worktree setup hook
 

@@ -1,5 +1,5 @@
 {
-  "factory_repo": "/Users/protonmn004/NhatPhongSama/software-factory",
+  "factory_repo": "git@github.com:PhongNhat43/software-factory.git",
   "factory_version": "0.1.0-draft",
   "factory_commit": "de49e52b9d003d83f3ba23bf4e608fb77083bc35",
   "core_bundle_sha256": "5615e2a80e4b30e8ec7e840394c022820958f53462545a425836446c7f56010b",
