@@ -141,3 +141,16 @@ Lead chỉ dừng hỏi Phong khi:
 |---|---|---|---|---|
 | 2026-12-16 14:20 +07 | Phong | Duyệt gói một Spec + ba chặng + khung tài nguyên | Rika–Gemini đồng thuận có điều kiện; Phong chốt thực hiện | Lead đọc ticket, preflight và trao đổi Spec với Phong |
 | 2026-12-16 14:30 +07 | Phong & Factory-Lead | Chốt preflight & 4 điểm Spec qua Orca Item #4 (`e37`) | Đóng H001b `done`; map model thật (`Gemini 4 Hydrogen`, `opencode/deepseek-v4.1-flash-free`, `opencode/mimo-v2.6-flash-free`); cho phép commit baseline sạch lên `develop`; chốt `Thuộc lòng >= 14 ngày` (7 ngày là `Đang học`); bỏ màn Cài đặt cũ và nút `Luyện ngay từ này`. | Commit baseline lên `develop`, tách `spec/vocab-feature` viết Spec Markdown và xuất HTML trình Phong Cổng 1 |
+| 2026-12-16 14:40 +07 | Phong & Rika | Review Spec HTML v0.1.0 | Spec đạt khung chính; Phong yêu cầu Lead sửa 4 điểm dưới đây rồi mới duyệt Cổng 1 | Lead sửa Spec Markdown, build lại HTML, báo ngắn |
+| 2026-12-16 14:48 +07 | Phong & Factory-Lead | Chốt Cổng 1 (`SPEC-VOCAB-PILOT` v`0.1.1`) qua Orca Item #4 (`e43`) | Phong duyệt Spec v0.1.1 và cho phép mở `H002`; Lead đã squash-merge `spec/vocab-feature` vào `develop` (`e319e67`), xóa nhánh `spec/vocab-feature`, và tách ticket `tickets/H002-core-data-srs.md`. | Commit cập nhật ticket trên `develop`, dựng worktree `feature/h002` và khởi động Builder OpenCode (`opencode/deepseek-v4.1-flash-free`) |
+
+## 10. Yêu cầu sửa Spec trước Cổng 1
+
+Lead sửa Spec Markdown nguồn, không sửa tay HTML. Sau khi sửa, build lại HTML offline và ghi đường dẫn file Markdown nguồn trên nhánh Spec.
+
+1. **Buổi học:** chốt xử lý khi trả lời sai câu kiểm tra nhanh; chốt nút Buổi học khi bài/nhóm không còn từ Chưa học. Không để Builder tự quyết việc từ sai có chuyển sang Đang học hay không.
+2. **Dạng quiz và đáp án nhiễu:** chốt các dạng câu hỏi dùng trong buổi học/phiên ôn, nguồn lấy đáp án nhiễu, cách tránh đáp án trùng/mơ hồ và trường hợp không đủ đáp án nhiễu.
+3. **Số trên tab Ôn tập:** chốt rõ số đếm gồm từ đến hạn theo lịch và từ Cần ôn sớm trong hàng đợi Hôm nay, hoặc nêu quy tắc khác đã được Phong duyệt.
+4. **Chuẩn hóa romaji và trạng thái duyệt dữ liệu:** chốt cách xử lý trường hợp đặc biệt như `~san`, `no-to`, cách kiểm tra toàn bộ dữ liệu sau chuẩn hóa và điều kiện gắn `approvalStatus`. Không tự gắn toàn bộ dữ liệu hiện có là đã duyệt nếu chưa có kiểm chứng.
+
+Giữ nguyên các phần còn lại của Spec v0.1.0 nếu không mâu thuẫn với bốn điểm trên. Chưa mở Builder trước khi Phong duyệt Spec ở Cổng 1.
