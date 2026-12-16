@@ -77,11 +77,16 @@ test('DATA-01: mọi mục có id duy nhất, đủ trường bắt buộc và g
     assert.ok(item.romaji.trim().length > 0, 'romaji rỗng: ' + item.id);
     assert.ok(typeof item.reading === 'string' && item.reading.length > 0,
       'mất trường reading tương thích: ' + item.id);
-    assert.equal(item.approvalStatus, 'draft', 'mặc định phải là draft: ' + item.id);
+    assert.equal(item.approvalStatus, 'approved', '361 mục đã audit phải approved: ' + item.id);
     assert.ok(Array.isArray(item.kanji));
     assert.ok(item.kanjiDetails === null || typeof item.kanjiDetails === 'object');
   });
   assert.equal(allItems.length, ids.size);
+});
+
+test('DATA-01: cả 361 mục đã audit đều approved và được vào quiz/buổi học', () => {
+  assert.equal(allItems.length, 361);
+  assert.equal(srs.filterApproved(allItems).length, 361);
 });
 
 test('DATA-01: kana không chứa Latin, romaji không chứa ký tự Nhật và không còn "-" trường âm cũ', () => {
@@ -151,7 +156,7 @@ test('DATA-01: bảng chữ Hiragana/Katakana giữ kana = jp và romaji theo d�
     assert.equal(item.kana, kana, 'kana bảng chữ sai: ' + id);
     assert.equal(item.romaji, romaji, 'romaji bảng chữ sai: ' + id);
     assert.equal(item.kanjiDetails, null);
-    assert.equal(item.approvalStatus, 'draft');
+    assert.equal(item.approvalStatus, 'approved');
   });
 });
 
@@ -656,6 +661,24 @@ test('JL-QIZ-01: 3 tầng đáp án nhiễu ưu tiên cùng bài/category trư�
     full.choices.slice().sort(),
     ['Chó', 'Chim', 'Mèo', 'Nước'].sort()
   );
+});
+
+test('JL-QIZ-01: loại ứng viên trùng meaning để meaning_to_jp không có hai đáp án đúng', () => {
+  const target = makeItem({ id: 'm-target', jp: '私', kana: 'わたし', romaji: 'watashi', meaning: 'Tôi' });
+  const synonym = makeItem({ id: 'm-syn', jp: '僕', kana: 'ぼく', romaji: 'boku', meaning: ' tôi ' });
+  const other1 = makeItem({ id: 'm-o1', jp: 'あなた', kana: 'あなた', romaji: 'anata', meaning: 'Bạn', kanji: [] });
+  const other2 = makeItem({ id: 'm-o2', jp: '学生', kana: 'がくせい', romaji: 'gakusei', meaning: 'Học sinh', kanji: ['学', '生'] });
+  const pool = [target, synonym, other1, other2];
+
+  const tiers = srs.buildDistractorTiers(target, pool);
+  assert.ok(!tiers[0].some(candidate => candidate.id === 'm-syn'),
+    'ứng viên cùng nghĩa phải bị loại khỏi tầng nhiễu');
+
+  const question = srs.buildQuestion(target, pool, { type: 'meaning_to_jp', maxChoices: 4, random: () => 0 });
+  assert.equal(question.prompt, 'Tôi');
+  assert.equal(question.choices.length, 3);
+  assert.ok(question.choices.includes('私 (わたし)'));
+  assert.ok(!question.choices.includes('僕 (ぼく)'), 'không được có đáp án đồng nghĩa thứ hai');
 });
 
 test('JL-QIZ-01: loại đáp án trùng/đồng nghĩa, mỗi câu chỉ 1 đáp án đúng', () => {

@@ -20,7 +20,7 @@ Trong `src/index.html`, cuối `<body>`:
 2. `progress.js` — helpers persistence (`localStorage`/`sessionStorage`).
 3. `numberData.js` — `NT_UNIT_PRIMARY`, `NT_UNIT_ALT`, `NT_TENS_PRIMARY`, `numberData`, `NUMBER_LESSONS`.
 4. `lessonsData.js` — `lessonsData` (Minna no Nihongo, 7 bài đầu, lesson → sections → vocabularies).
-5. `vocabData.js` — `VOCAB_DECKS` (dùng `hiraganaData`/`katakanaData`), `VOCAB_MINNA_LESSONS`, `VOCAB_KANJI_INFO`; chuẩn hóa thêm `kana`, `romaji`, `kanjiDetails`, `approvalStatus` (mặc định `draft`) và export `window.HiragnaVocabData`; phụ thuộc `hiraganaData.js` đã load trước.
+5. `vocabData.js` — `VOCAB_DECKS` (dùng `hiraganaData`/`katakanaData`), `VOCAB_MINNA_LESSONS`, `VOCAB_KANJI_INFO`; chuẩn hóa thêm `kana`, `romaji`, `kanjiDetails`, `approvalStatus` (`approved` sau khi Lead đối chiếu audit) và export `window.HiragnaVocabData`; phụ thuộc `hiraganaData.js` đã load trước.
 6. `vocabSrs.js` — engine SRS thuần (`window.HiragnaVocabSrs`): mốc ngày địa phương, thang `1/3/7/14/30`, hạ bậc, Cần ôn sớm, hàng đợi Hôm nay, `dueQueueCount`, commit phiên idempotent, quiz + đáp án nhiễu 3 tầng.
 7. `vocabStorage.js` — storage v2 (`window.HiragnaVocabStorage`): `localStorage["hiragna_vocab_state_v2"]` (`schemaVersion: 2`), reset 3 key học từ vựng cũ, fallback khi JSON hỏng; phụ thuộc `vocabSrs.js`.
 8. `quiz.js` — `DIFFICULTY_CONFIG`, `quizState`, `generateQuestion()`, `pickWeighted()`, `validateAnswer()`, `speakJapanese()` và flow Quiz/Flashcard/Weak Review/Progress/Pronunciation Trainer; `vocabStudy.js` gọi `speakJapanese()` nên phải load trước.
@@ -42,7 +42,7 @@ Trong `src/index.html`, cuối `<body>`:
 | `src/quiz.js` | Logic quiz legacy + helper dùng chung | `quizState` closure lớn; cung cấp `speakJapanese`, `pickWeighted` |
 | `src/numberData.js` | Data luyện số | Bảng đơn vị/chục và `NUMBER_LESSONS` |
 | `src/lessonsData.js` | Data Học Theo Bài | `lessonsData`: 7 bài, sections, vocabularies |
-| `src/vocabData.js` | Data Học Từ vựng | `VOCAB_DECKS` (bảng chữ chunk 5), `VOCAB_MINNA_LESSONS` (7 bài × 4 unit × 5–7 từ), `VOCAB_KANJI_INFO` (strokes/radical/meaning); mỗi item có thêm `kana`, `romaji`, `kanjiDetails`, `approvalStatus` (`draft`), `tier`/`lessonId`/`unitId` |
+| `src/vocabData.js` | Data Học Từ vựng | `VOCAB_DECKS` (bảng chữ chunk 5), `VOCAB_MINNA_LESSONS` (7 bài × 4 unit × 5–7 từ), `VOCAB_KANJI_INFO` (strokes/radical/meaning); mỗi item có thêm `kana`, `romaji`, `kanjiDetails`, `approvalStatus` (`approved`), `tier`/`lessonId`/`unitId` |
 | `src/vocabSrs.js` | SRS engine thuần (H002) | UMD-lite `HiragnaVocabSrs`; không chạm DOM/storage; đơn vị test bằng `node --test` |
 | `src/vocabStorage.js` | Storage v2 + reset legacy (H002) | UMD-lite `HiragnaVocabStorage`; quản lý `hiragna_vocab_state_v2`, reset `hiragna_vocab_srs`/`hiragna_vocab_settings`/bucket `vocab`; phụ thuộc `vocabSrs.js` |
 | `src/numberTrainer.js` | Logic luyện số | Học → Luyện → Đảo → Ôn, dùng `speakJapanese` |

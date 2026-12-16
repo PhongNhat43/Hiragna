@@ -471,7 +471,7 @@ const VOCAB_KANJI_INFO = {
 // - `romaji`: phiên âm Hepburn; trường âm Katakana lặp nguyên âm (`nooto`, `boorupen`).
 // - `kanjiDetails`: map Kanji → { hanViet, on, kun, strokes, radical, strokeOrder };
 //   trường chưa có dữ liệu thật để `null`, không tự bịa.
-// - `approvalStatus`: mặc định `draft` cho tới khi Lead đối chiếu bảng audit H002.
+// - `approvalStatus`: đã được Lead đối chiếu bảng audit H002 nên chuyển `approved`.
 // - `tier` / `lessonId` / `unitId`: ngữ cảnh bài để xếp tầng đáp án nhiễu ở vocabSrs.js.
 
 // Mục cần ghi đè `kana` vì dữ liệu cũ đọc bằng Latin hoặc cần giữ `～` full-width.
@@ -614,7 +614,7 @@ function _vocabNormalizeItem(item, tier, lessonId, unitId) {
   item.kana = kana;
   item.romaji = romaji;
   item.kanjiDetails = _vocabBuildKanjiDetails(item.kanji);
-  item.approvalStatus = 'draft';
+  item.approvalStatus = 'approved';
   item.tier = tier;
   item.lessonId = lessonId;
   item.unitId = unitId;

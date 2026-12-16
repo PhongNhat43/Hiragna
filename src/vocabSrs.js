@@ -394,6 +394,9 @@
       // Cùng mặt chữ/cách đọc với đáp án đúng = đồng nghĩa gây nhiều đáp án đúng → loại.
       if (normalizeCompareText(candidate.jp) === itemJp) return;
       if (itemKana && normalizeCompareText(candidate.kana || '') === itemKana) return;
+      // Cùng nghĩa với từ đúng sẽ thành đáp án đúng thứ hai ở dạng `meaning_to_jp` → loại.
+      if (item.meaning && candidate.meaning
+        && normalizeCompareText(candidate.meaning) === normalizeCompareText(item.meaning)) return;
       const sameCategory = candidate.category === item.category;
       if (sameCategory && candidate.lessonId === item.lessonId) tiers[0].push(candidate);
       else if (sameCategory) tiers[1].push(candidate);
