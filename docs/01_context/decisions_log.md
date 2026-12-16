@@ -50,3 +50,13 @@ Ghi nhận các quyết định đã chốt của Phong và các workaround/gi�
 - **Mô hình nhánh/cổng áp dụng:** Lead ở worktree bền vững checkout `develop`; Spec nháp trên `spec/<id>` chỉ gộp gọn vào `develop` sau khi Phong duyệt Cổng 1; Builder dùng `feature/<id>` tách từ `develop` đã có Spec chuẩn; Phong nghiệm thu Cổng 2 trước khi merge `feature/*` vào `develop`; `main`/GitHub Pages là mốc phát hành riêng do Phong quyết. Ticket là kênh truyền đạt chính thức giữa Rika/Gemini, Phong và Factory-Lead.
 - **Ngoại lệ phê duyệt trong H001b (Phong, 2026-12-16 13:34 +07, Orca Item #3):** Cho phép sửa `scripts/verify.sh` trong phạm vi H001b, **chỉ cập nhật khối `EXPECTED` (dòng 63–71)** sang `0.2.0-draft`/`f4a673170e72334a51826c81465f9e5b88a746b8`/3 hash mới; giữ nguyên toàn bộ logic kiểm tra khác và không đổi `scripts/setup-worktree.sh`. Đây là ngoại lệ được ghi minh bạch, không phải thay đổi luật `protected_paths` của Core.
 - **Phạm vi H001b:** Chỉ 6 Allowed files (`.factory/lock.json`, `AGENTS.md`, `docs/01_context/decisions_log.md`, `docs/03_backlog/BACKLOG.md`, `scripts/verify.sh` khối `EXPECTED`, `tickets/H001b-sync-core-0.2.0.md`); không sửa hành vi app, không mở H002, không merge/push/tag/xóa nhánh.
+
+## 2026-12-16 — Chốt gói H002–H004, model ID thật và ngoại lệ kit cho tính năng Học từ vựng
+
+- **Gói triển khai:** Một Spec cấp tính năng bao phủ H002–H004; sau Cổng 1 Lead tự chạy tuần tự H002 → H003 → H004 trên worktree/nhánh riêng (`feature/h002`, `feature/h003`, `feature/h004`); gộp nghiệm thu toàn luồng vào H004.
+- **Model ID thật (Orca Item #4):** Lead dùng `Gemini 4 Hydrogen` (`google/gemini-4-hydrogen`); Builder OpenCode free dùng `opencode/mimo-v2.6-flash-free` (UI) và `opencode/deepseek-v4.1-flash-free` (logic); trả phí tương ứng `opencode-go/mimo-v2.6-flash` và `opencode-go/deepseek-v4.1-flash`.
+- **Ngoại lệ kit & chốt nghiệp vụ bổ sung:**
+  - Reset sạch `localStorage` học từ vựng cũ, tạo schema mới kèm `schemaVersion`, không migration/backup/tương thích ngược (ghi đè mặc định migration của `JL-DAT-01` / `WF-STR-01` trong phạm vi module Từ vựng).
+  - Giữ script tag cổ điển (không ES modules) theo `architecture.md` để chạy thẳng `src/` trên static hosting (`WF-JS-02` ngoại lệ có đóng gói namespace).
+  - `Thuộc lòng` tính từ mốc `14 ngày` trở lên (`14`, `30` ngày); mốc `1, 3, 7` ngày là `Đang học`. Khi từ `Thuộc lòng` bấm `Cần ôn sớm` mà sai → hạ về mốc `7 ngày` (tức về `Đang học`).
+  - Bỏ màn Cài đặt từ vựng cũ (`vocab-settings-screen`) và nút `Luyện ngay từ này` ở trang chi tiết để khớp khung **Bài học | Ôn tập** và nút **Cần ôn sớm** cố định ở đáy.

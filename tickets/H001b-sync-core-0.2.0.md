@@ -1,7 +1,7 @@
 ---
 ticket_id: H001b
 title: Đồng bộ Factory Core 0.2.0-draft vào Hiragna
-status: in_review
+status: done
 risk_level: A2
 owner: Phong
 planner: Rika
@@ -15,7 +15,7 @@ factory_repo: git@github.com:PhongNhat43/software-factory.git
 factory_version: 0.2.0-draft
 factory_commit: f4a673170e72334a51826c81465f9e5b88a746b8
 created_at: 2026-12-16T13:31:22+07:00
-updated_at: 2026-12-16T13:37:00+07:00
+updated_at: 2026-12-16T14:26:00+07:00
 ---
 
 # H001b — Đồng bộ Factory Core 0.2.0-draft vào Hiragna
@@ -187,6 +187,7 @@ Lead/Builder ghi theo từng mốc: thời gian `Asia/Saigon`, actor/vai, Run/Ta
 | 2026-12-16 13:35 +07 | Builder (OpenCode Go) — Task `task_dd9f11afb648`, Dispatch `ctx_d741a288a2ae` | Cập nhật `.factory/lock.json` lên `0.2.0-draft` / `f4a673170e72334a51826c81465f9e5b88a746b8` / `synced_at 2026-12-16T13:35:44+07:00` / `synced_by OpenCode Go / H001b`; chỉ sửa khối `EXPECTED` (dòng 63–71) trong `scripts/verify.sh`; chạy setup lần 1, lần 2 và `--verify`; kiểm tra 4 skill Core và `build_spec_html.py` | setup lần 1 & lần 2 PASS (`run1_exit=0`, `run2_exit=0`, lần 2 idempotent), `--verify` PASS (`verify_exit=0`); 4 skill `factory-lead`, `independent-reviewer`, `spec-reader`, `knowledge-distiller` PRESENT; `.factory/runtime/core/tools/spec-reader/build_spec_html.py` PRESENT; raw log `.factory/evidence/h001b-setup-verify.log` | Cập nhật tài liệu dự án và chạy verify |
 | 2026-12-16 13:36 +07 | Builder (OpenCode Go) — Task `task_dd9f11afb648`, Dispatch `ctx_d741a288a2ae` | Cập nhật `AGENTS.md`, `docs/01_context/decisions_log.md`, `docs/03_backlog/BACKLOG.md`, `tickets/H001b-sync-core-0.2.0.md`; test fail-closed ngoài repo bằng `mktemp -d` với sai `core_bundle_sha256` và sai kit `bundle_sha256` | AGENTS bỏ câu “Rika review một lần ở cuối”, khớp mô hình nhánh/cổng Core `0.2.0-draft`; decisions ghi quyết định 16/12 và ngoại lệ `EXPECTED`; BACKLOG H001 *(done)*, H001b *(in_review)*, giữ H002–H005. Fail-closed: cả 2 case `EXIT=1`, báo mismatch rõ (`core_bundle_sha256 mismatch`, `bundle_sha256 mismatch for kit 'web-frontend'`), không tạo runtime, runtime repo vẫn PASS, đã xóa sạch thư mục tạm; raw log `.factory/evidence/h001b-fail-closed.log` | Chạy `./scripts/verify.sh`, audit diff và commit |
 | 2026-12-16 13:37 +07 | Builder (OpenCode Go) — Run `run_1db4d86f5080`, Task `task_dd9f11afb648`, Dispatch `ctx_d741a288a2ae` | Chạy lại `./scripts/setup-worktree.sh` x2, `--verify`, `./scripts/verify.sh`; audit `git status --short`, `git diff --name-only develop`, `git ls-files .factory`; commit lên `feature/h001b-sync-core-0.2.0` và dừng `in_review` | Toàn bộ PASS `EXIT=0`; raw log `.factory/evidence/h001b-verify.log`; diff chỉ gồm 6 Allowed files, không track `.factory/runtime/**`, `.factory/evidence/**`, `.env*`; commit sha ghi trong `worker_done` | Chờ Factory-Lead review và Phong nghiệm thu Cổng 2 trước khi merge vào `develop` |
+| 2026-12-16 14:26 +07 | Factory-Lead (Antigravity) | Preflight H002–H004 và đối chiếu trạng thái sau khi Phong đã merge H001b vào `develop` (`7b90146`) | `BACKLOG.md` đã ghi `done`, ticket còn `in_review`; đã đóng `status: done` trong ticket khớp với `develop` | Xin xác nhận của Phong cho các điểm preflight và chốt Spec |
 
 ## 13. Báo cáo cuối
 
