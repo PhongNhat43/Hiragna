@@ -196,193 +196,79 @@
   </div>
   <!-- End Lesson Study screens -->
 
-  <!-- Vocab Learning screens -->
-  <div id="vocab-home-screen" class="quiz-container" style="display: none;">
-    <h2>Học từ vựng</h2>
-    <p class="vocab-subtitle">Bảng chữ · Từ vựng Minna no Nihongo · N5</p>
-    <p class="vocab-due-info" id="vocab-home-due-info"></p>
-    <div id="vocab-home-buttons">
-      <button class="vocab-tier-btn" data-tier="hiragana">Bảng chữ Hiragana<span class="vocab-tier-sub">あいうえお… · mỗi bài 5 ký tự</span></button>
-      <button class="vocab-tier-btn" data-tier="katakana">Bảng chữ Katakana<span class="vocab-tier-sub">アイウエオ… · mỗi bài 5 ký tự</span></button>
-      <button class="vocab-tier-btn" data-tier="minna">Từ vựng Minna no Nihongo<span class="vocab-tier-sub">7 bài đầu · nhóm 5-7 từ</span></button>
-    </div>
-    <p class="vocab-note">Kanji không học riêng — gộp trong từ vựng. Bấm vào một từ có Kanji để xem chi tiết.</p>
-    <div class="button-row">
-      <button id="vocab-review-today-btn">Ôn hôm nay</button>
-      <button id="vocab-settings-btn">Cài đặt</button>
-    </div>
-    <button id="back-from-vocab-home-btn" class="back-btn">← Quay Lại</button>
+  <!-- Vocab Learning screens — H003: SCR-01 vỏ Segmented Control + SCR-02 tab Bài học -->
+  <div id="vocab-shell" class="quiz-container" style="display: none;">
+    <header id="vocab-topbar">
+      <button id="vocab-back-btn" class="vocab-back-btn" type="button">← Menu</button>
+      <div id="vocab-segmented" role="tablist" aria-label="Chế độ học từ vựng">
+        <button id="vocab-tab-lessons-btn" class="vocab-seg-btn active" type="button" role="tab" aria-selected="true" aria-controls="vocab-tab-lessons" data-vocab-tab="lessons">Bài học</button>
+        <button id="vocab-tab-review-btn" class="vocab-seg-btn" type="button" role="tab" aria-selected="false" aria-controls="vocab-tab-review" data-vocab-tab="review">Ôn tập<span id="vocab-due-badge" class="vocab-due-badge" hidden></span></button>
+      </div>
+    </header>
+
+    <section id="vocab-tab-lessons" class="vocab-tab-panel" role="tabpanel" aria-label="Bài học">
+      <div id="vocab-nav-row"></div>
+      <h2 id="vocab-level-title" class="vocab-level-title"></h2>
+      <div id="vocab-level-body" class="vocab-level-body"></div>
+    </section>
+
+    <!-- SCR-06 (H004) sẽ hoàn thiện phiên ôn; H003 chỉ hiển thị số đếm trung thực -->
+    <section id="vocab-tab-review" class="vocab-tab-panel" role="tabpanel" aria-label="Ôn tập" hidden>
+      <p id="vocab-review-count" class="vocab-due-info" hidden></p>
+      <div id="vocab-review-list" class="vocab-review-list"></div>
+      <p id="vocab-review-note" class="vocab-note" hidden></p>
+    </section>
+
+    <!-- SCR-04: Trang chi tiết từ — thanh Segmented Control vẫn hiển thị -->
+    <section id="vocab-detail-panel" class="vocab-tab-panel" role="region" aria-label="Chi tiết từ" hidden>
+      <div id="vd-jp"></div>
+      <div id="vd-kana" class="vd-reading" hidden></div>
+      <div id="vd-romaji" class="vd-reading"></div>
+      <div id="vd-audio-buttons">
+        <button id="vd-speak-btn" type="button">🔊 Nghe</button>
+        <button id="vd-speak-slow-btn" type="button">🐢 Nghe chậm</button>
+      </div>
+      <div id="vd-meaning"></div>
+      <div id="vd-meta">
+        <span id="vd-category" class="vd-chip"></span>
+        <span id="vd-status" class="vd-chip"></span>
+        <span id="vd-queue" class="vd-chip vd-chip-queue" hidden>Ôn hôm nay</span>
+      </div>
+      <div id="vd-example" hidden>
+        <div class="vd-label">Ví dụ</div>
+        <div id="vd-example-jp"></div>
+        <div id="vd-example-vi"></div>
+      </div>
+      <div id="vd-usage" hidden>
+        <div class="vd-label">Cách dùng</div>
+        <div id="vd-usage-text"></div>
+      </div>
+      <div id="vd-kanji" hidden>
+        <div class="vd-label">Kanji trong từ</div>
+        <div id="vd-kanji-cards"></div>
+      </div>
+      <div id="vd-early-bar">
+        <button id="vd-early-btn" class="vd-early-btn" type="button" aria-pressed="false">Cần ôn sớm</button>
+        <p id="vd-early-note" class="vocab-note" hidden></p>
+      </div>
+      <button id="vocab-detail-back-btn" class="back-btn" type="button">← Quay lại</button>
+    </section>
+
+    <div id="vocab-toast" class="vocab-toast" role="status" aria-live="polite" hidden></div>
   </div>
 
-  <div id="vocab-lesson-list-screen" class="quiz-container" style="display: none;">
-    <h2 id="vocab-lesson-list-title">Chọn Bài</h2>
-    <div id="vocab-lesson-buttons"></div>
-    <button id="back-from-vocab-lesson-list-btn" class="back-btn">← Quay Lại</button>
-  </div>
-
-  <div id="vocab-list-screen" class="quiz-container" style="display: none;">
-    <div class="vocab-list-title-row">
-      <h2 id="vocab-list-title"></h2>
-      <button id="vocab-list-orientation-btn" title="Đổi danh sách dọc / ngang">⇅ Dọc/Ngang</button>
-    </div>
-    <div id="vocab-list-units"></div>
-    <button id="back-from-vocab-list-btn" class="back-btn">← Quay Lại</button>
-  </div>
-
-  <div id="vocab-detail-screen" class="quiz-container" style="display: none;">
-    <div id="vd-jp"></div>
-    <div id="vd-reading"></div>
-    <div id="vd-meaning"></div>
-    <div id="vd-audio-buttons">
-      <button id="vd-speak-btn">🔊 Nghe</button>
-      <button id="vd-speak-slow-btn">🐢 Nghe chậm</button>
-    </div>
-    <div id="vd-example" style="display:none;">
-      <div class="vd-label">Ví dụ</div>
-      <div id="vd-example-jp"></div>
-      <div id="vd-example-vi"></div>
-    </div>
-    <div id="vd-usage" style="display:none;">
-      <div class="vd-label">Cách dùng</div>
-      <div id="vd-usage-text"></div>
-    </div>
-    <div id="vd-kanji" style="display:none;">
-      <div class="vd-label">Kanji trong từ</div>
-      <div id="vd-kanji-cards"></div>
-    </div>
-    <div id="vd-actions">
-      <button id="vd-repeat-btn">Nghe lại</button>
-      <button id="vd-practice-btn">Luyện ngay từ này</button>
-      <button id="vd-hard-btn">Đánh dấu là từ khó</button>
-    </div>
-    <div id="vd-quiz" style="display:none;">
-      <div id="vd-quiz-question"></div>
-      <div id="vd-quiz-options"></div>
-      <div id="vd-quiz-explain" style="display:none;"></div>
-    </div>
-    <button id="back-from-vocab-detail-btn" class="back-btn">← Quay Lại</button>
-  </div>
-
-  <div id="vocab-learn-screen" class="quiz-container" style="display: none;">
-    <div id="vl-phase-label"></div>
-    <div id="vl-progress"></div>
-    <div id="vl-front">
-      <div id="vl-front-jp"></div>
-      <button id="vl-front-speak-btn" type="button" title="Nghe phát âm">🔊</button>
-      <div id="vl-front-reading" style="display:none;"></div>
-      <div id="vl-front-example" style="display:none;"></div>
-      <button id="vl-flip-btn">Lật thẻ</button>
-    </div>
-    <div id="vl-back" style="display:none;">
-      <div id="vl-back-jp"></div>
-      <div id="vl-back-reading"></div>
-      <div id="vl-back-meaning"></div>
-      <div id="vl-back-example"></div>
-      <div id="vl-back-usage"></div>
-    </div>
-    <div id="vl-actions">
-      <button id="vl-knew-btn" style="display:none;">Đã nhớ ✓</button>
-      <button id="vl-unsure-btn" style="display:none;">Chưa nhớ ?</button>
-    </div>
-    <button id="vl-exit-btn" class="back-btn">← Thoát</button>
-  </div>
-
-  <div id="vocab-practice-screen" class="quiz-container" style="display: none;">
-    <div id="vp-phase-label"></div>
-    <div id="vp-progress"></div>
-    <div id="vp-timer" style="display:none;"></div>
-    <div id="vp-question-area">
-      <div id="vp-type-label"></div>
-      <div id="vp-prompt"></div>
-      <button id="vp-speak-btn" style="display:none;">🔊 Nghe</button>
-      <div id="vp-secondary" style="display:none;"></div>
-    </div>
-    <div id="vp-options"></div>
-    <div id="vp-explain" style="display:none;"></div>
-    <div id="vp-actions">
-      <button id="vp-next-btn" style="display:none;">Câu tiếp theo →</button>
-    </div>
-    <div id="vp-summary" style="display:none;">
-      <div id="vp-summary-content"></div>
-      <button id="vp-summary-next-btn">Về danh sách từ</button>
-    </div>
-    <button id="vp-exit-btn" class="back-btn">← Thoát</button>
-  </div>
-
-  <div id="vocab-review-screen" class="quiz-container" style="display: none;">
-    <h2>Ôn hôm nay</h2>
-    <p id="vr-count"></p>
-    <div id="vr-list"></div>
-    <button id="back-from-vocab-review-btn" class="back-btn">← Quay Lại</button>
-  </div>
-
-  <div id="vocab-settings-screen" class="quiz-container" style="display: none;">
-    <h2>Cài đặt học từ vựng</h2>
-    <div class="setting-group">
-      <p>Danh sách từ vựng</p>
-      <div class="setting-options">
-        <button class="vs-btn active" data-vs="listOrientation" data-value="vertical">Dọc</button>
-        <button class="vs-btn" data-vs="listOrientation" data-value="horizontal">Ngang</button>
-      </div>
-    </div>
-    <div class="setting-group">
-      <p>Màn Học — tự động phát âm khi mở thẻ</p>
-      <div class="setting-options">
-        <button class="vs-btn active" data-vs="learnAutoSpeak" data-value="true">Bật</button>
-        <button class="vs-btn" data-vs="learnAutoSpeak" data-value="false">Tắt</button>
-      </div>
-    </div>
-    <div class="setting-group">
-      <p>Màn Học — hiện cách đọc ở mặt trước</p>
-      <div class="setting-options">
-        <button class="vs-btn" data-vs="learnShowReadingFront" data-value="true">Bật</button>
-        <button class="vs-btn active" data-vs="learnShowReadingFront" data-value="false">Tắt</button>
-      </div>
-    </div>
-    <div class="setting-group">
-      <p>Màn Học — hiện câu ví dụ ở mặt trước</p>
-      <div class="setting-options">
-        <button class="vs-btn" data-vs="learnShowExampleFront" data-value="true">Bật</button>
-        <button class="vs-btn active" data-vs="learnShowExampleFront" data-value="false">Tắt</button>
-      </div>
-    </div>
-    <div class="setting-group">
-      <p>Màn Luyện — timer 10 giây mỗi câu</p>
-      <div class="setting-options">
-        <button class="vs-btn" data-vs="practiceTimer" data-value="true">Bật</button>
-        <button class="vs-btn active" data-vs="practiceTimer" data-value="false">Tắt</button>
-      </div>
-    </div>
-    <div class="setting-group">
-      <p>Màn Luyện — tự chuyển câu sau khi chọn</p>
-      <div class="setting-options">
-        <button class="vs-btn active" data-vs="practiceAutoNext" data-value="true">Bật</button>
-        <button class="vs-btn" data-vs="practiceAutoNext" data-value="false">Tắt</button>
-      </div>
-    </div>
-    <div class="setting-group">
-      <p>Màn Luyện — ôn lại lỗi sai ngay sau quiz</p>
-      <div class="setting-options">
-        <button class="vs-btn active" data-vs="practiceReviewWrongNow" data-value="true">Bật</button>
-        <button class="vs-btn" data-vs="practiceReviewWrongNow" data-value="false">Tắt</button>
-      </div>
-    </div>
-    <div class="setting-group">
-      <p>Màn Ôn — số từ tối đa mỗi buổi</p>
-      <div class="setting-options">
-        <button class="vs-btn" data-vs="reviewMaxPerSession" data-value="5">5</button>
-        <button class="vs-btn active" data-vs="reviewMaxPerSession" data-value="10">10</button>
-        <button class="vs-btn" data-vs="reviewMaxPerSession" data-value="15">15</button>
-      </div>
-    </div>
-    <div class="setting-group">
-      <p>Màn Ôn — ôn cả từ đã thuộc lâu</p>
-      <div class="setting-options">
-        <button class="vs-btn" data-vs="reviewIncludeMastered" data-value="true">Bật</button>
-        <button class="vs-btn active" data-vs="reviewIncludeMastered" data-value="false">Tắt</button>
-      </div>
-    </div>
-    <button id="back-from-vocab-settings-btn" class="back-btn">← Quay Lại</button>
+  <!-- SCR-03: Bottom Sheet từ vựng (mở từ dòng từ ở SCR-02) -->
+  <div id="vocab-sheet-backdrop" hidden></div>
+  <div id="vocab-sheet" role="dialog" aria-modal="true" aria-labelledby="vocab-sheet-jp" hidden>
+    <button id="vocab-sheet-close" class="vocab-sheet-close" type="button" aria-label="Đóng bảng từ">×</button>
+    <div id="vocab-sheet-jp" class="vocab-sheet-jp"></div>
+    <div id="vocab-sheet-kana" class="vocab-sheet-reading" hidden></div>
+    <div id="vocab-sheet-romaji" class="vocab-sheet-reading"></div>
+    <button id="vocab-sheet-speak" class="vocab-sheet-speak" type="button">🔊 Nghe</button>
+    <div id="vocab-sheet-meaning" class="vocab-sheet-meaning"></div>
+    <div id="vocab-sheet-category" class="vd-chip" hidden></div>
+    <div id="vocab-sheet-status" class="vd-chip"></div>
+    <button id="vocab-sheet-detail-btn" class="vocab-sheet-detail-btn" type="button">Xem chi tiết</button>
   </div>
 
   <div id="placeholder-screen" class="quiz-container" style="display: none;">

@@ -167,6 +167,33 @@
     return result;
   }
 
+  // FLOW-02: bật/tắt cờ "Cần ôn sớm" cho một từ đã học, lưu ngay.
+  // Không đổi intervalDays, dueDateKey, status hay các trường SRS khác (STATE-01).
+  function setEarlyReview(itemId, enabled, storage) {
+    if (typeof itemId !== 'string' || !itemId) {
+      return { changed: false, progress: null };
+    }
+    const state = loadState(storage);
+    const existing = state.items[itemId];
+    if (!existing || typeof existing !== 'object') {
+      // Từ chưa có trong state v2 (Chưa học) → không bịa entry, không đổi gì.
+      return { changed: false, progress: _srs().normalizeProgress(_srs().createDefaultProgress()) };
+    }
+    const current = _srs().normalizeProgress(existing);
+    // FLOW-02: chỉ từ đã học mới bật/tắt Cần ôn sớm.
+    if (current.status === 'unlearned') {
+      return { changed: false, progress: current };
+    }
+    const next = Object.assign({}, current, { earlyReview: enabled === true });
+    if (next.earlyReview === current.earlyReview) {
+      return { changed: false, progress: next };
+    }
+    const items = Object.assign({}, state.items);
+    items[itemId] = next;
+    const saved = saveState(Object.assign({}, state, { items: items }), storage);
+    return { changed: saved, progress: next };
+  }
+
   // FLOW-01: mở app → đọc/khởi tạo state v2 và reset dữ liệu học từ vựng cũ đúng một lần.
   if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') {
     document.addEventListener('DOMContentLoaded', function () { loadState(); });
@@ -185,6 +212,7 @@
     loadState: loadState,
     saveState: saveState,
     getItemProgress: getItemProgress,
+    setEarlyReview: setEarlyReview,
     commitLearnSession: commitLearnSession,
     commitReviewSession: commitReviewSession
   };

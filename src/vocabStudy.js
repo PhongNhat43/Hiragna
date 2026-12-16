@@ -1,156 +1,32 @@
 // src/vocabStudy.js
-// Vocab Learning (Phase 4 / HIRA-019):
-// - Màn hình chính 6 mục: Học từ vựng (đầy đủ) + 5 mục placeholder.
-// - Vòng học: Học (thẻ lật) → Luyện (4 dạng quiz xoay vòng) → Ôn (spaced repetition).
-// - Tái dùng: speakJapanese() (quiz.js), loadItemStats/updateItemStat/pickWeighted (progress.js, quiz.js).
-// - Key mới: hiragna_vocab_settings (thiết lập), hiragna_vocab_srs (lịch ôn per item).
+// H003 — Giao diện module Từ vựng theo SPEC-VOCAB-PILOT v0.1.1:
+// - SCR-01: vỏ Segmented Control "Bài học | Ôn tập" + nút quay menu 6 mục + badge dueQueueCount.
+// - SCR-02: tab Bài học 3 tầng (Hiragana / Katakana / Minna 7 bài) → bài/nhóm → danh sách từ
+//   với nhãn trạng thái thân thiện, nút "Học (X từ mới)" / "Đã học hết" và "Ôn bài này".
+// - SCR-03: Bottom Sheet từ vựng (đóng bằng nút / nền mờ / Esc), cấm ví dụ và Hán Việt.
+// - SCR-04 + FLOW-02: trang chi tiết giữ Segmented Control, ẩn gọn trường Kanji null,
+//   nút "Cần ôn sớm" cố định đáy qua HiragnaVocabStorage.setEarlyReview.
+// - Dữ liệu tiến độ đọc/ghi qua HiragnaVocabStorage (state v2) + HiragnaVocabSrs (STATE-01).
+// - SCR-05 (Buổi học 5 từ) và SCR-06 (Phiên ôn tối đa 5 câu) thuộc H004: nút Học/Ôn ở đây
+//   chỉ là trigger placeholder gọn, không crash.
+// Tuân thủ WF-SEC-01/02: không innerHTML với dữ liệu động, không inline onclick;
+// mọi nút dùng <button type="button"> + addEventListener (WF-HTML-01).
 
-const VOCAB_SETTINGS_KEY = 'hiragna_vocab_settings';
-const VOCAB_SRS_KEY = 'hiragna_vocab_srs';
-const VOCAB_ITEM_TYPE = 'vocab'; // bucket trong hiragna_item_stats — dùng chung updateItemStat/pickWeighted
-
-const VOCAB_DEFAULT_SETTINGS = {
-  listOrientation: 'vertical',   // 'vertical' | 'horizontal'
-  learnAutoSpeak: true,          // (a) tự động phát âm khi mở thẻ
-  learnShowReadingFront: false,  // (b) hiện cách đọc ngay từ mặt trước
-  learnShowExampleFront: false,  // (c) hiện câu ví dụ ngay từ mặt trước
-  practiceTimer: false,          // (a) timer 10s/câu — mặc định tắt
-  practiceAutoNext: true,        // (b) tự chuyển câu sau khi chọn
-  practiceReviewWrongNow: true,  // (c) ôn lại lỗi sai ngay sau quiz
-  reviewMaxPerSession: 10,       // (a) số từ ôn tối đa mỗi buổi
-  reviewIncludeMastered: false   // (b) ôn cả từ đã thuộc lâu
+const VOCAB_STATUS_LABELS = {
+  unlearned: 'Chưa học',
+  learning: 'Đang học',
+  mastered: 'Thuộc lòng'
 };
-
-// SRS: đúng → interval tiến 1→3→7→14→30 ngày; sai → ôn lại sau 10 phút (interval reset).
-const VOCAB_SRS_INTERVALS = [1, 3, 7, 14, 30];
-const VOCAB_SRS_WRONG_DELAY_MS = 10 * 60 * 1000;
 
 const vsState = {
-  tierId: null,          // 'hiragana' | 'katakana' | 'minna'
-  deckId: null,          // 'hiragana' | 'katakana' khi tầng bảng chữ
-  minnaLessonId: null,   // 'm1'..'m7' khi tầng Minna
-  lessonTitle: null,     // tiêu đề bài đang mở
-  units: [],             // các unit của bài đang mở
-  currentUnit: null,     // unit đang Học/Luyện
-  learnItems: [],
-  learnIndex: 0,
-  learnFlipped: false,
-  learnReturn: 'list',   // 'list' | 'review' | 'practice-summary'
-  practice: null,        // { unit, queue, index, wrongLast, finalResults, phase, timerId, inTimer }
-  reviewBatch: null,
-  detailItemId: null
+  tab: 'lessons',       // 'lessons' | 'review'
+  view: 'tiers',        // 'tiers' | 'lessons' | 'units' (trong tab Bài học)
+  tierId: null,         // 'hiragana' | 'katakana' | 'minna'
+  lessonId: null,       // bài đang mở ở view 'units'
+  detailItemId: null,
+  sheetItemId: null,
+  sheetTrigger: null    // element gốc mở Bottom Sheet (trả focus khi đóng)
 };
-
-// ===== Helpers chung =====
-
-function vsShuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
-  }
-  return a;
-}
-
-function vsGetSettings() {
-  const merged = Object.assign({}, VOCAB_DEFAULT_SETTINGS);
-  try {
-    const raw = localStorage.getItem(VOCAB_SETTINGS_KEY);
-    if (!raw) return merged;
-    const parsed = JSON.parse(raw);
-    // bỏ qua giá trị hỏng (null/undefined) để giữ default
-    Object.keys(parsed).forEach(key => {
-      if (parsed[key] !== null && parsed[key] !== undefined) merged[key] = parsed[key];
-    });
-    return merged;
-  } catch (e) {
-    return merged;
-  }
-}
-
-function vsSaveSettings(settings) {
-  try {
-    localStorage.setItem(VOCAB_SETTINGS_KEY, JSON.stringify(settings));
-  } catch (e) {
-    // fail silently
-  }
-}
-
-function vsLoadSRS() {
-  try {
-    const raw = localStorage.getItem(VOCAB_SRS_KEY);
-    if (!raw) return {};
-    return JSON.parse(raw) || {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function vsSaveSRS(data) {
-  try {
-    localStorage.setItem(VOCAB_SRS_KEY, JSON.stringify(data));
-  } catch (e) {
-    // fail silently
-  }
-}
-
-function vsGetSRSEntry(itemId) {
-  return vsLoadSRS()[itemId] || null;
-}
-
-function vsHasLearned(itemId) {
-  return vsGetSRSEntry(itemId) !== null;
-}
-
-// Cập nhật lịch ôn theo kết quả trả lời gần nhất (dùng cho cả Học, Luyện, Ôn).
-function vsUpdateSRS(itemId, isCorrect) {
-  const data = vsLoadSRS();
-  const now = Date.now();
-  const entry = data[itemId] || { dueAt: now, intervalDays: 0, lastResult: null, difficult: false };
-  if (isCorrect) {
-    const idx = VOCAB_SRS_INTERVALS.indexOf(entry.intervalDays);
-    const nextIdx = idx === -1 ? 0 : Math.min(idx + 1, VOCAB_SRS_INTERVALS.length - 1);
-    entry.intervalDays = VOCAB_SRS_INTERVALS[nextIdx];
-    entry.dueAt = now + entry.intervalDays * 86400000;
-  } else {
-    entry.intervalDays = 0;
-    entry.dueAt = now + VOCAB_SRS_WRONG_DELAY_MS; // ôn lại sau 10 phút
-  }
-  entry.lastResult = isCorrect ? 'correct' : 'wrong';
-  entry.updatedAt = now;
-  data[itemId] = entry;
-  vsSaveSRS(data);
-  // thống kê per-item — dùng lại updateItemStat() có sẵn, phục vụ ưu tiên độ yếu
-  updateItemStat(VOCAB_ITEM_TYPE, itemId, isCorrect);
-}
-
-// Đánh dấu / bỏ đánh dấu từ khó → đưa vào ôn sớm.
-function vsToggleDifficult(itemId) {
-  const data = vsLoadSRS();
-  const entry = data[itemId] || { dueAt: Date.now(), intervalDays: 0, lastResult: null, difficult: false };
-  entry.difficult = !entry.difficult;
-  if (entry.difficult) {
-    entry.dueAt = Date.now(); // đến hạn ngay để vào buổi ôn gần nhất
-  }
-  data[itemId] = entry;
-  vsSaveSRS(data);
-  return entry.difficult;
-}
-
-// Mức thuộc: 'new' | 'learning' | 'mastered' — dựa trên interval SRS hiện tại.
-function vsLevel(itemId) {
-  const entry = vsGetSRSEntry(itemId);
-  if (!entry) return 'new';
-  if (entry.intervalDays >= 7) return 'mastered';
-  return 'learning';
-}
-
-function vsDotClass(itemId) {
-  const entry = vsGetSRSEntry(itemId);
-  if (entry && entry.difficult) return 'dot-hard';
-  const level = vsLevel(itemId);
-  return level === 'new' ? 'dot-new' : level === 'learning' ? 'dot-learning' : 'dot-mastered';
-}
 
 // ===== Index toàn bộ item: id → { item, unitId, unitTitle, sourceLabel } =====
 
@@ -214,7 +90,7 @@ function vsGetUnitById(unitId) {
   return null;
 }
 
-// Nghe chậm — thêm cho trang chi tiết (speakJapanese có sẵn dùng rate 0.8).
+// Nghe chậm — dùng cho trang chi tiết (SCR-04).
 function speakJapaneseSlow(text) {
   if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
@@ -224,37 +100,84 @@ function speakJapaneseSlow(text) {
   window.speechSynthesis.speak(utt);
 }
 
+// ===== Truy cập state v2 (HiragnaVocabStorage) & SRS (HiragnaVocabSrs) =====
+
+function vsStorage() {
+  return window.HiragnaVocabStorage;
+}
+
+function vsSrs() {
+  return window.HiragnaVocabSrs;
+}
+
+function vsToday() {
+  return vsSrs().getLocalDateKey();
+}
+
+function vsProgressOf(itemId) {
+  return vsStorage().getItemProgress(vsStorage().loadState(), itemId);
+}
+
+function vsIsInTodayQueue(progress) {
+  return vsSrs().isInTodayQueue(progress, vsToday());
+}
+
+// Các id trong hàng đợi Hôm nay (union đến hạn lịch + Cần ôn sớm, không trùng — SCR-01).
+function vsDueItemIds() {
+  const state = vsStorage().loadState();
+  const today = vsToday();
+  const ids = Object.keys(state.items || {}).filter(
+    id => vsSrs().isInTodayQueue(state.items[id], today)
+  );
+  // Thứ tự ưu tiên phiên ôn: Cần ôn sớm → quá hạn lâu nhất → đúng hạn.
+  const ordered = vsSrs().pickReviewQueue(state.items || {}, today, ids.length);
+  return ordered.length > 0 ? ordered : ids;
+}
+
+function vsStatusInfo(itemId) {
+  const progress = vsProgressOf(itemId);
+  return {
+    progress,
+    label: VOCAB_STATUS_LABELS[progress.status] || VOCAB_STATUS_LABELS.unlearned,
+    inQueue: vsIsInTodayQueue(progress)
+  };
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  // ===== DOM refs =====
   const modeSelectionScreen = document.getElementById('mode-selection-screen');
   const mainMenuBtns = document.querySelectorAll('.main-menu-btn');
   const placeholderScreen = document.getElementById('placeholder-screen');
   const placeholderTitle = document.getElementById('placeholder-title');
   const backFromPlaceholderBtn = document.getElementById('back-from-placeholder-btn');
 
-  const vocabHomeScreen = document.getElementById('vocab-home-screen');
-  const vocabTierBtns = document.querySelectorAll('.vocab-tier-btn');
-  const vocabReviewTodayBtn = document.getElementById('vocab-review-today-btn');
-  const vocabSettingsBtn = document.getElementById('vocab-settings-btn');
-  const backFromVocabHomeBtn = document.getElementById('back-from-vocab-home-btn');
-  const vocabHomeDueInfo = document.getElementById('vocab-home-due-info');
+  const shell = document.getElementById('vocab-shell');
+  const vocabBackBtn = document.getElementById('vocab-back-btn');
+  const segLessonsBtn = document.getElementById('vocab-tab-lessons-btn');
+  const segReviewBtn = document.getElementById('vocab-tab-review-btn');
+  const dueBadge = document.getElementById('vocab-due-badge');
 
-  const vocabLessonListScreen = document.getElementById('vocab-lesson-list-screen');
-  const vocabLessonListTitle = document.getElementById('vocab-lesson-list-title');
-  const vocabLessonButtons = document.getElementById('vocab-lesson-buttons');
-  const backFromVocabLessonListBtn = document.getElementById('back-from-vocab-lesson-list-btn');
+  const lessonsPanel = document.getElementById('vocab-tab-lessons');
+  const navRow = document.getElementById('vocab-nav-row');
+  const levelTitle = document.getElementById('vocab-level-title');
+  const levelBody = document.getElementById('vocab-level-body');
 
-  const vocabListScreen = document.getElementById('vocab-list-screen');
-  const vocabListTitle = document.getElementById('vocab-list-title');
-  const vocabListUnits = document.getElementById('vocab-list-units');
-  const vocabListOrientationBtn = document.getElementById('vocab-list-orientation-btn');
-  const backFromVocabListBtn = document.getElementById('back-from-vocab-list-btn');
+  const reviewPanel = document.getElementById('vocab-tab-review');
+  const reviewCount = document.getElementById('vocab-review-count');
+  const reviewList = document.getElementById('vocab-review-list');
+  const reviewNote = document.getElementById('vocab-review-note');
 
-  const vocabDetailScreen = document.getElementById('vocab-detail-screen');
+  const detailPanel = document.getElementById('vocab-detail-panel');
+  const detailBackBtn = document.getElementById('vocab-detail-back-btn');
   const vdJp = document.getElementById('vd-jp');
-  const vdReading = document.getElementById('vd-reading');
-  const vdMeaning = document.getElementById('vd-meaning');
+  const vdKana = document.getElementById('vd-kana');
+  const vdRomaji = document.getElementById('vd-romaji');
   const vdSpeakBtn = document.getElementById('vd-speak-btn');
   const vdSpeakSlowBtn = document.getElementById('vd-speak-slow-btn');
+  const vdMeaning = document.getElementById('vd-meaning');
+  const vdCategory = document.getElementById('vd-category');
+  const vdStatus = document.getElementById('vd-status');
+  const vdQueue = document.getElementById('vd-queue');
   const vdExample = document.getElementById('vd-example');
   const vdExampleJp = document.getElementById('vd-example-jp');
   const vdExampleVi = document.getElementById('vd-example-vi');
@@ -262,953 +185,537 @@ document.addEventListener('DOMContentLoaded', () => {
   const vdUsageText = document.getElementById('vd-usage-text');
   const vdKanji = document.getElementById('vd-kanji');
   const vdKanjiCards = document.getElementById('vd-kanji-cards');
-  const vdRepeatBtn = document.getElementById('vd-repeat-btn');
-  const vdPracticeBtn = document.getElementById('vd-practice-btn');
-  const vdHardBtn = document.getElementById('vd-hard-btn');
-  const vdQuiz = document.getElementById('vd-quiz');
-  const vdQuizQuestion = document.getElementById('vd-quiz-question');
-  const vdQuizOptions = document.getElementById('vd-quiz-options');
-  const vdQuizExplain = document.getElementById('vd-quiz-explain');
-  const backFromVocabDetailBtn = document.getElementById('back-from-vocab-detail-btn');
+  const vdEarlyBtn = document.getElementById('vd-early-btn');
+  const vdEarlyNote = document.getElementById('vd-early-note');
 
-  const vocabLearnScreen = document.getElementById('vocab-learn-screen');
-  const vlPhaseLabel = document.getElementById('vl-phase-label');
-  const vlProgress = document.getElementById('vl-progress');
-  const vlFront = document.getElementById('vl-front');
-  const vlFrontJp = document.getElementById('vl-front-jp');
-  const vlFrontSpeakBtn = document.getElementById('vl-front-speak-btn');
-  const vlFrontReading = document.getElementById('vl-front-reading');
-  const vlFrontExample = document.getElementById('vl-front-example');
-  const vlFlipBtn = document.getElementById('vl-flip-btn');
-  const vlBack = document.getElementById('vl-back');
-  const vlBackJp = document.getElementById('vl-back-jp');
-  const vlBackReading = document.getElementById('vl-back-reading');
-  const vlBackMeaning = document.getElementById('vl-back-meaning');
-  const vlBackExample = document.getElementById('vl-back-example');
-  const vlBackUsage = document.getElementById('vl-back-usage');
-  const vlKnewBtn = document.getElementById('vl-knew-btn');
-  const vlUnsureBtn = document.getElementById('vl-unsure-btn');
-  const vlExitBtn = document.getElementById('vl-exit-btn');
+  const toast = document.getElementById('vocab-toast');
 
-  const vocabPracticeScreen = document.getElementById('vocab-practice-screen');
-  const vpPhaseLabel = document.getElementById('vp-phase-label');
-  const vpProgress = document.getElementById('vp-progress');
-  const vpTimer = document.getElementById('vp-timer');
-  const vpTypeLabel = document.getElementById('vp-type-label');
-  const vpPrompt = document.getElementById('vp-prompt');
-  const vpSpeakBtn = document.getElementById('vp-speak-btn');
-  const vpSecondary = document.getElementById('vp-secondary');
-  const vpOptions = document.getElementById('vp-options');
-  const vpExplain = document.getElementById('vp-explain');
-  const vpNextBtn = document.getElementById('vp-next-btn');
-  const vpSummary = document.getElementById('vp-summary');
-  const vpSummaryContent = document.getElementById('vp-summary-content');
-  const vpSummaryNextBtn = document.getElementById('vp-summary-next-btn');
-  const vpExitBtn = document.getElementById('vp-exit-btn');
+  const sheet = document.getElementById('vocab-sheet');
+  const sheetBackdrop = document.getElementById('vocab-sheet-backdrop');
+  const sheetClose = document.getElementById('vocab-sheet-close');
+  const sheetJp = document.getElementById('vocab-sheet-jp');
+  const sheetKana = document.getElementById('vocab-sheet-kana');
+  const sheetRomaji = document.getElementById('vocab-sheet-romaji');
+  const sheetSpeak = document.getElementById('vocab-sheet-speak');
+  const sheetMeaning = document.getElementById('vocab-sheet-meaning');
+  const sheetCategory = document.getElementById('vocab-sheet-category');
+  const sheetStatus = document.getElementById('vocab-sheet-status');
+  const sheetDetailBtn = document.getElementById('vocab-sheet-detail-btn');
 
-  const vocabReviewScreen = document.getElementById('vocab-review-screen');
-  const vrCount = document.getElementById('vr-count');
-  const vrList = document.getElementById('vr-list');
-  const backFromVocabReviewBtn = document.getElementById('back-from-vocab-review-btn');
+  // ===== Helpers dựng DOM (textContent + createElement — WF-SEC-01) =====
 
-  const vocabSettingsScreen = document.getElementById('vocab-settings-screen');
-  const vsBtns = document.querySelectorAll('.vs-btn');
-  const backFromVocabSettingsBtn = document.getElementById('back-from-vocab-settings-btn');
-
-  const VOCAB_TYPE_LABELS = {
-    jp_vi: 'Nhật → Việt',
-    vi_jp: 'Việt → Nhật',
-    listen: 'Nghe → chọn chữ',
-    fill: 'Điền từ vào câu'
-  };
-
-  // ========================
-  // Điều hướng chung
-  // ========================
-
-  function showScreen(el) {
-    [vocabHomeScreen, vocabLessonListScreen, vocabListScreen, vocabDetailScreen,
-     vocabLearnScreen, vocabPracticeScreen, vocabReviewScreen, vocabSettingsScreen,
-     placeholderScreen].forEach(s => { s.style.display = 'none'; });
-    el.style.display = 'flex';
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
   }
 
-  function hideAllVocabScreens() {
-    [vocabHomeScreen, vocabLessonListScreen, vocabListScreen, vocabDetailScreen,
-     vocabLearnScreen, vocabPracticeScreen, vocabReviewScreen, vocabSettingsScreen,
-     placeholderScreen].forEach(s => { s.style.display = 'none'; });
+  function statusChip(info) {
+    return el('span', 'vocab-status-chip status-' + info.progress.status, info.label);
   }
 
-  // ========================
-  // Màn hình chính — 6 mục
-  // ========================
+  let toastTimer = null;
+  function vsNotify(message) {
+    toast.textContent = message;
+    toast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
+  }
+
+  // ===== SCR-01: badge dueQueueCount =====
+
+  function vsUpdateBadge() {
+    const count = vsDueItemIds().length;
+    if (count > 0) {
+      dueBadge.hidden = false;
+      dueBadge.textContent = String(count);
+      segReviewBtn.setAttribute('aria-label', 'Ôn tập, ' + count + ' từ đến hạn hôm nay');
+    } else {
+      dueBadge.hidden = true;
+      dueBadge.textContent = '';
+      segReviewBtn.setAttribute('aria-label', 'Ôn tập, hôm nay không có từ đến hạn');
+    }
+  }
+
+  // ===== Điều hướng: shell / tab / panel =====
+
+  function vsSetTab(tab) {
+    vsState.tab = tab;
+    const onLessons = tab === 'lessons';
+    segLessonsBtn.classList.toggle('active', onLessons);
+    segLessonsBtn.setAttribute('aria-selected', onLessons ? 'true' : 'false');
+    segReviewBtn.classList.toggle('active', !onLessons);
+    segReviewBtn.setAttribute('aria-selected', onLessons ? 'false' : 'true');
+    detailPanel.hidden = true;
+    lessonsPanel.hidden = !onLessons;
+    reviewPanel.hidden = onLessons;
+    if (onLessons) vsRenderLessons();
+    else renderReviewTab();
+    vsUpdateBadge();
+  }
+
+  function vsOpenShell() {
+    shell.style.display = 'flex';
+    vsState.view = 'tiers';
+    vsState.tierId = null;
+    vsState.lessonId = null;
+    vsSetTab('lessons');
+  }
+
+  function vsCloseShell() {
+    closeSheet(false);
+    shell.style.display = 'none';
+    modeSelectionScreen.style.display = 'flex';
+    placeholderScreen.style.display = 'none';
+    vsState.view = 'tiers';
+    vsState.tierId = null;
+    vsState.lessonId = null;
+    vsSetTab('lessons');
+  }
+
+  // ===== SCR-02: tab Bài học (3 tầng → bài/nhóm → danh sách từ) =====
+
+  function vsRenderLessons() {
+    navRow.textContent = '';
+    levelBody.className = 'vocab-level-body';
+    if (vsState.view === 'tiers') {
+      levelTitle.textContent = 'Học từ vựng';
+      renderTierLevel();
+      return;
+    }
+    const back = el('button', 'vocab-nav-back', '← Quay lại');
+    back.type = 'button';
+    back.addEventListener('click', () => {
+      if (vsState.view === 'units') {
+        vsState.view = 'lessons';
+        vsState.lessonId = null;
+      } else {
+        vsState.view = 'tiers';
+        vsState.tierId = null;
+        vsState.lessonId = null;
+      }
+      vsRenderLessons();
+    });
+    navRow.appendChild(back);
+    if (vsState.view === 'lessons') {
+      levelTitle.textContent = vsState.tierId === 'minna'
+        ? 'Từ vựng Minna no Nihongo'
+        : VOCAB_DECKS[vsState.tierId].title;
+      renderLessonLevel();
+    } else {
+      levelTitle.textContent = vsState.lessonTitle || 'Bài học';
+      renderUnitLevel();
+    }
+  }
+
+  function renderTierLevel() {
+    levelBody.textContent = '';
+    const tiers = [
+      { id: 'hiragana', name: 'Bảng chữ Hiragana', sub: 'あいうえお… · mỗi bài 5 ký tự' },
+      { id: 'katakana', name: 'Bảng chữ Katakana', sub: 'アイウエオ… · mỗi bài 5 ký tự' },
+      { id: 'minna', name: 'Từ vựng Minna no Nihongo', sub: '7 bài đầu · nhóm 5-7 từ' }
+    ];
+    tiers.forEach(tier => {
+      const btn = el('button', 'vocab-tier-btn');
+      btn.type = 'button';
+      btn.setAttribute('data-tier', tier.id);
+      btn.appendChild(el('span', null, tier.name));
+      btn.appendChild(el('span', 'vocab-tier-sub', tier.sub));
+      btn.addEventListener('click', () => {
+        vsState.tierId = tier.id;
+        vsState.view = 'lessons';
+        vsRenderLessons();
+      });
+      levelBody.appendChild(btn);
+    });
+  }
+
+  function countLearnedInItems(items) {
+    return items.filter(it => vsProgressOf(it.id).status !== 'unlearned').length;
+  }
+
+  function renderLessonLevel() {
+    levelBody.textContent = '';
+    const list = el('div', null);
+    list.id = 'vocab-lesson-buttons';
+    if (vsState.tierId === 'minna') {
+      VOCAB_MINNA_LESSONS.forEach(lesson => {
+        const allItems = lesson.units.flatMap(u => u.items);
+        const learned = countLearnedInItems(allItems);
+        const btn = el('button', 'vocab-lesson-btn');
+        btn.type = 'button';
+        btn.appendChild(el('span', 'vocab-lesson-name', lesson.title));
+        btn.appendChild(el('span', 'vocab-lesson-meta',
+          learned + '/' + allItems.length + ' từ đã học · ' + lesson.units.length + ' nhóm'));
+        btn.addEventListener('click', () => {
+          vsState.lessonId = lesson.id;
+          vsState.lessonTitle = lesson.title;
+          vsState.view = 'units';
+          vsRenderLessons();
+        });
+        list.appendChild(btn);
+      });
+    } else {
+      const deck = VOCAB_DECKS[vsState.tierId];
+      deck.lessons.forEach(lesson => {
+        const learned = countLearnedInItems(lesson.items);
+        const btn = el('button', 'vocab-lesson-btn');
+        btn.type = 'button';
+        btn.appendChild(el('span', 'vocab-lesson-name', lesson.title));
+        btn.appendChild(el('span', 'vocab-lesson-range', lesson.range));
+        btn.appendChild(el('span', 'vocab-lesson-meta',
+          learned + '/' + lesson.items.length + ' từ đã học'));
+        btn.addEventListener('click', () => {
+          vsState.lessonId = lesson.id;
+          vsState.lessonTitle = deck.title + ' — ' + lesson.title;
+          vsState.view = 'units';
+          vsRenderLessons();
+        });
+        list.appendChild(btn);
+      });
+    }
+    levelBody.appendChild(list);
+  }
+
+  function renderUnitLevel() {
+    levelBody.textContent = '';
+    let units = [];
+    if (vsState.tierId === 'minna') {
+      const lesson = VOCAB_MINNA_LESSONS.find(l => l.id === vsState.lessonId);
+      if (lesson) units = lesson.units.map(u => vsGetUnitById(u.id));
+    } else {
+      const unit = vsGetUnitById(vsState.lessonId);
+      if (unit) units = [unit];
+    }
+
+    units.forEach(unit => {
+      const block = el('section', 'vocab-unit-block');
+
+      const header = el('div', 'vocab-unit-header');
+      const headTop = el('div');
+      headTop.appendChild(el('span', 'vocab-unit-title', unit.title));
+      const learned = countLearnedInItems(unit.items);
+      headTop.appendChild(el('span', 'vocab-unit-meta',
+        learned + '/' + unit.items.length + ' từ đã học'));
+      header.appendChild(headTop);
+
+      const actions = el('div', 'vocab-unit-actions');
+
+      // Nút Buổi học: "Học (X từ mới)" / "Đã học hết" (disabled) — SCR-02.
+      const unlearned = unit.items.filter(it => vsProgressOf(it.id).status === 'unlearned').length;
+      const learnBtn = el('button', 'vocab-unit-btn learn',
+        unlearned > 0 ? 'Học (' + Math.min(5, unlearned) + ' từ mới)' : 'Đã học hết');
+      learnBtn.type = 'button';
+      learnBtn.disabled = unlearned === 0;
+      learnBtn.title = unlearned === 0
+        ? 'Bài này đã học hết từ mới'
+        : 'Mở buổi học tối đa 5 từ mới';
+      // SCR-05 thuộc H004 — trigger placeholder gọn, không crash.
+      learnBtn.addEventListener('click', () => {
+        vsNotify('Buổi học 5 từ sẽ mở ở bản cập nhật tiếp theo.');
+      });
+      actions.appendChild(learnBtn);
+
+      // Nút "Ôn bài này": chỉ bật khi bài có từ trong hàng đợi Hôm nay — SCR-02.
+      const dueInUnit = unit.items.filter(it => vsIsInTodayQueue(vsProgressOf(it.id))).length;
+      const reviewBtn = el('button', 'vocab-unit-btn review', 'Ôn bài này');
+      reviewBtn.type = 'button';
+      reviewBtn.disabled = dueInUnit === 0;
+      reviewBtn.title = dueInUnit === 0
+        ? 'Không có từ đến hạn hôm nay trong bài này'
+        : 'Ôn ' + dueInUnit + ' từ đến hạn hôm nay trong bài này';
+      // SCR-06 thuộc H004 — trigger placeholder gọn, không crash.
+      reviewBtn.addEventListener('click', () => {
+        vsNotify('Phiên ôn theo bài sẽ mở ở bản cập nhật tiếp theo.');
+      });
+      actions.appendChild(reviewBtn);
+
+      header.appendChild(actions);
+      block.appendChild(header);
+
+      const itemsWrap = el('div', 'vocab-unit-items');
+      unit.items.forEach(item => itemsWrap.appendChild(buildWordRow(item)));
+      block.appendChild(itemsWrap);
+
+      levelBody.appendChild(block);
+    });
+  }
+
+  // Một dòng từ: jp, kana (nếu khác jp), romaji, nghĩa (nếu có), nhãn trạng thái thân thiện.
+  function buildWordRow(item) {
+    const info = vsStatusInfo(item.id);
+    const row = el('button', 'vocab-row');
+    row.type = 'button';
+    row.setAttribute('aria-label', item.jp + ' — ' + info.label);
+
+    const main = el('span', 'vocab-row-main');
+    main.appendChild(el('span', 'vocab-row-jp', item.jp));
+    const readingParts = [];
+    if (item.kana && item.kana !== item.jp) readingParts.push(item.kana);
+    if (item.romaji) readingParts.push(item.romaji);
+    if (readingParts.length > 0) {
+      main.appendChild(el('span', 'vocab-row-reading', readingParts.join(' · ')));
+    }
+    if (item.meaning) main.appendChild(el('span', 'vocab-row-meaning', item.meaning));
+    row.appendChild(main);
+
+    const statusWrap = el('span', 'vocab-row-status');
+    statusWrap.appendChild(statusChip(info));
+    if (info.inQueue) statusWrap.appendChild(el('span', 'vocab-queue-tag', 'Ôn hôm nay'));
+    row.appendChild(statusWrap);
+
+    row.addEventListener('click', () => openSheet(item.id, row));
+    return row;
+  }
+
+  // ===== SCR-03: Bottom Sheet =====
+
+  function openSheet(itemId, trigger) {
+    const rec = VOCAB_INDEX.get(itemId);
+    if (!rec) return;
+    const item = rec.item;
+    const info = vsStatusInfo(itemId);
+    vsState.sheetItemId = itemId;
+    vsState.sheetTrigger = trigger || null;
+
+    sheetJp.textContent = item.jp;
+    if (item.kana && item.kana !== item.jp) {
+      sheetKana.hidden = false;
+      sheetKana.textContent = item.kana;
+    } else {
+      sheetKana.hidden = true;
+      sheetKana.textContent = '';
+    }
+    sheetRomaji.textContent = item.romaji || '';
+    // Bảng chữ không có nghĩa riêng → hiển thị "—" (SCR-03).
+    sheetMeaning.textContent = item.meaning || '—';
+    if (item.category) {
+      sheetCategory.hidden = false;
+      sheetCategory.textContent = item.category;
+    } else {
+      sheetCategory.hidden = true;
+      sheetCategory.textContent = '';
+    }
+    sheetStatus.textContent = info.label;
+    sheetStatus.className = 'vd-chip vocab-status-chip status-' + info.progress.status;
+
+    sheet.hidden = false;
+    sheetBackdrop.hidden = false;
+    sheetClose.focus();
+  }
+
+  function closeSheet(restoreFocus) {
+    if (sheet.hidden) return;
+    sheet.hidden = true;
+    sheetBackdrop.hidden = true;
+    const trigger = vsState.sheetTrigger;
+    vsState.sheetItemId = null;
+    vsState.sheetTrigger = null;
+    if (restoreFocus !== false && trigger && document.contains(trigger)) trigger.focus();
+  }
+
+  // ===== SCR-04: Trang chi tiết từ + FLOW-02 Cần ôn sớm =====
+
+  function openDetail(itemId) {
+    const rec = VOCAB_INDEX.get(itemId);
+    if (!rec) return;
+    closeSheet(false);
+    vsState.detailItemId = itemId;
+    renderDetail(itemId);
+    lessonsPanel.hidden = true;
+    reviewPanel.hidden = true;
+    detailPanel.hidden = false;
+    detailBackBtn.focus();
+  }
+
+  function closeDetail() {
+    detailPanel.hidden = true;
+    vsState.detailItemId = null;
+    if (vsState.tab === 'review') {
+      reviewPanel.hidden = false;
+      renderReviewTab();
+    } else {
+      lessonsPanel.hidden = false;
+      vsRenderLessons();
+    }
+    vsUpdateBadge();
+  }
+
+  function renderDetail(itemId) {
+    const rec = VOCAB_INDEX.get(itemId);
+    if (!rec) return;
+    const item = rec.item;
+    const info = vsStatusInfo(itemId);
+
+    vdJp.textContent = item.jp;
+    if (item.kana && item.kana !== item.jp) {
+      vdKana.hidden = false;
+      vdKana.textContent = item.kana;
+    } else {
+      vdKana.hidden = true;
+      vdKana.textContent = '';
+    }
+    vdRomaji.textContent = item.romaji || '';
+    vdMeaning.textContent = item.meaning || '—';
+    vdCategory.textContent = item.category || '';
+    vdStatus.textContent = info.label;
+    vdStatus.className = 'vd-chip vocab-status-chip status-' + info.progress.status;
+    vdQueue.hidden = !info.inQueue;
+
+    vdExample.hidden = !item.example;
+    if (item.example) {
+      vdExampleJp.textContent = item.example.jp;
+      vdExampleVi.textContent = item.example.vi;
+    }
+
+    vdUsage.hidden = !item.usage;
+    if (item.usage) vdUsageText.textContent = item.usage;
+
+    renderKanjiBlock(item);
+    renderEarlyBar(info);
+  }
+
+  // Khối Kanji: trường null/incomplete ẩn gọn, không bịa (SCR-04 / AC-06).
+  function renderKanjiBlock(item) {
+    vdKanjiCards.textContent = '';
+    let visibleCards = 0;
+    const kanjiList = Array.isArray(item.kanji) ? item.kanji : [];
+    kanjiList.forEach(char => {
+      const details = item.kanjiDetails ? item.kanjiDetails[char] : null;
+      const rows = [];
+      if (details) {
+        if (details.hanViet) rows.push(['Hán Việt', details.hanViet]);
+        if (details.on) rows.push(['On', details.on]);
+        if (details.kun) rows.push(['Kun', details.kun]);
+        if (details.strokes !== null && details.strokes !== undefined) {
+          rows.push(['Số nét', String(details.strokes)]);
+        }
+        if (details.radical) rows.push(['Bộ thủ', details.radical]);
+        if (details.strokeOrder) rows.push(['Nét vẽ', details.strokeOrder]);
+      }
+      if (rows.length === 0) return; // ẩn gọn khi thiếu dữ liệu thật
+      visibleCards += 1;
+      const card = el('div', 'vd-kanji-card');
+      card.appendChild(el('div', 'vd-kanji-char', char));
+      const infoBox = el('div', 'vd-kanji-info');
+      rows.forEach(pair => infoBox.appendChild(el('div', null, pair[0] + ': ' + pair[1])));
+      card.appendChild(infoBox);
+      vdKanjiCards.appendChild(card);
+    });
+    vdKanji.hidden = visibleCards === 0;
+  }
+
+  // Nút "Cần ôn sớm" cố định đáy: từ Chưa học → disabled kèm chú thích ngắn (SCR-04).
+  function renderEarlyBar(info) {
+    const progress = info.progress;
+    if (progress.status === 'unlearned') {
+      vdEarlyBtn.disabled = true;
+      vdEarlyBtn.textContent = 'Cần ôn sớm';
+      vdEarlyBtn.classList.remove('is-on');
+      vdEarlyBtn.setAttribute('aria-pressed', 'false');
+      vdEarlyNote.hidden = false;
+      vdEarlyNote.textContent = 'Học từ này trước để bật ôn sớm';
+    } else {
+      vdEarlyBtn.disabled = false;
+      vdEarlyBtn.textContent = progress.earlyReview ? 'Cần ôn sớm ✓' : 'Cần ôn sớm';
+      vdEarlyBtn.classList.toggle('is-on', progress.earlyReview);
+      vdEarlyBtn.setAttribute('aria-pressed', progress.earlyReview ? 'true' : 'false');
+      vdEarlyNote.hidden = !progress.earlyReview;
+      vdEarlyNote.textContent = progress.earlyReview ? 'Đang ở hàng đợi Hôm nay.' : '';
+    }
+  }
+
+  // FLOW-02: bật/tắt cờ earlyReview, lưu ngay, không đổi intervalDays/dueDateKey gốc.
+  function toggleEarlyReview() {
+    const itemId = vsState.detailItemId;
+    if (!itemId) return;
+    const progress = vsProgressOf(itemId);
+    if (progress.status === 'unlearned') return;
+    vsStorage().setEarlyReview(itemId, !progress.earlyReview);
+    renderDetail(itemId);
+    vsUpdateBadge();
+  }
+
+  // ===== Tab Ôn tập (H003 hiển thị trung thực; SCR-06 thuộc H004) =====
+
+  function renderReviewTab() {
+    const ids = vsDueItemIds();
+    reviewCount.hidden = false;
+    reviewCount.textContent = ids.length > 0
+      ? 'Hôm nay có ' + ids.length + ' từ đến hạn ôn'
+      : 'Hôm nay không có từ đến hạn';
+    reviewCount.classList.toggle('is-empty', ids.length === 0);
+
+    reviewList.textContent = '';
+    ids.forEach(id => {
+      const rec = VOCAB_INDEX.get(id);
+      if (rec) reviewList.appendChild(buildWordRow(rec.item));
+    });
+
+    reviewNote.hidden = ids.length === 0;
+    reviewNote.textContent = ids.length > 0
+      ? 'Phiên ôn tối đa 5 câu sẽ mở ở bản cập nhật tiếp theo.'
+      : '';
+  }
+
+  // ===== Sự kiện =====
 
   mainMenuBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const menu = btn.getAttribute('data-menu');
+      modeSelectionScreen.style.display = 'none';
+      placeholderScreen.style.display = 'none';
+      shell.style.display = 'none';
       if (menu === 'vocab') {
-        modeSelectionScreen.style.display = 'none';
-        renderVocabHome();
-        showScreen(vocabHomeScreen);
+        vsOpenShell();
       } else {
-        modeSelectionScreen.style.display = 'none';
         placeholderTitle.textContent = btn.textContent.trim();
-        showScreen(placeholderScreen);
+        placeholderScreen.style.display = 'flex';
       }
     });
   });
 
   backFromPlaceholderBtn.addEventListener('click', () => {
-    showScreen(modeSelectionScreen);
+    placeholderScreen.style.display = 'none';
+    modeSelectionScreen.style.display = 'flex';
   });
 
-  // ========================
-  // Vocab home
-  // ========================
+  vocabBackBtn.addEventListener('click', vsCloseShell);
 
-  function renderVocabHome() {
-    const dueCount = vsDueItems().length;
-    vocabHomeDueInfo.textContent = dueCount > 0
-      ? 'Hôm nay có ' + dueCount + ' từ đến hạn ôn'
-      : 'Hôm nay không có từ đến hạn ôn';
-    vocabReviewTodayBtn.disabled = dueCount === 0;
-  }
+  segLessonsBtn.addEventListener('click', () => vsSetTab('lessons'));
+  segReviewBtn.addEventListener('click', () => vsSetTab('review'));
 
-  vocabTierBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const tier = btn.getAttribute('data-tier');
-      vsState.tierId = tier;
-      if (tier === 'minna') {
-        vsState.deckId = null;
-        renderMinnaLessonList();
-      } else {
-        vsState.deckId = tier;
-        renderDeckLessonList(tier);
-      }
-      showScreen(vocabLessonListScreen);
-    });
+  sheetClose.addEventListener('click', () => closeSheet(true));
+  sheetBackdrop.addEventListener('click', () => closeSheet(true));
+  sheetSpeak.addEventListener('click', () => {
+    const rec = VOCAB_INDEX.get(vsState.sheetItemId);
+    if (rec) speakJapanese(rec.item.jp);
+  });
+  sheetDetailBtn.addEventListener('click', () => {
+    const itemId = vsState.sheetItemId;
+    if (itemId) openDetail(itemId);
   });
 
-  vocabReviewTodayBtn.addEventListener('click', () => {
-    vsState.tierId = 'review';
-    renderReviewScreen();
-    showScreen(vocabReviewScreen);
-  });
-
-  vocabSettingsBtn.addEventListener('click', () => {
-    renderVocabSettings();
-    showScreen(vocabSettingsScreen);
-  });
-
-  backFromVocabHomeBtn.addEventListener('click', () => {
-    showScreen(modeSelectionScreen);
-  });
-
-  // ========================
-  // Danh sách bài học
-  // ========================
-
-  function countLearnedInItems(items) {
-    return items.filter(it => vsHasLearned(it.id)).length;
-  }
-
-  function renderDeckLessonList(deckId) {
-    const deck = VOCAB_DECKS[deckId];
-    vocabLessonListTitle.textContent = deck.title;
-    vocabLessonButtons.innerHTML = '';
-    deck.lessons.forEach(lesson => {
-      const learned = countLearnedInItems(lesson.items);
-      const btn = document.createElement('button');
-      btn.className = 'vocab-lesson-btn';
-      btn.innerHTML =
-        '<span class="vocab-lesson-name">' + lesson.title + '</span>' +
-        '<span class="vocab-lesson-range">' + lesson.range + '</span>' +
-        '<span class="vocab-lesson-meta">' + learned + '/' + lesson.items.length + ' đã học</span>';
-      btn.addEventListener('click', () => {
-        vsState.lessonTitle = deck.title + ' — ' + lesson.title;
-        vsState.units = [vsGetUnitById(lesson.id)];
-        renderVocabList();
-        showScreen(vocabListScreen);
-      });
-      vocabLessonButtons.appendChild(btn);
-    });
-  }
-
-  function renderMinnaLessonList() {
-    vocabLessonListTitle.textContent = 'Từ vựng Minna no Nihongo';
-    vocabLessonButtons.innerHTML = '';
-    VOCAB_MINNA_LESSONS.forEach(lesson => {
-      const allItems = lesson.units.flatMap(u => u.items);
-      const learned = countLearnedInItems(allItems);
-      const btn = document.createElement('button');
-      btn.className = 'vocab-lesson-btn';
-      btn.innerHTML =
-        '<span class="vocab-lesson-name">' + lesson.title + '</span>' +
-        '<span class="vocab-lesson-meta">' + learned + '/' + allItems.length + ' đã học · ' + lesson.units.length + ' nhóm</span>';
-      btn.addEventListener('click', () => {
-        vsState.lessonTitle = lesson.title;
-        vsState.units = lesson.units.map(u => vsGetUnitById(u.id));
-        renderVocabList();
-        showScreen(vocabListScreen);
-      });
-      vocabLessonButtons.appendChild(btn);
-    });
-  }
-
-  backFromVocabLessonListBtn.addEventListener('click', () => {
-    renderVocabHome();
-    showScreen(vocabHomeScreen);
-  });
-
-  // ========================
-  // Danh sách từ vựng trong bài (dọc / ngang)
-  // ========================
-
-  function renderVocabList() {
-    const settings = vsGetSettings();
-    vocabListTitle.textContent = vsState.lessonTitle;
-    vocabListUnits.classList.toggle('horizontal', settings.listOrientation === 'horizontal');
-    vocabListUnits.innerHTML = '';
-
-    vsState.units.forEach(unit => {
-      const block = document.createElement('section');
-      block.className = 'vocab-unit-block';
-
-      const header = document.createElement('div');
-      header.className = 'vocab-unit-header';
-      const learned = countLearnedInItems(unit.items);
-      header.innerHTML =
-        '<div><span class="vocab-unit-title">' + unit.title + '</span>' +
-        '<span class="vocab-unit-meta">' + learned + '/' + unit.items.length + ' đã học</span></div>';
-      const unitActions = document.createElement('div');
-      unitActions.className = 'vocab-unit-actions';
-
-      const learnBtn = document.createElement('button');
-      learnBtn.className = 'vocab-unit-btn learn';
-      learnBtn.textContent = '📖 Học';
-      learnBtn.addEventListener('click', () => startLearn(unit.id, 'list'));
-
-      const practiceBtn = document.createElement('button');
-      practiceBtn.className = 'vocab-unit-btn practice';
-      practiceBtn.textContent = '✏️ Luyện';
-      // Ràng buộc: phải học xong ít nhất 1 từ trong bài thì mới luyện được
-      practiceBtn.disabled = learned === 0;
-      practiceBtn.title = learned === 0 ? 'Học ít nhất 1 từ trong nhóm trước khi luyện' : '';
-      practiceBtn.addEventListener('click', () => startPractice(unit.id));
-
-      const reviewBtn = document.createElement('button');
-      reviewBtn.className = 'vocab-unit-btn review';
-      reviewBtn.textContent = '🔁 Ôn';
-      const dueInUnit = unit.items.filter(it => {
-        const entry = vsGetSRSEntry(it.id);
-        return entry && entry.dueAt <= Date.now();
-      }).length;
-      reviewBtn.disabled = dueInUnit === 0;
-      reviewBtn.title = dueInUnit === 0 ? 'Không có từ đến hạn trong nhóm này' : '';
-      reviewBtn.addEventListener('click', () => startReviewSession(unit.id));
-
-      unitActions.appendChild(learnBtn);
-      unitActions.appendChild(practiceBtn);
-      unitActions.appendChild(reviewBtn);
-      header.appendChild(unitActions);
-      block.appendChild(header);
-
-      const itemsWrap = document.createElement('div');
-      itemsWrap.className = 'vocab-unit-items';
-      unit.items.forEach(item => {
-        const row = document.createElement('button');
-        row.className = 'vocab-row';
-        row.innerHTML =
-          '<span class="vocab-dot ' + vsDotClass(item.id) + '"></span>' +
-          '<span class="vocab-row-main">' +
-            '<span class="vocab-row-jp">' + item.jp + '</span>' +
-            '<span class="vocab-row-reading">' + item.reading + '</span>' +
-          '</span>' +
-          (item.meaning ? '<span class="vocab-row-meaning">' + item.meaning + '</span>' : '');
-        row.addEventListener('click', () => openDetail(item.id));
-        itemsWrap.appendChild(row);
-      });
-      block.appendChild(itemsWrap);
-      vocabListUnits.appendChild(block);
-    });
-  }
-
-  vocabListOrientationBtn.addEventListener('click', () => {
-    const settings = vsGetSettings();
-    settings.listOrientation = settings.listOrientation === 'vertical' ? 'horizontal' : 'vertical';
-    vsSaveSettings(settings);
-    renderVocabList();
-  });
-
-  backFromVocabListBtn.addEventListener('click', () => {
-    if (vsState.tierId === 'minna') renderMinnaLessonList();
-    else renderDeckLessonList(vsState.deckId);
-    showScreen(vocabLessonListScreen);
-  });
-
-  // ========================
-  // Trang chi tiết từ
-  // ========================
-
-  function openDetail(itemId) {
-    const rec = VOCAB_INDEX.get(itemId);
-    if (!rec) return;
-    const item = rec.item;
-    vsState.detailItemId = itemId;
-
-    vdJp.textContent = item.jp;
-    vdReading.textContent = item.reading;
-    vdMeaning.textContent = item.meaning || '—';
-
-    vdExample.style.display = item.example ? 'block' : 'none';
-    if (item.example) {
-      vdExampleJp.textContent = item.example.jp;
-      vdExampleVi.textContent = item.example.vi;
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !sheet.hidden) {
+      event.preventDefault();
+      closeSheet(true);
     }
-    vdUsage.style.display = item.usage ? 'block' : 'none';
-    if (item.usage) vdUsageText.textContent = item.usage;
+  });
 
-    // Kanji trong từ: số nét + bộ thủ + các từ khác dùng chung chữ đó (quét runtime)
-    if (item.kanji && item.kanji.length > 0) {
-      vdKanji.style.display = 'block';
-      vdKanjiCards.innerHTML = '';
-      item.kanji.forEach(char => {
-        const info = VOCAB_KANJI_INFO[char] || { strokes: '?', radical: '?', meaning: '' };
-        const related = vsFindRelatedWords(item.id, char);
-        const card = document.createElement('div');
-        card.className = 'vd-kanji-card';
-        card.innerHTML =
-          '<div class="vd-kanji-char">' + char + '</div>' +
-          '<div class="vd-kanji-info">' +
-            '<div>Số nét: ' + info.strokes + '</div>' +
-            '<div>Bộ thủ: ' + info.radical + (info.meaning ? ' — ' + info.meaning : '') + '</div>' +
-            '<div>Từ khác dùng chung: ' + (related.length ? related.join(' · ') : '—') + '</div>' +
-          '</div>';
-        vdKanjiCards.appendChild(card);
-      });
-    } else {
-      vdKanji.style.display = 'none';
-    }
-
-    vdHardBtn.textContent = (vsGetSRSEntry(itemId) && vsGetSRSEntry(itemId).difficult)
-      ? 'Bỏ đánh dấu từ khó' : 'Đánh dấu là từ khó';
-    // reset quiz inline: giữ cấu trúc tĩnh, chỉ ẩn + xóa phần động
-    vdQuiz.style.display = 'none';
-    vdQuizQuestion.textContent = '';
-    vdQuizOptions.innerHTML = '';
-    vdQuizExplain.style.display = 'none';
-    vdQuizExplain.textContent = '';
-    showScreen(vocabDetailScreen);
-  }
-
-  function vsFindRelatedWords(excludeItemId, char) {
-    const out = [];
-    VOCAB_INDEX.forEach((rec, id) => {
-      if (id === excludeItemId) return;
-      if (rec.item.kanji && rec.item.kanji.includes(char)) out.push(rec.item.jp);
-    });
-    return out;
-  }
-
-  function vsSpeakCurrentDetail() {
+  vdSpeakBtn.addEventListener('click', () => {
     const rec = VOCAB_INDEX.get(vsState.detailItemId);
     if (rec) speakJapanese(rec.item.jp);
-  }
-
-  vdSpeakBtn.addEventListener('click', vsSpeakCurrentDetail);
-  vdRepeatBtn.addEventListener('click', vsSpeakCurrentDetail);
+  });
   vdSpeakSlowBtn.addEventListener('click', () => {
     const rec = VOCAB_INDEX.get(vsState.detailItemId);
     if (rec) speakJapaneseSlow(rec.item.jp);
   });
+  vdEarlyBtn.addEventListener('click', toggleEarlyReview);
+  detailBackBtn.addEventListener('click', closeDetail);
 
-  vdHardBtn.addEventListener('click', () => {
-    const nowDifficult = vsToggleDifficult(vsState.detailItemId);
-    vdHardBtn.textContent = nowDifficult ? 'Bỏ đánh dấu từ khó' : 'Đánh dấu là từ khó';
-  });
-
-  // "Luyện ngay từ này" — 1 câu quiz nhỏ tại trang chi tiết
-  vdPracticeBtn.addEventListener('click', () => {
-    const rec = VOCAB_INDEX.get(vsState.detailItemId);
-    if (!rec) return;
-    const q = vsMakeQuestion(rec.item, 'jp_vi');
-    vdQuiz.style.display = 'block';
-    vdQuizQuestion.textContent = q.prompt;
-    vdQuizExplain.style.display = 'none';
-    vdQuizOptions.innerHTML = '';
-    q.options.forEach(opt => {
-      const btn = document.createElement('button');
-      btn.className = 'vocab-practice-option';
-      btn.textContent = opt;
-      btn.addEventListener('click', () => {
-        if (q.answered) return;
-        q.answered = true;
-        const correct = opt === q.answer;
-        vdQuizOptions.querySelectorAll('button').forEach(b => {
-          b.disabled = true;
-          if (b.textContent === q.answer) b.classList.add('correct');
-          else if (b === btn) b.classList.add('wrong');
-        });
-        vsUpdateSRS(rec.item.id, correct);
-        vdQuizExplain.textContent = (correct ? 'Đúng! ' : 'Sai — đáp án đúng: ' + q.answer + '. ') + (rec.item.usage || rec.item.category);
-        vdQuizExplain.style.display = 'block';
-        renderVocabList(); // refresh dot nếu quay lại danh sách
-      });
-      vdQuizOptions.appendChild(btn);
-    });
-  });
-
-  backFromVocabDetailBtn.addEventListener('click', () => {
-    renderVocabList();
-    showScreen(vocabListScreen);
-  });
-
-  // ========================
-  // Màn hình 1 — Học (thẻ lật)
-  // ========================
-
-  function startLearn(unitId, returnTarget, itemsOverride) {
-    const unit = vsGetUnitById(unitId);
-    if (!unit) return;
-    vsState.currentUnit = unit;
-    vsState.learnItems = itemsOverride || vsShuffle(unit.items.slice());
-    vsState.learnIndex = 0;
-    vsState.learnFlipped = false;
-    vsState.learnReturn = returnTarget;
-    renderLearnCard();
-    showScreen(vocabLearnScreen);
-  }
-
-  function renderLearnCard() {
-    const settings = vsGetSettings();
-    const item = vsState.learnItems[vsState.learnIndex];
-    if (!item) return;
-
-    vsState.learnFlipped = false;
-    vlProgress.textContent = (vsState.learnIndex + 1) + ' / ' + vsState.learnItems.length;
-    vlPhaseLabel.textContent = vsState.learnReturn === 'review' ? '🔁 Ôn — học lại từ' : '📖 Học từ vựng';
-
-    // Mặt trước: chỉ chữ Nhật + nút nghe (mặc định không hiện nghĩa/cách đọc)
-    vlFront.style.display = 'block';
-    vlBack.style.display = 'none';
-    vlFrontJp.textContent = item.jp;
-    vlFrontSpeakBtn.style.display = window.speechSynthesis ? 'inline-flex' : 'none';
-    vlFrontReading.style.display = 'none';
-    vlFrontExample.style.display = 'none';
-    if (settings.learnShowReadingFront && item.meaning) {
-      vlFrontReading.textContent = item.reading;
-      vlFrontReading.style.display = 'block';
-    }
-    if (settings.learnShowExampleFront && item.example) {
-      vlFrontExample.textContent = item.example.jp;
-      vlFrontExample.style.display = 'block';
-    }
-    vlFlipBtn.style.display = 'inline-block';
-    vlKnewBtn.style.display = 'none';
-    vlUnsureBtn.style.display = 'none';
-
-    // Mặt sau: cách đọc, nghĩa, ví dụ, cách dùng
-    vlBackJp.textContent = item.jp;
-    vlBackReading.textContent = item.reading;
-    vlBackMeaning.textContent = item.meaning || item.reading;
-    vlBackExample.style.display = item.example ? 'block' : 'none';
-    if (item.example) {
-      vlBackExample.innerHTML =
-        '<div class="vl-example-jp">' + item.example.jp + '</div>' +
-        '<div class="vl-example-vi">' + item.example.vi + '</div>';
-    }
-    vlBackUsage.style.display = item.usage ? 'block' : 'none';
-    if (item.usage) vlBackUsage.textContent = item.usage;
-
-    if (settings.learnAutoSpeak && window.speechSynthesis) {
-      setTimeout(() => speakJapanese(item.jp), 300);
-    }
-  }
-
-  vlFrontSpeakBtn.addEventListener('click', () => {
-    const item = vsState.learnItems[vsState.learnIndex];
-    if (item) speakJapanese(item.jp);
-  });
-
-  vlFlipBtn.addEventListener('click', () => {
-    if (vsState.learnFlipped) return;
-    vsState.learnFlipped = true;
-    vlFront.style.display = 'none';
-    vlBack.style.display = 'block';
-    vlFlipBtn.style.display = 'none';
-    vlKnewBtn.style.display = 'inline-block';
-    vlUnsureBtn.style.display = 'inline-block';
-    if (window.speechSynthesis) {
-      const item = vsState.learnItems[vsState.learnIndex];
-      if (item) speakJapanese(item.jp);
-    }
-  });
-
-  vlKnewBtn.addEventListener('click', () => handleLearnResult(true));
-  vlUnsureBtn.addEventListener('click', () => handleLearnResult(false));
-
-  function handleLearnResult(knew) {
-    if (!vsState.learnFlipped) return; // chưa lật thì chưa chấm
-    const item = vsState.learnItems[vsState.learnIndex];
-    vsUpdateSRS(item.id, knew);
-    vsState.learnIndex++;
-    if (vsState.learnIndex < vsState.learnItems.length) {
-      renderLearnCard();
-      return;
-    }
-    finishLearn();
-  }
-
-  function finishLearn() {
-    if (vsState.learnReturn === 'review') {
-      // quay về danh sách ôn — từ vừa trả lời đã cập nhật dueAt mới → biến khỏi danh sách đến hạn
-      renderReviewScreen();
-      showScreen(vocabReviewScreen);
-    } else if (vsState.learnReturn === 'practice-summary') {
-      showPracticeSummary();
-      showScreen(vocabPracticeScreen);
-    } else {
-      renderVocabList();
-      showScreen(vocabListScreen);
-    }
-  }
-
-  vlExitBtn.addEventListener('click', () => {
-    // Thoát giữa chừng: không cập nhật gì, quay về nơi xuất phát
-    if (vsState.learnReturn === 'review') {
-      renderReviewScreen();
-      showScreen(vocabReviewScreen);
-    } else if (vsState.learnReturn === 'practice-summary') {
-      showPracticeSummary();
-      showScreen(vocabPracticeScreen);
-    } else {
-      renderVocabList();
-      showScreen(vocabListScreen);
-    }
-  });
-
-  // ========================
-  // Màn hình 2 — Luyện
-  // ========================
-
-  function vsQuestionTypesFor(unit) {
-    // 4 dạng xoay vòng cho từ vựng; bảng chữ chỉ có 3 dạng (không có ví dụ để điền)
-    return unit.isKana
-      ? ['jp_vi', 'vi_jp', 'listen']
-      : ['jp_vi', 'vi_jp', 'listen', 'fill'];
-  }
-
-  function vsMakeQuestion(item, type) {
-    const unit = vsGetUnitById(VOCAB_INDEX.get(item.id).unitId);
-    const pool = unit ? unit.items.filter(it => it.id !== item.id) : [];
-
-    let prompt = '', answer = '', options = [], secondary = null, audioText = null;
-
-    if (type === 'jp_vi') {
-      prompt = item.jp;
-      answer = item.meaning || item.reading; // bảng chữ: "nghĩa" = romaji
-      options = [answer];
-      pool.forEach(p => {
-        const val = p.meaning || p.reading;
-        if (options.length < 4 && !options.includes(val)) options.push(val);
-      });
-    } else if (type === 'vi_jp') {
-      prompt = item.meaning || item.reading;
-      answer = item.jp;
-      options = [answer];
-      pool.forEach(p => {
-        if (options.length < 4 && !options.includes(p.jp)) options.push(p.jp);
-      });
-    } else if (type === 'listen') {
-      prompt = !window.speechSynthesis ? item.reading : '🔊';
-      answer = item.jp;
-      options = [answer];
-      pool.forEach(p => {
-        if (options.length < 4 && !options.includes(p.jp)) options.push(p.jp);
-      });
-      audioText = item.jp;
-      if (!window.speechSynthesis) {
-        // không có TTS: hiện cách đọc thay vì phát âm
-        secondary = item.reading;
-      }
-    } else if (type === 'fill') {
-      const hasBlank = item.example && item.example.jp.includes(item.jp);
-      if (!hasBlank) return vsMakeQuestion(item, 'jp_vi'); // fallback
-      prompt = item.example.jp.replace(item.jp, '〇');
-      answer = item.jp;
-      options = [answer];
-      pool.forEach(p => {
-        if (options.length < 4 && !options.includes(p.jp)) options.push(p.jp);
-      });
-      secondary = item.example.vi;
-    }
-
-    return {
-      item, type,
-      prompt, answer, options: vsShuffle(options),
-      secondary, audioText,
-      explain: item.usage || item.category,
-      answered: false
-    };
-  }
-
-  function startPractice(unitId) {
-    const unit = vsGetUnitById(unitId);
-    if (!unit) return;
-    const learned = unit.items.filter(it => vsHasLearned(it.id));
-    if (learned.length === 0) return; // phải học ít nhất 1 từ
-
-    vsState.currentUnit = unit;
-    const types = vsQuestionTypesFor(unit);
-    // Mỗi buổi 5 câu, xoay vòng 4 dạng; từ sai sẽ xuất hiện lại ở cuối buổi (tổng ≤ 7 câu)
-    const picked = vsShuffle(unit.items.slice()).slice(0, 5);
-    vsState.practice = {
-      unit,
-      queue: picked.map((item, i) => vsMakeQuestion(item, types[i % types.length])),
-      index: 0,
-      totalMax: 5,
-      finalResults: {},   // itemId → kết quả lần trả lời cuối cùng
-      mainDone: false,
-      timerId: null,
-      timerRemaining: 0
-    };
-    renderPracticeQuestion();
-    showScreen(vocabPracticeScreen);
-  }
-
-  function vsClearPracticeTimer() {
-    if (vsState.practice && vsState.practice.timerId !== null) {
-      clearInterval(vsState.practice.timerId);
-      vsState.practice.timerId = null;
-    }
-    vpTimer.style.display = 'none';
-    vpTimer.classList.remove('timer-warning');
-  }
-
-  function vsStartPracticeTimer(question) {
-    vsClearPracticeTimer();
-    const settings = vsGetSettings();
-    if (!settings.practiceTimer) return;
-    vsState.practice.timerRemaining = 10;
-    vpTimer.style.display = 'block';
-    vpTimer.textContent = '10s';
-    vsState.practice.timerId = setInterval(() => {
-      vsState.practice.timerRemaining--;
-      vpTimer.textContent = vsState.practice.timerRemaining + 's';
-      if (vsState.practice.timerRemaining <= 3) vpTimer.classList.add('timer-warning');
-      if (vsState.practice.timerRemaining <= 0) {
-        // Hết giờ = tính sai + hiện đáp án đúng
-        vsClearPracticeTimer();
-        handlePracticeAnswer(null, question);
-      }
-    }, 1000);
-  }
-
-  function renderPracticeQuestion() {
-    const p = vsState.practice;
-    const q = p.queue[p.index];
-    vpSummary.style.display = 'none';
-    document.getElementById('vp-question-area').style.display = 'block';
-    vpOptions.style.display = 'flex';
-    vpExplain.style.display = 'none';
-    vpNextBtn.style.display = 'none';
-    vpPhaseLabel.textContent = p.mainDone ? '🔁 Luyện lại từ vừa sai' : '✏️ Luyện tập';
-    vpProgress.textContent = 'Câu ' + (p.index + 1) + '/' + p.totalMax;
-    vpTypeLabel.textContent = VOCAB_TYPE_LABELS[q.type];
-    vpPrompt.textContent = q.prompt;
-    vpSecondary.style.display = q.secondary ? 'block' : 'none';
-    vpSecondary.textContent = q.secondary || '';
-    vpSpeakBtn.style.display = (q.type === 'listen' && window.speechSynthesis) ? 'inline-flex' : 'none';
-
-    vpOptions.innerHTML = '';
-    q.options.forEach(opt => {
-      const btn = document.createElement('button');
-      btn.className = 'vocab-practice-option';
-      btn.textContent = opt;
-      btn.addEventListener('click', () => {
-        if (q.answered) return; // chấm ngay, không đổi đáp án
-        vsClearPracticeTimer();
-        handlePracticeAnswer(opt, q);
-      });
-      vpOptions.appendChild(btn);
-    });
-
-    if (q.type === 'listen' && q.audioText) {
-      setTimeout(() => speakJapanese(q.audioText), 300);
-    }
-    vsStartPracticeTimer(q);
-  }
-
-  function handlePracticeAnswer(selected, q) {
-    if (q.answered) return;
-    q.answered = true;
-    const correct = selected === q.answer;
-
-    vpOptions.querySelectorAll('button').forEach(b => {
-      b.disabled = true;
-      if (b.textContent === q.answer) b.classList.add('correct');
-      else if (selected !== null && b.textContent === selected) b.classList.add('wrong');
-    });
-
-    // Ghi kết quả lần trả lời gần nhất + cập nhật lịch ôn
-    vsState.practice.finalResults[q.item.id] = correct;
-    vsUpdateSRS(q.item.id, correct);
-
-    vpExplain.style.display = 'block';
-    vpExplain.textContent = (correct ? 'Đúng! ' : (selected === null ? 'Hết giờ — ' : 'Sai — ') + 'đáp án đúng: ' + q.answer + '. ') + q.explain;
-
-    advancePractice();
-  }
-
-  function advancePractice() {
-    const p = vsState.practice;
-    const settings = vsGetSettings();
-
-    if (settings.practiceAutoNext) {
-      setTimeout(goNextPracticeQuestion, 900);
-    } else {
-      vpNextBtn.style.display = 'inline-block';
-    }
-  }
-
-  function goNextPracticeQuestion() {
-    const p = vsState.practice;
-    p.index++;
-
-    if (p.index < p.queue.length) {
-      renderPracticeQuestion();
-      return;
-    }
-
-    if (!p.mainDone) {
-      // Hết 5 câu chính: từ nào sai sẽ xuất hiện lại ở cuối buổi, tổng ≤ 7 câu
-      p.mainDone = true;
-      const wrongQs = p.queue.filter(q => p.finalResults[q.item.id] === false);
-      const retryIds = [];
-      wrongQs.forEach(q => {
-        if (p.queue.length < 7 && !retryIds.includes(q.item.id)) {
-          retryIds.push(q.item.id);
-        }
-      });
-      if (retryIds.length > 0) {
-        const types = vsQuestionTypesFor(p.unit);
-        retryIds.forEach(id => {
-          const orig = p.queue.find(q => q.item.id === id);
-          // câu retry đổi sang dạng khác với câu gốc
-          const origIdx = types.indexOf(orig.type);
-          const newType = types[(origIdx + 1) % types.length];
-          p.queue.push(vsMakeQuestion(orig.item, newType));
-        });
-        p.totalMax = p.queue.length; // 5 + số câu retry, tối đa 7
-        renderPracticeQuestion();
-        return;
-      }
-      showPracticeSummary();
-      return;
-    }
-
-    // Hết cả câu chính + câu retry → nếu có từ sai và bật "ôn lỗi sai ngay" → mini thẻ Học
-    const wrongItems = [];
-    p.queue.forEach(q => {
-      if (p.finalResults[q.item.id] === false && !wrongItems.find(i => i.id === q.item.id)) {
-        wrongItems.push(q.item);
-      }
-    });
-    const settings = vsGetSettings();
-    if (wrongItems.length > 0 && settings.practiceReviewWrongNow) {
-      // ôn lại lỗi sai ngay sau quiz — dạng thẻ Học
-      startLearn(p.unit.id, 'practice-summary', vsShuffle(wrongItems.slice()));
-      return;
-    }
-    // tắt ôn ngay → từ sai đã được cập nhật doAt (+10 phút) → sẽ vào buổi Ôn hôm nay
-    showPracticeSummary();
-  }
-
-  function vsBuildSummaryData() {
-    const p = vsState.practice;
-    const ids = Object.keys(p.finalResults);
-    const correctCount = ids.filter(id => p.finalResults[id]).length;
-    return {
-      totalWords: new Set(p.queue.map(q => q.item.id)).size,
-      correctCount,
-      totalQuestions: p.queue.length
-    };
-  }
-
-  function showPracticeSummary() {
-    const p = vsState.practice;
-    const data = vsBuildSummaryData();
-    p.summaryData = data;
-    vsClearPracticeTimer();
-    document.getElementById('vp-question-area').style.display = 'none';
-    vpOptions.style.display = 'none';
-    vpExplain.style.display = 'none';
-    vpNextBtn.style.display = 'none';
-    vpPhaseLabel.textContent = 'Kết quả luyện tập';
-    vpProgress.textContent = p.unit.title;
-    vpSummary.style.display = 'block';
-    const perfect = data.correctCount === data.totalWords;
-    vpSummaryContent.innerHTML =
-      '<p class="vp-summary-score">Đúng ' + data.correctCount + ' / ' + data.totalWords + ' từ</p>' +
-      '<p class="vp-summary-note">Đã làm ' + data.totalQuestions + ' câu (tối đa 7 câu/buổi).</p>' +
-      '<p class="vp-summary-note">' + (perfect ? 'Xuất sắc! Bạn đã nhớ hết từ trong nhóm. 🎉' : 'Các từ sai sẽ được đưa vào lịch ôn của màn Ôn.') + '</p>';
-    showScreen(vocabPracticeScreen);
-  }
-
-  vpNextBtn.addEventListener('click', () => {
-    vsClearPracticeTimer();
-    goNextPracticeQuestion();
-  });
-
-  vpSpeakBtn.addEventListener('click', () => {
-    const p = vsState.practice;
-    const q = p.queue[p.index];
-    if (q && q.audioText) speakJapanese(q.audioText);
-  });
-
-  vpSummaryNextBtn.addEventListener('click', () => {
-    renderVocabList();
-    showScreen(vocabListScreen);
-  });
-
-  vpExitBtn.addEventListener('click', () => {
-    vsClearPracticeTimer();
-    renderVocabList();
-    showScreen(vocabListScreen);
-  });
-
-  // ========================
-  // Màn hình 3 — Ôn
-  // ========================
-
-  // Tất cả từ đến hạn hôm nay (đã học ít nhất 1 lần + doAt <= now)
-  function vsDueItems() {
-    const now = Date.now();
-    const out = [];
-    VOCAB_INDEX.forEach((rec, id) => {
-      const entry = vsGetSRSEntry(id);
-      if (entry && entry.dueAt <= now) out.push({ item: rec.item, entry });
-    });
-    return out;
-  }
-
-  // Chọn batch ôn: từ khó lên trước, còn lại dùng pickWeighted (ưu tiên item yếu)
-  function vsPickReviewBatch(pool, cap) {
-    const difficult = pool.filter(rec => rec.entry.difficult).slice(0, cap);
-    const batch = difficult.slice();
-    const rest = pool.filter(rec => !rec.entry.difficult && !difficult.includes(rec));
-    const settings = vsGetSettings();
-    const recentItems = [];
-    while (batch.length < cap && rest.length > 0) {
-      const wrapped = rest.map(rec => ({ kana: rec.item.id, _rec: rec }));
-      const picked = pickWeighted(wrapped, VOCAB_ITEM_TYPE, recentItems);
-      batch.push(picked._rec);
-      rest.splice(rest.findIndex(rec => rec.item.id === picked._rec.item.id), 1);
-      recentItems.unshift(picked._rec.item.id);
-      if (recentItems.length > 6) recentItems.pop();
-    }
-    return batch;
-  }
-
-  function renderReviewScreen(unitScope) {
-    const settings = vsGetSettings();
-    const now = Date.now();
-
-    let pool = vsDueItems();
-
-    if (settings.reviewIncludeMastered) {
-      // ôn cả từ đã thuộc lâu (interval >= 7 ngày) bất kể đến hạn
-      VOCAB_INDEX.forEach((rec, id) => {
-        const entry = vsGetSRSEntry(id);
-        if (entry && entry.intervalDays >= 7 && !pool.find(r => r.item.id === id)) {
-          pool.push({ item: rec.item, entry });
-        }
-      });
-    }
-
-    if (unitScope) {
-      const unit = vsGetUnitById(unitScope);
-      if (unit) pool = pool.filter(r => unit.items.some(it => it.id === r.item.id));
-    }
-
-    const cap = Math.min(settings.reviewMaxPerSession, pool.length);
-    vsState.reviewBatch = vsPickReviewBatch(pool, cap);
-
-    if (pool.length === 0) {
-      vrCount.textContent = 'Hôm nay không có từ đến hạn. 🎉';
-      vrList.innerHTML = '';
-      return;
-    }
-
-    vrCount.textContent = 'Hôm nay có ' + pool.length + ' từ đến hạn' +
-      (vsState.reviewBatch.length < pool.length ? ' — buổi này ôn ' + vsState.reviewBatch.length + ' từ yếu nhất trước' : '');
-    vrList.innerHTML = '';
-    vsState.reviewBatch.forEach(rec => {
-      const row = document.createElement('button');
-      row.className = 'vocab-row';
-      row.innerHTML =
-        '<span class="vocab-dot ' + vsDotClass(rec.item.id) + '"></span>' +
-        '<span class="vocab-row-main">' +
-          '<span class="vocab-row-jp">' + rec.item.jp + '</span>' +
-        '</span>';
-      // Bấm vào từ → mở lại đúng màn hình Học của từ đó; xong mới quay về danh sách ôn
-      row.addEventListener('click', () => {
-        startLearn(vsGetUnitById(VOCAB_INDEX.get(rec.item.id).unitId).id, 'review', [rec.item]);
-      });
-      vrList.appendChild(row);
-    });
-  }
-
-  function startReviewSession(unitScope) {
-    vsState.tierId = 'review';
-    renderReviewScreen(unitScope || null);
-    showScreen(vocabReviewScreen);
-  }
-
-  backFromVocabReviewBtn.addEventListener('click', () => {
-    renderVocabHome();
-    showScreen(vocabHomeScreen);
-  });
-
-  // ========================
-  // Cài đặt học từ vựng
-  // ========================
-
-  function renderVocabSettings() {
-    const settings = vsGetSettings();
-    vsBtns.forEach(btn => {
-      const key = btn.getAttribute('data-vs');
-      const raw = btn.getAttribute('data-value');
-      let value;
-      if (raw === 'true') value = true;
-      else if (raw === 'false') value = false;
-      else if (/^-?\d+(\.\d+)?$/.test(raw)) value = Number(raw);
-      else value = raw; // giá trị chuỗi (vd: 'horizontal')
-      btn.classList.toggle('active', settings[key] === value);
-    });
-  }
-
-  vsBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const key = btn.getAttribute('data-vs');
-      const raw = btn.getAttribute('data-value');
-      let value;
-      if (raw === 'true') value = true;
-      else if (raw === 'false') value = false;
-      else if (/^-?\d+(\.\d+)?$/.test(raw)) value = Number(raw);
-      else value = raw; // giá trị chuỗi (vd: 'horizontal')
-      const settings = vsGetSettings();
-      settings[key] = value;
-      vsSaveSettings(settings);
-      renderVocabSettings();
-    });
-  });
-
-  backFromVocabSettingsBtn.addEventListener('click', () => {
-    renderVocabHome();
-    showScreen(vocabHomeScreen);
-  });
-
-  // Ẩn toàn bộ vocab screens lúc load (quiz.js đã điều phối màn hình chính)
-  hideAllVocabScreens();
+  // ===== Khởi tạo =====
+  shell.style.display = 'none';
+  vsUpdateBadge();
 });

@@ -27,7 +27,8 @@ function loadVocabData() {
     hiragana + '\n' + vocab + '\n;__vocabExport = {'
       + ' VOCAB_DECKS: VOCAB_DECKS,'
       + ' VOCAB_MINNA_LESSONS: VOCAB_MINNA_LESSONS,'
-      + ' VOCAB_KANJI_INFO: VOCAB_KANJI_INFO'
+      + ' VOCAB_KANJI_INFO: VOCAB_KANJI_INFO,'
+      + ' _vocabNormalizeItem: _vocabNormalizeItem'
       + ' };',
     sandbox,
     { filename: 'vocab-data-bundle.js' }
@@ -711,4 +712,108 @@ test('JL-QIZ-01: chọn ngẫu nhiên dạng câu hợp lệ khi không chỉ đ
   assert.ok(question);
   assert.ok(srs.questionTypesFor(pool[0]).includes(question.type));
   assert.ok(Array.isArray(question.choices) && question.choices.length >= 2);
+});
+
+// ===== H003 — 3 ghi chú Reviewer H002 =====
+
+test('FLOW-02: setEarlyReview bật/tắt cờ sớm, giữ nguyên intervalDays/dueDateKey/status', () => {
+  const fake = createFakeStorage({});
+  storage.saveState({
+    schemaVersion: 2,
+    legacyResetDone: true,
+    items: {
+      w_mastered: {
+        status: 'mastered', intervalDays: 14, dueDateKey: '2026-12-25',
+        earlyReview: false, lastReviewedDate: '2026-12-11', lastResult: 'correct'
+      },
+      w_new: {
+        status: 'unlearned', intervalDays: 0, dueDateKey: null,
+        earlyReview: false, lastReviewedDate: null, lastResult: null
+      }
+    },
+    committedSessionIds: []
+  }, fake);
+
+  const on = storage.setEarlyReview('w_mastered', true, fake);
+  assert.equal(on.changed, true);
+  assert.equal(on.progress.earlyReview, true);
+  const afterOn = storage.getItemProgress(storage.loadState(fake), 'w_mastered');
+  assert.equal(afterOn.earlyReview, true);
+  assert.equal(afterOn.intervalDays, 14, 'không đổi intervalDays gốc');
+  assert.equal(afterOn.dueDateKey, '2026-12-25', 'không đổi dueDateKey gốc');
+  assert.equal(afterOn.status, 'mastered', 'không đổi trạng thái');
+  assert.equal(srs.isInTodayQueue(afterOn, '2026-12-16'), true, 'vào hàng đợi Hôm nay');
+
+  const off = storage.setEarlyReview('w_mastered', false, fake);
+  assert.equal(off.changed, true);
+  const afterOff = storage.getItemProgress(storage.loadState(fake), 'w_mastered');
+  assert.equal(afterOff.earlyReview, false);
+  assert.equal(afterOff.intervalDays, 14);
+  assert.equal(afterOff.dueDateKey, '2026-12-25');
+
+  // Từ Chưa học và id chưa có trong state → không bịa entry, không đổi gì.
+  assert.equal(storage.setEarlyReview('w_new', true, fake).changed, false);
+  assert.equal(storage.setEarlyReview('ghost', true, fake).changed, false);
+  assert.equal(storage.loadState(fake).items.ghost, undefined);
+  assert.equal(storage.loadState(fake).items.w_new.earlyReview, false);
+});
+
+test('STATE-01: commitLearnSession/commitReviewSession khử trùng itemId, không nhảy bậc hai lần', () => {
+  // commitLearnSession: passedItemIds trùng chỉ áp dụng một lần.
+  const duplicated = storage.commitLearnSession({
+    sessionId: 'sess-dup-learn', passedItemIds: ['i1', 'i1', 'i1'], todayDateKey: '2026-12-16'
+  }, createFakeStorage({}));
+  const single = storage.commitLearnSession({
+    sessionId: 'sess-single-learn', passedItemIds: ['i1'], todayDateKey: '2026-12-16'
+  }, createFakeStorage({}));
+  assert.equal(duplicated.committed, true);
+  assert.deepEqual(duplicated.state.items.i1, single.state.items.i1,
+    'truyền trùng kết quả phải bằng truyền một lần');
+
+  // commitReviewSession: outcomes trùng itemId chỉ tính lần đầu (1 → 3, không nhảy lên 7).
+  const fake = createFakeStorage({});
+  storage.saveState({
+    schemaVersion: 2,
+    legacyResetDone: true,
+    items: {
+      i1: {
+        status: 'learning', intervalDays: 1, dueDateKey: '2026-12-16',
+        earlyReview: false, lastReviewedDate: '2026-12-15', lastResult: 'correct'
+      }
+    },
+    committedSessionIds: []
+  }, fake);
+  const reviewed = storage.commitReviewSession({
+    sessionId: 'sess-dup-review',
+    outcomes: [{ itemId: 'i1', correct: true }, { itemId: 'i1', correct: true }],
+    todayDateKey: '2026-12-16'
+  }, fake);
+  assert.equal(reviewed.committed, true);
+  const progress = storage.getItemProgress(storage.loadState(fake), 'i1');
+  assert.equal(progress.intervalDays, 3, 'chỉ tăng một bậc cho một itemId');
+  assert.equal(progress.dueDateKey, '2026-12-19');
+  assert.equal(progress.status, 'learning');
+});
+
+test('DATA-01: approvalStatus chỉ gán approved khi item chưa khai báo sẵn', () => {
+  const normalize = vocabData._vocabNormalizeItem;
+  assert.equal(typeof normalize, 'function');
+
+  const fresh = normalize(
+    { id: 'guard_fresh', jp: 'あ', reading: 'a', kanji: [] },
+    'hiragana', 'hira_1', 'hira_1'
+  );
+  assert.equal(fresh.approvalStatus, 'approved');
+
+  const draft = normalize(
+    { id: 'guard_draft', jp: 'い', reading: 'i', kanji: [], approvalStatus: 'draft' },
+    'hiragana', 'hira_1', 'hira_1'
+  );
+  assert.equal(draft.approvalStatus, 'draft', 'không ghi đè item đã khai báo sẵn');
+
+  const approved = normalize(
+    { id: 'guard_approved', jp: 'う', reading: 'u', kanji: [], approvalStatus: 'approved' },
+    'hiragana', 'hira_1', 'hira_1'
+  );
+  assert.equal(approved.approvalStatus, 'approved');
 });

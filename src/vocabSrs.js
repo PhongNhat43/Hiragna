@@ -221,6 +221,7 @@
   }
 
   // Ghi kết quả buổi học MỘT lần cho các từ đã vượt qua (FLOW-03).
+  // itemId bị truyền trùng chỉ được áp dụng một lần (không nhảy bậc lặp).
   function commitLearnSession(state, payload) {
     const current = _normalizeState(state);
     const input = payload && typeof payload === 'object' ? payload : {};
@@ -231,8 +232,10 @@
     }
     const today = resolveTodayKey(input.todayDateKey);
     const items = Object.assign({}, current.items);
+    const seenIds = {};
     passedItemIds.forEach(itemId => {
-      if (!itemId) return;
+      if (!itemId || seenIds[itemId]) return;
+      seenIds[itemId] = true;
       items[itemId] = applyLearnResult(items[itemId], today);
     });
     return {
@@ -247,6 +250,7 @@
   }
 
   // Ghi kết quả phiên ôn MỘT lần ở câu cuối (FLOW-04). outcomes: [{ itemId, correct }].
+  // itemId bị truyền trùng (lỗi đầu vào) chỉ tính lần xuất hiện đầu tiên — tránh nhảy bậc hai lần.
   function commitReviewSession(state, payload) {
     const current = _normalizeState(state);
     const input = payload && typeof payload === 'object' ? payload : {};
@@ -257,8 +261,10 @@
     }
     const today = resolveTodayKey(input.todayDateKey);
     const items = Object.assign({}, current.items);
+    const seenIds = {};
     outcomes.forEach(outcome => {
-      if (!outcome || !outcome.itemId) return;
+      if (!outcome || !outcome.itemId || seenIds[outcome.itemId]) return;
+      seenIds[outcome.itemId] = true;
       items[outcome.itemId] = applyReviewResult(items[outcome.itemId], outcome.correct === true, today);
     });
     return {
