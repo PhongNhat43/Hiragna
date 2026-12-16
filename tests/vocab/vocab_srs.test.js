@@ -817,3 +817,59 @@ test('DATA-01: approvalStatus chỉ gán approved khi item chưa khai báo sẵn
   );
   assert.equal(approved.approvalStatus, 'approved');
 });
+
+// ===== H004 — SCR-05 / SCR-06: hỗ trợ buổi học 5 từ & phiên ôn tối đa 5 câu =====
+
+test('SCR-05: từ Minna luôn còn ≥1 dạng khác để hỏi lại bằng dạng khác sau câu sai', () => {
+  const minnaItems = vocabData.VOCAB_MINNA_LESSONS
+    .flatMap(lesson => lesson.units.flatMap(unit => unit.items));
+  assert.ok(minnaItems.length >= 100);
+  minnaItems.forEach(item => {
+    const types = srs.questionTypesFor(item, { ttsAvailable: false });
+    assert.ok(types.length >= 2,
+      item.id + ' phải có ít nhất 2 dạng quiz (có ' + types.length + ')');
+    const withTts = srs.questionTypesFor(item, { ttsAvailable: true });
+    assert.ok(withTts.length > types.length, item.id + ' thêm dạng listen khi có TTS');
+  });
+});
+
+test('SCR-05: buildQuestion với type chỉ định đổi được dạng ở lượt hỏi lại', () => {
+  const pool = quizPool();
+  const item = pool[0];
+  const first = srs.buildQuestion(item, pool, { type: 'jp_to_meaning', random: () => 0 });
+  assert.equal(first.type, 'jp_to_meaning');
+
+  // Lượt hỏi lại: vocabStudy.js loại dạng trước đó rồi chỉ định dạng khác.
+  const alternatives = srs.questionTypesFor(item, { ttsAvailable: false })
+    .filter(type => type !== first.type);
+  assert.ok(alternatives.length >= 1);
+  const retry = srs.buildQuestion(item, pool, { type: alternatives[0], random: () => 0 });
+  assert.ok(retry, 'dạng khác phải dựng được câu hỏi');
+  assert.notEqual(retry.type, first.type);
+  assert.equal(retry.itemId, item.id, 'vẫn là cùng từ trong buổi học');
+  // Đề câu hỏi không được lộ romaji ở cả 2 lượt.
+  assert.ok(!first.prompt.includes(item.romaji));
+  assert.ok(!retry.prompt.includes(item.romaji));
+});
+
+test('SCR-06: phiên ôn lấy tối đa 5 từ đến hạn, không bù từ chưa đến hạn', () => {
+  const today = '2026-12-16';
+  const items = {};
+  // 7 từ đến hạn (đủ 2 phiên) + 1 từ Chưa học + 1 từ chưa tới hạn.
+  for (let i = 1; i <= 7; i++) {
+    items['due' + i] = {
+      status: 'learning', intervalDays: 3, dueDateKey: '2026-12-16',
+      earlyReview: false, lastReviewedDate: null, lastResult: null
+    };
+  }
+  items.unlearned = srs.createDefaultProgress();
+  items.notYet = {
+    status: 'learning', intervalDays: 7, dueDateKey: '2026-12-25',
+    earlyReview: false, lastReviewedDate: null, lastResult: null
+  };
+
+  const queue = srs.pickReviewQueue(items, today, 5);
+  assert.equal(queue.length, 5, 'giới hạn 5 câu cho phiên ôn');
+  assert.ok(queue.every(id => id.startsWith('due')), 'không bù từ Chưa học/chưa đến hạn');
+  assert.equal(srs.countDueQueue(items, today), 7, 'badge vẫn đếm đủ 7 từ đến hạn');
+});

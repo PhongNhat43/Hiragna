@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hiragana Quiz</title>
+  <!-- Không để trình duyệt tự request /favicon.ico (tránh 404 console ngoài dự kiến) -->
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -212,11 +214,50 @@
       <div id="vocab-level-body" class="vocab-level-body"></div>
     </section>
 
-    <!-- SCR-06 (H004) sẽ hoàn thiện phiên ôn; H003 chỉ hiển thị số đếm trung thực -->
+    <!-- SCR-06 (H004): Tab Ôn tập — số đếm + chọn phạm vi + bắt đầu phiên ôn tối đa 5 câu -->
     <section id="vocab-tab-review" class="vocab-tab-panel" role="tabpanel" aria-label="Ôn tập" hidden>
       <p id="vocab-review-count" class="vocab-due-info" hidden></p>
+      <div id="vocab-review-scope" class="vocab-scope-row" role="group" aria-label="Phạm vi ôn tập">
+        <button id="vocab-scope-mixed-btn" class="vocab-scope-btn active" type="button" aria-pressed="true">Ôn trộn bài</button>
+        <button id="vocab-scope-lesson-btn" class="vocab-scope-btn" type="button" aria-pressed="false">Ôn theo bài</button>
+      </div>
+      <div id="vocab-review-lessons" class="vocab-review-lessons" hidden></div>
+      <button id="vocab-review-start-btn" class="vocab-session-start" type="button" disabled>Bắt đầu ôn</button>
       <div id="vocab-review-list" class="vocab-review-list"></div>
       <p id="vocab-review-note" class="vocab-note" hidden></p>
+    </section>
+
+    <!-- SCR-05 (H004): Buổi học tối đa 5 từ — Focus Mode ẩn Segmented Control -->
+    <section id="vocab-learn-session" class="vocab-tab-panel vocab-session" role="region" aria-label="Buổi học" hidden>
+      <div class="vocab-session-head">
+        <span id="vocab-learn-progress" class="vocab-session-progress"></span>
+        <button id="vocab-learn-exit-btn" class="vocab-session-exit" type="button">Thoát buổi học</button>
+      </div>
+      <div id="vocab-learn-card" class="vocab-session-card"></div>
+      <div id="vocab-learn-quiz" class="vocab-session-quiz"></div>
+      <div id="vocab-learn-feedback" class="vocab-session-feedback" hidden></div>
+      <button id="vocab-learn-next-btn" class="vocab-session-next" type="button" hidden>Tiếp →</button>
+      <div id="vocab-learn-summary" class="vocab-session-summary" hidden>
+        <p id="vocab-learn-summary-text"></p>
+        <div id="vocab-learn-summary-list" class="vocab-session-summary-list"></div>
+        <button id="vocab-learn-done-btn" class="vocab-session-start" type="button">Quay lại bài học</button>
+      </div>
+    </section>
+
+    <!-- SCR-06 (H004): Phiên ôn tối đa 5 câu — Focus Mode ẩn Segmented Control -->
+    <section id="vocab-review-session" class="vocab-tab-panel vocab-session" role="region" aria-label="Phiên ôn" hidden>
+      <div class="vocab-session-head">
+        <span id="vocab-review-progress" class="vocab-session-progress"></span>
+        <button id="vocab-review-exit-btn" class="vocab-session-exit" type="button">Thoát phiên ôn</button>
+      </div>
+      <div id="vocab-review-quiz" class="vocab-session-quiz"></div>
+      <div id="vocab-review-feedback" class="vocab-session-feedback" hidden></div>
+      <button id="vocab-review-next-btn" class="vocab-session-next" type="button" hidden>Tiếp →</button>
+      <div id="vocab-review-summary" class="vocab-session-summary" hidden>
+        <p id="vocab-review-summary-text"></p>
+        <div id="vocab-review-summary-list" class="vocab-session-summary-list"></div>
+        <button id="vocab-review-done-btn" class="vocab-session-start" type="button">Quay lại tab Ôn tập</button>
+      </div>
     </section>
 
     <!-- SCR-04: Trang chi tiết từ — thanh Segmented Control vẫn hiển thị -->

@@ -2183,3 +2183,352 @@ body {
     font-size: 2.2rem;
   }
 }
+
+/* ===== H004 — Focus Mode, Buổi học 5 từ (SCR-05) & Phiên ôn tối đa 5 câu (SCR-06) ===== */
+
+/* Focus Mode: chỉ ẩn Segmented Control khi đang học/ôn (AC-09). */
+#vocab-shell.focus-mode #vocab-segmented {
+  display: none;
+}
+#vocab-shell.focus-mode #vocab-topbar {
+  justify-content: flex-start;
+}
+
+/* Chọn phạm vi ôn trên tab Ôn tập */
+.vocab-scope-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  margin-top: 10px;
+}
+.vocab-scope-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 0.92rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+.vocab-scope-btn.active {
+  background: #4f46e5;
+  border-color: #4f46e5;
+  color: #fff;
+}
+.vocab-review-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 480px;
+  margin-top: 8px;
+}
+.vocab-review-lessons[hidden] {
+  display: none;
+}
+.vocab-review-lesson-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+.vocab-review-lesson-btn.is-selected {
+  border-color: #4f46e5;
+  background: #eef2ff;
+}
+.vocab-review-lesson-title {
+  font-weight: bold;
+  color: #1f2937;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.vocab-review-lesson-count {
+  color: #6b7280;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.vocab-session-start {
+  margin-top: 10px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 10px;
+  background: #4f46e5;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+.vocab-session-start:hover:not(:disabled) {
+  background: #4338ca;
+}
+.vocab-session-start:disabled {
+  background: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* Khung phiên học/ôn (cả hai panel) */
+.vocab-session {
+  gap: 10px;
+}
+.vocab-session-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+}
+.vocab-session-progress {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #6b7280;
+}
+.vocab-session-exit {
+  padding: 6px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.vocab-session-exit:hover {
+  background: #fee2e2;
+}
+.vocab-session-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 480px;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fafafa;
+}
+.vocab-session-jp {
+  font-size: 2.2rem;
+  font-weight: bold;
+  color: #111827;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.vocab-session-kana {
+  color: #4f46e5;
+  font-size: 1rem;
+}
+.vocab-session-romaji {
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+.vocab-session-meaning {
+  color: #374151;
+  font-size: 1rem;
+}
+.vocab-session-speak {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  cursor: pointer;
+}
+.vocab-session-example {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f9fafb;
+  text-align: center;
+}
+.vocab-session-example-jp {
+  font-size: 1rem;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+.vocab-session-example-vi {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+/* Câu hỏi quiz trong phiên */
+.vocab-session-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+}
+.vocab-quiz-prompt {
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: bold;
+  color: #1f2937;
+  overflow-wrap: anywhere;
+}
+.vocab-quiz-audio {
+  margin: 0 auto;
+  padding: 8px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  cursor: pointer;
+}
+.vocab-quiz-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vocab-choice-btn {
+  padding: 12px 14px;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #1f2937;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.vocab-choice-btn:hover:not(:disabled) {
+  background: #eef2ff;
+  border-color: #4f46e5;
+}
+.vocab-choice-btn:disabled {
+  cursor: default;
+}
+.vocab-choice-btn.is-correct {
+  border-color: #059669;
+  background: #d1fae5;
+  color: #065f46;
+  font-weight: bold;
+}
+.vocab-choice-btn.is-wrong {
+  border-color: #dc2626;
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Phản hồi sau trả lời: Đúng/Sai + romaji nhỏ/nhạt (AC-08) */
+.vocab-session-feedback {
+  width: 100%;
+  max-width: 480px;
+  padding: 10px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #f9fafb;
+  text-align: center;
+}
+.vocab-session-feedback[hidden] {
+  display: none;
+}
+.vocab-feedback-verdict {
+  font-weight: bold;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.vocab-feedback-verdict.is-correct {
+  color: #047857;
+}
+.vocab-feedback-verdict.is-wrong {
+  color: #b91c1c;
+}
+.vocab-feedback-romaji {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: #9ca3af; /* cỡ nhỏ, màu nhạt — theo Spec */
+}
+.vocab-feedback-speak {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.vocab-session-next {
+  padding: 10px 26px;
+  border: none;
+  border-radius: 10px;
+  background: #0891b2;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+.vocab-session-next:hover {
+  background: #0e7490;
+}
+.vocab-session-next[hidden] {
+  display: none;
+}
+
+/* Màn kết thúc phiên */
+.vocab-session-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+}
+.vocab-session-summary[hidden] {
+  display: none;
+}
+#vocab-learn-summary-text,
+#vocab-review-summary-text {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #1f2937;
+}
+.vocab-session-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+.vocab-session-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.92rem;
+  text-align: left;
+}
+.vocab-session-summary-reading {
+  color: #6b7280;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.vocab-summary-correct {
+  color: #047857;
+  font-weight: bold;
+}
+.vocab-summary-wrong {
+  color: #b91c1c;
+  font-weight: bold;
+}
+
+@media (max-width: 480px) {
+  .vocab-session-jp {
+    font-size: 1.8rem;
+  }
+}
