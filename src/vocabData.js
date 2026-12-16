@@ -614,7 +614,8 @@ function _vocabNormalizeItem(item, tier, lessonId, unitId) {
   item.kana = kana;
   item.romaji = romaji;
   item.kanjiDetails = _vocabBuildKanjiDetails(item.kanji);
-  item.approvalStatus = 'approved';
+  // Chỉ gán mặc định khi item chưa khai báo sẵn (không ghi đè draft tương lai).
+  if (!item.approvalStatus) item.approvalStatus = 'approved';
   item.tier = tier;
   item.lessonId = lessonId;
   item.unitId = unitId;

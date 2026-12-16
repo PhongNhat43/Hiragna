@@ -9,7 +9,7 @@
 - **UI:** toàn bộ màn hình nằm trong `src/index.html`; style tập trung tại `src/style.css` (một stylesheet, có `@media (max-width: 480px)`).
 - **Logic:** các file JS trong `src/` đăng ký sự kiện trong `DOMContentLoaded` và dùng chung global scope; không có đóng gói IIFE/module, không có bundler.
 - **Data:** các object/array hằng số toàn cục trong các file `*Data.js`.
-- **Persistence:** `localStorage`/`sessionStorage` qua `src/progress.js` và trực tiếp trong `src/vocabStudy.js`.
+- **Persistence:** `localStorage`/`sessionStorage` qua `src/progress.js`; module Từ vựng (H003) đọc/ghi tiến độ qua `src/vocabStorage.js` (`hiragna_vocab_state_v2`) thay cho key legacy.
 - **TTS:** Web Speech API (`SpeechSynthesisUtterance`), hàm dùng chung `speakJapanese(text)` khai báo trong `src/quiz.js`; `src/vocabStudy.js` thêm `speakJapaneseSlow(text)`.
 
 ## 2. Thứ tự load script (contract bắt buộc)
@@ -26,7 +26,7 @@ Trong `src/index.html`, cuối `<body>`:
 8. `quiz.js` — `DIFFICULTY_CONFIG`, `quizState`, `generateQuestion()`, `pickWeighted()`, `validateAnswer()`, `speakJapanese()` và flow Quiz/Flashcard/Weak Review/Progress/Pronunciation Trainer; `vocabStudy.js` gọi `speakJapanese()` nên phải load trước.
 9. `numberTrainer.js` — `ntState`, flow Luyện Số.
 10. `dailyLesson.js` — `dlState`, flow Học Theo Bài.
-11. `vocabStudy.js` — `vsState`, flow Học Từ vựng và điều hướng 6 mục menu chính; phụ thuộc `vocabData.js`, `progress.js`, `quiz.js` (H002 chưa đổi UI).
+11. `vocabStudy.js` — vỏ UI Từ vựng (H003: Segmented Control `Bài học | Ôn tập`, tab Bài học 3 tầng, Bottom Sheet, trang chi tiết + `Cần ôn sớm`) và điều hướng 6 mục menu chính; phụ thuộc `vocabData.js`, `vocabSrs.js`, `vocabStorage.js`, `progress.js`, `quiz.js` (`speakJapanese`).
 
 Đảo thứ tự có thể làm biến/hàm toàn cục `undefined` ngay lúc chạy. Khi retrofit cần giữ contract này hoặc cập nhật đồng thời `src/index.html`, data/logic liên quan và ghi rõ trong ticket (không làm ở H001).
 
@@ -47,14 +47,14 @@ Trong `src/index.html`, cuối `<body>`:
 | `src/vocabStorage.js` | Storage v2 + reset legacy (H002) | UMD-lite `HiragnaVocabStorage`; quản lý `hiragna_vocab_state_v2`, reset `hiragna_vocab_srs`/`hiragna_vocab_settings`/bucket `vocab`; phụ thuộc `vocabSrs.js` |
 | `src/numberTrainer.js` | Logic luyện số | Học → Luyện → Đảo → Ôn, dùng `speakJapanese` |
 | `src/dailyLesson.js` | Logic Học Theo Bài | Overview → Learn vocab → Practice → Summary |
-| `src/vocabStudy.js` | Logic Học Từ vựng (legacy hiện tại) | ~1.214 dòng trộn state/SRS/sinh câu hỏi/render/điều hướng/6-menu |
+| `src/vocabStudy.js` | Logic & UI Học Từ vựng (H003) | Vỏ `#vocab-shell` (Segmented Control + badge `dueQueueCount`), tab Bài học 3 tầng → bài/nhóm → dòng từ, Bottom Sheet, trang chi tiết + nút `Cần ôn sớm`; điều hướng 6-menu; không còn màn home/lesson-list/settings/learn/practice/review cũ |
 
 ## 4. Luồng màn hình chính
 
 - **Trang chính (`mode-selection-screen`):**
   - Khung 6 mục `.main-menu-btn`: `vocab` mở module Học Từ vựng; 5 mục còn lại mở `placeholder-screen`.
   - Cụm legacy `#mode-buttons`: Quiz, Flashcard, Ôn Điểm Yếu, Xem Tiến Trình, Luyện Phát Âm, Luyện Số, Học Theo Bài.
-- **Học Từ vựng hiện tại (`vocabStudy.js`):** `vocab-home-screen` → chọn tầng (Hiragana/Katakana/Minna) → `vocab-list-screen` (bài/unit) → danh sách từ → `vocab-detail-screen` (chi tiết từ) / `vocab-learn-screen` (thẻ lật) / `vocab-practice-screen` (luyện 4 dạng) / `vocab-review-screen` (ôn hôm nay) / `vocab-settings-screen`.
+- **Học Từ vựng (H003, `vocabStudy.js`):** một vỏ `vocab-shell` duy nhất gồm thanh Segmented Control `Bài học | Ôn tập` (+ nút quay menu 6 mục) → tab `Bài học` 3 tầng (Hiragana / Katakana / Minna 7 bài) → bài/nhóm với dòng từ (nhãn trạng thái thân thiện, nút `Học (X từ mới)` / `Đã học hết`, `Ôn bài này`) → Bottom Sheet (`SCR-03`) → trang chi tiết `vocab-detail-panel` (`SCR-04`, nút `Cần ôn sớm` qua `setEarlyReview`). Tab `Ôn tập` hiển thị `dueQueueCount` + danh sách từ đến hạn (phiên ôn `SCR-06` thuộc H004). Màn `vocab-settings-screen` cũ đã bỏ.
 - **Legacy Quiz:** `quiztype-screen` → `scope-screen`/`difficulty-screen` → `group-filter-screen` → `settings-screen` → `main-quiz`; Weak Review đi thẳng vào quiz; Flashcard có màn riêng; Pronunciation Trainer và Number Trainer có cụm màn hình riêng; Daily Lesson có cụm `daily-*-screen`.
 
 ## 5. Persistence hiện tại
@@ -67,8 +67,8 @@ Trong `src/index.html`, cuối `<body>`:
 | `hiragna_session` | sessionStorage | Session restore Quiz (`progress.js`, `quiz.js`) |
 | `hiragna_item_stats` | localStorage | Per-item stats adaptive selection (`progress.js`; bucket `vocab` bị xóa khi khởi tạo state v2) |
 | `hiragna_daily_lessons` | localStorage | Trạng thái section Học Theo Bài (`progress.js`, `dailyLesson.js`) |
-| `hiragna_vocab_settings` | localStorage | Thiết lập học từ vựng legacy (`vocabStudy.js`; bị xóa khi khởi tạo state v2) |
-| `hiragna_vocab_srs` | localStorage | Lịch SRS từ vựng legacy (`vocabStudy.js`; bị xóa khi khởi tạo state v2) |
+| `hiragna_vocab_settings` | localStorage | Thiết lập học từ vựng legacy — **không còn đọc/ghi sau H003**; bị xóa khi khởi tạo state v2 |
+| `hiragna_vocab_srs` | localStorage | Lịch SRS từ vựng legacy — **không còn đọc/ghi sau H003**; bị xóa khi khởi tạo state v2 |
 
 - H002 thêm state v2 cho module Từ vựng: lần đầu mở app xóa sạch `hiragna_vocab_srs`, `hiragna_vocab_settings` và bucket `vocab` trong `hiragna_item_stats`; các key legacy khác (`hiragna_progress`, `hiragna_weak_items`, `hiragna_daily_lessons`) giữ nguyên. Không migration/backup/tương thích ngược theo [decisions_log.md](decisions_log.md) và `SPEC-VOCAB-PILOT` (`DATA-02`, `DATA-03`).
 
