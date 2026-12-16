@@ -61,9 +61,9 @@ import sys
 from pathlib import Path
 
 EXPECTED = {
-    "factory_version": "0.1.0-draft",
-    "factory_commit": "de49e52b9d003d83f3ba23bf4e608fb77083bc35",
-    "core_bundle_sha256": "5615e2a80e4b30e8ec7e840394c022820958f53462545a425836446c7f56010b",
+    "factory_version": "0.2.0-draft",
+    "factory_commit": "f4a673170e72334a51826c81465f9e5b88a746b8",
+    "core_bundle_sha256": "11fbfe2e6e8f89197a93f1987a68bdd470445b0babc42e2d5b8f79e4dec558fd",
     "kits": {
         "web-frontend": ("0.1.0-draft", "5f9d63bc1f2ee9fd84ab0ef3ba53a56362c98fc0bb22fdf54d04433d34fb82c6"),
         "japanese-learning": ("0.1.0-draft", "0aecf3e0978e9fe974bd994df30fff2d578d065eb7fbb7d32e407b38af27fead"),
