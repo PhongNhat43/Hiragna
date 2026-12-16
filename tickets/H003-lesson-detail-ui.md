@@ -5,7 +5,7 @@
 ## 1. Metadata
 
 - **ID:** `H003`
-- **Trạng thái (`status`):** `in_review` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
+- **Trạng thái (`status`):** `ready_to_merge` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
 - **Mức rủi ro:** `A2` (rộng — chạm UI & luồng dữ liệu) | **`cluster_id`:** `H002-H004`
 - **`dependencies`:** `H002` (`done` tại `develop` @ `cb704fa`)
 - **Vai trò:** `Lead`: `Factory-Lead` (`google/gemini-4-hydrogen`) | `Builder`: `OpenCode` (`opencode/mimo-v2.6-flash-free`) | `Reviewer`: `Reviewer độc lập` (phiên riêng, model trả phí)
@@ -79,7 +79,7 @@
 ## 8. Evidence tóm tắt & Kết luận Review
 
 - **Builder Evidence:** `commit_sha`: `38e6564d35bdd7ea593616dd7f463df558822401` | `env/viewport`: `390x844 & 1280x800` (headless Chrome 159 CDP, không cài package mới) | `commands_run`: `./scripts/setup-worktree.sh --verify` (PASS), `./scripts/verify.sh` (PASS), `node --test tests/vocab/vocab_srs.test.js` (**36/36 PASS** = 33 cũ + 3 mới), `node .factory/evidence/H003/smoke.mjs` (**44/44 PASS**) | `result`: `PASS` — 0 console error, 0 lỗi tải file, không tràn ngang cả 4 trạng thái (vỏ/Badge/Bộ Sheet/trang chi tiết) ở cả 2 viewport, 5 mục khung chờ nguyên vẹn, SCR-01..04 + FLOW-02 đạt | `artifact_ref`: `.factory/evidence/H003/` (`smoke.mjs`, `smoke-report.json`, `smoke-390x844-sheet.png`, `smoke-1280x800.png`)
-- **Reviewer (`PASS` → `ready_to_merge`):** `verdict`: `PENDING` | `reviewed_commit_sha`: `<pending>` | `vs_builder`: `khác phiên + khác họ model` | `vs_lead`: `độc lập`
+- **Reviewer (`PASS` → `ready_to_merge`):** `verdict`: `PASS` | `reviewed_commit_sha`: `1cd3483c241f34df4d3fbfd0ebf8570fbd86ccfc` (`1cd3483`) | `vs_builder`: `khác phiên + khác họ model (opencode-go/deepseek-v4.1-flash vs opencode/mimo-v2.6-flash-free)` | `vs_lead`: `khác họ model (DeepSeek vs Gemini 4 Hydrogen)` | `scope`: đúng 9 file `allowed_files`, không chạm `protected_paths`/module legacy, không secret/dependency mới | `semantic`: SCR-01..04 + FLOW-02 + 3 fix H002 đạt, không `innerHTML` dữ liệu động/inline `onclick`, 5 mục chờ nguyên vẹn | `rerun`: `./scripts/setup-worktree.sh --verify` PASS, `./scripts/verify.sh` PASS, `node --test tests/vocab/vocab_srs.test.js` 36/36 PASS, `node .factory/evidence/H003/smoke.mjs` 44/44 PASS (0 console error, không tràn ngang 390x844/1280x800)
 
 ## 9. Metrics cuối Ticket
 
