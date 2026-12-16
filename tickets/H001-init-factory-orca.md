@@ -5,14 +5,14 @@
 - **ID:** `H001`
 - **Risk:** `A2` (khởi tạo lớp vận hành/docs/setup; không đổi hành vi app, không migration dữ liệu)
 - **Discussion status:** `approved_for_execution`
-- **Status (`status`):** `in_review`
-- **Execution status:** `in_review`
+- **Status (`status`):** `ready_to_merge`
+- **Execution status:** `ready_to_merge`
 - **Action mode:** `context_load_then_comprehension_check_then_execute`
 - **Required participants:** `Phong` (chốt phạm vi/merge), `Antigravity` (Factory-Lead/Coordinator + Reviewer), `OpenCode` (Builder), `Rika` (review cuối khi cần)
-- **Next action owner:** `Rika/Phong`
-- **Next action:** `Rika review một lần ở cuối (đối chiếu commit_sha trên nhánh feature/h001-init-factory) và trình Phong duyệt merge cuối vào develop; chưa merge/push/tag/xóa nhánh.`
+- **Next action owner:** `Factory-Lead/Phong`
+- **Next action:** `Factory-Lead kiểm tra commit sửa 3 điểm review trên feature/h001-init-factory và trình Phong duyệt merge cuối vào develop; chưa merge/push/tag/xóa nhánh.`
 - **Created at:** `2026-12-15 15:57 Asia/Saigon`
-- **Updated at:** `2026-12-16 09:41+ Asia/Saigon`
+- **Updated at:** `2026-12-16 10:35+ Asia/Saigon`
 - **Decision owner:** `Phong`
 - **Project repo:** `/Users/protonmn004/Documents/GitHub/Hiragna`
 - **Project base branch:** `develop` @ `7b364107b51d78f7c371eb4b84978cbb574e197c` (không tự merge vào `main`)
@@ -30,6 +30,9 @@
 - **Orca rerun Task ID (GitHub SSH setup/verify):** `task_8938cbabf26e`
 - **Orca rerun Dispatch ID (GitHub SSH setup/verify):** `ctx_d4e326460ca8`
 - **Orca rerun worker session:** `orca_session_id:84d7cfff-517a-4017-b01c-4bf64f15790e`
+- **Orca review-fix Task ID (3 điểm review 16/12/2026):** `task_a2811f2fc2c4`
+- **Orca review-fix Dispatch ID:** `ctx_b2b6c707fd30`
+- **Orca review-fix worker session:** `orca_session_id:05d84071-dca9-42df-9707-3caa3f9585e2`
 - **Orca coordinator session:** `orca_session_id:e5ee8cf6-9ca6-478a-a18c-b0eb38883176`
 
 ## 2. Mục đích
@@ -226,6 +229,12 @@ Không tạo folder/file rỗng. Không tạo `docs/04_knowledge/INDEX.md` nếu
 - **Evidence:** `.factory/evidence/h001-github-hashes.log`, `.factory/evidence/h001-github-setup-pass.log`, `.factory/evidence/h001-setup-idempotent-verify.log`, `.factory/evidence/h001-fail-closed.log`, `.factory/evidence/h001-verify-pass.log`, `.factory/evidence/h001-git-status-diff-pass.log`.
 - **Còn lại:** Rika review một lần ở cuối (đối chiếu `commit_sha` trên `feature/h001-init-factory`) và trình Phong duyệt merge cuối vào `develop`; chưa merge/push/tag/xóa nhánh; `orca.yaml` vẫn là việc còn mở.
 
+### 2026-12-16 10:35+ Asia/Saigon — Phong — review corrections (3 điểm) & chuyển `ready_to_merge`
+
+- **Quyết định:** Chốt mô hình vận hành 16/12/2026 (plan đơn giản 1 agent; plan phức tạp Rika + Gemini dưới chỉ đạo Phong; gói plan/demo/logic/dữ liệu/ngữ cảnh chuyển giao đầy đủ cho Factory-Lead, Factory-Lead vận hành độc lập được; Factory-Lead khảo sát viết Spec gọn, Spec qua review độc lập, Phong duyệt Spec mới mở dây chuyền, ủy quyền giới hạn `A2`/`A3` khi Phong vắng mặt; Factory-Lead giao/giám sát Builder và là kênh báo cáo lỗi duy nhất với Phong; Phong tập trung lập plan/duyệt Spec/việc khó/nghiệm thu/duyệt merge cuối và giữ cổng `main`).
+- **Phân chia H001–H005:** H001 `ready_to_merge`; H002 chỉ tách lõi dữ liệu/SRS trước UI lớn (được tách H002a/H002b); H003 Bài học + danh sách/Bottom Sheet/trang chi tiết/Cần ôn sớm; H004 buổi học 5 từ + ôn tập theo bài/trộn bài tối đa 5 câu; H005 giữ nghiệm thu `web-qa` và dọn legacy có kiểm soát.
+- **Phạm vi sửa:** chỉ 4 file `docs/03_backlog/BACKLOG.md`, `AGENTS.md`, `.factory/lock.json`, `tickets/H001-init-factory-orca.md`; lock chỉ đổi `synced_at`; không chạm `src/**`, `index.html`, `docs/ai/**`; chạy lại setup `--verify` + `verify.sh` PASS; chuyển `ready_to_merge` (`next_action_owner: Factory-Lead/Phong`).
+
 ## 12. Execution Log
 
 Ghi các mốc quan trọng trong lúc chạy H001 (không chờ `worker_done` mới tổng kết). Raw output dài lưu trong `.factory/evidence/` — thư mục này nằm trong `.gitignore`, **không commit**, không chứa secret/token/`.env`. Run ID dùng chung: `run_7baa74ee9a54`.
@@ -245,6 +254,7 @@ Ghi các mốc quan trọng trong lúc chạy H001 (không chờ `worker_done` m
 | 2026-12-16 09:43 | Builder (OpenCode Go) | Run ID: `run_7baa74ee9a54`; Task `task_8938cbabf26e`, Dispatch `ctx_d4e326460ca8` | Chạy `./scripts/verify.sh` kiểm tra đủ 6 mục sau khi có runtime từ GitHub SSH | PASS đủ 6 mục, `Verify PASSED.`, `EXIT=0`; raw: `.factory/evidence/h001-verify-pass.log` | `./scripts/verify.sh` | Không | Kiểm tra git status/diff/ls-files |
 | 2026-12-16 09:43 | Builder (OpenCode Go) | Run ID: `run_7baa74ee9a54`; Task `task_8938cbabf26e`, Dispatch `ctx_d4e326460ca8` | Kiểm tra `git status`, `git diff --name-only develop`, `git ls-files` xác nhận không track `.factory/runtime/**`, `.factory/evidence/**`, `.env*` | Working tree sạch trước khi sửa ticket; diff `develop` gồm 13 Allowed files; `git ls-files .factory` chỉ có `.factory/lock.json`; raw: `.factory/evidence/h001-git-status-diff-pass.log` | `git status --short`; `git diff --name-only develop`; `git ls-files .factory` | Không | Cập nhật ticket + verify lại + commit |
 | 2026-12-16 09:44 | Builder (OpenCode Go) | Run ID: `run_7baa74ee9a54`; Task `task_8938cbabf26e`, Dispatch `ctx_d4e326460ca8` | Cập nhật `tickets/H001-init-factory-orca.md` (metadata `in_review`, Task/Dispatch ID mới, AC, Discussion Log, Execution Log, Evidence 13.1–13.6), chạy lại `./scripts/verify.sh` lần cuối và commit lên `feature/h001-init-factory` | Ticket `in_review`, `next_action_owner: Rika/Phong`; verify cuối PASS 6/6 (`Verify PASSED.`, `EXIT=0`, raw `.factory/evidence/h001-verify-pass.log`); commit chỉ gồm `tickets/H001-init-factory-orca.md` (SHA thực tế ghi trong `worker_done`); chưa push/merge/tag/xóa nhánh | `tickets/H001-init-factory-orca.md`; `./scripts/verify.sh`; `git commit` | Không | Rika review & Phong duyệt merge |
+| 2026-12-16 10:35+ | Builder (OpenCode Go) | Review-fix 3 điểm: Task `task_a2811f2fc2c4`, Dispatch `ctx_b2b6c707fd30` | Sửa 3 điểm review của Phong: cập nhật `BACKLOG.md` (H001–H005 theo phân chia 16/12/2026), `AGENTS.md` (mục 5 mô hình vận hành chốt 16/12/2026), `.factory/lock.json` (chỉ `synced_at` → `2026-12-16T09:42:53+07:00`), cập nhật ticket; chạy `./scripts/setup-worktree.sh --verify` và `./scripts/verify.sh` | Cả hai lệnh PASS (`EXIT=0`), raw: `.factory/evidence/h001-review-fixes-verify.log`; `git diff --name-only 085cae04...` chỉ gồm 4 file cho phép; commit `feature/h001-init-factory` (SHA ghi trong `worker_done`); không push/merge/tag/xóa nhánh | `docs/03_backlog/BACKLOG.md`, `AGENTS.md`, `.factory/lock.json`, `tickets/H001-init-factory-orca.md` | Không | Chuyển `ready_to_merge`; Factory-Lead/Phong duyệt merge |
 
 ## 13. Evidence
 
@@ -281,6 +291,7 @@ Ghi các mốc quan trọng trong lúc chạy H001 (không chờ `worker_done` m
 - Chạy `./scripts/verify.sh` sau khi dựng runtime từ GitHub SSH: PASS đủ 6 mục (`Verify PASSED.`, `EXIT=0`): required factory files; lock JSON hợp lệ/đúng pin/không secret; `setup-worktree.sh --verify` PASSED; không track `.factory/runtime/**`, `.factory/evidence/**`, `.env*`; `.gitignore` rules đúng (giữ `.factory/lock.json` và `!.env.example`); markdown links nội bộ resolve.
 - Chạy lại `./scripts/verify.sh` lần cuối sau khi sửa `tickets/H001-init-factory-orca.md`: PASS đủ 6 mục (`Verify PASSED.`, `EXIT=0`).
 - Raw: `.factory/evidence/h001-verify-pass.log`.
+- **Sau lượt sửa 3 điểm review 16/12/2026 (Task `task_a2811f2fc2c4`, Dispatch `ctx_b2b6c707fd30`):** chạy `./scripts/setup-worktree.sh --verify` và `./scripts/verify.sh` đều PASS (`EXIT=0`, `Runtime verified against lock`, `Verify PASSED.`); raw tổng hợp: `.factory/evidence/h001-review-fixes-verify.log`.
 
 ### 13.5. `.factory/lock.json`, phạm vi file & Git
 
@@ -303,9 +314,9 @@ Ghi các mốc quan trọng trong lúc chạy H001 (không chờ `worker_done` m
 - **Git status/diff/ls-files:** `git diff --name-only develop` gồm đúng 13 Allowed files; `git ls-files .factory` chỉ có `.factory/lock.json`; không có `.factory/runtime/**`, `.factory/evidence/**`, `.env*` bị track; `.factory/evidence/**` ignored cục bộ; raw: `.factory/evidence/h001-git-status-diff-pass.log`.
 - **Bảo mật:** không có token/secret/`.env` trong file commit, lock, log hay evidence; không dùng local fallback ở bất kỳ file evidence nào.
 
-### 13.6. Giới hạn & việc còn mở (`in_review`)
+### 13.6. Giới hạn & việc còn mở (`ready_to_merge`)
 
-1. **Rika review & Phong duyệt merge:** ticket dừng `in_review`, `next_action_owner: Rika/Phong`; Rika review một lần ở cuối (đối chiếu `commit_sha` trên `feature/h001-init-factory`) và trình Phong duyệt merge cuối vào `develop`; chưa merge/push/tag/xóa nhánh.
+1. **Factory-Lead/Phong kiểm tra & duyệt merge:** ticket chuyển `ready_to_merge`, `next_action_owner: Factory-Lead/Phong`; Factory-Lead kiểm tra commit sửa 3 điểm review trên `feature/h001-init-factory` và trình Phong duyệt merge cuối vào `develop`; chưa merge/push/tag/xóa nhánh.
 2. **`orca.yaml`:** chưa xác nhận cú pháp local worktree setup hook nên không tạo/không đoán schema; vẫn là việc còn mở tại `docs/01_context/decisions_log.md`.
-3. **Run/Task/Dispatch:** Run ID `run_7baa74ee9a54`; lượt này Task `task_8938cbabf26e`, Dispatch `ctx_d4e326460ca8`, worker session `orca_session_id:84d7cfff-517a-4017-b01c-4bf64f15790e`; các lượt trước ghi tại metadata.
+3. **Run/Task/Dispatch:** Run ID `run_7baa74ee9a54`; lượt rerun GitHub SSH Task `task_8938cbabf26e`, Dispatch `ctx_d4e326460ca8`, worker session `orca_session_id:84d7cfff-517a-4017-b01c-4bf64f15790e`; lượt sửa 3 điểm review 16/12/2026: Task `task_a2811f2fc2c4`, Dispatch `ctx_b2b6c707fd30`, worker session `orca_session_id:05d84071-dca9-42df-9707-3caa3f9585e2`; các lượt trước ghi tại metadata.
 4. **Chưa chạy kiểm thử hành vi app/UI:** đúng phạm vi H001; sẽ thực hiện từ H002 trở đi sau khi H001 merge vào `develop`.

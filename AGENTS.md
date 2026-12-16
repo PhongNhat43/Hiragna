@@ -34,11 +34,14 @@
 - Kỷ luật tài nguyên/phiên theo `.factory/runtime/core/resource_policy.md` (ngưỡng context `60% / 75% / 85%`, mặc định `1` Builder, tối đa `2` song song trên worktree riêng với `allowed_files` không giao nhau).
 - Project chỉ được ghi đè thông số của Kit khi ghi minh bạch tại [docs/01_context/decisions_log.md](docs/01_context/decisions_log.md) và **không được** ghi đè cổng kiểm soát của Core.
 
-## 5. Vai trò hiện tại
+## 5. Vai trò & Mô hình vận hành (chốt 16/12/2026)
 
-- **Phong — Human Gatekeeper:** chốt Spec/luật/kiến trúc, duyệt phạm vi/rủi ro, duyệt merge cuối và merge `Release` vào `main`/gắn tag; quyết định khi bất đồng.
-- **Antigravity / Factory-Lead — Coordinator + Reviewer:** critique trước thi công, điều phối Run/Task/Worker, review diff/evidence, kiểm chứng toàn cụm; không tự làm Builder/merge/push.
+- **Lập plan:** Plan đơn giản dùng một agent; plan phức tạp do **Rika + Gemini** phối hợp dưới chỉ đạo của **Phong**.
+- **Chuyển giao vào dây chuyền:** Gói plan/demo/logic/dữ liệu/ngữ cảnh được chuyển giao đầy đủ cho **Factory-Lead**; **Factory-Lead** cũng có thể vận hành độc lập khi không có agent khác.
+- **Khảo sát, Spec & Cổng duyệt:** **Factory-Lead** tự khảo sát codebase/hiện trạng, viết Spec gọn (gồm nghiệp vụ / kỹ thuật / UI / data / bước làm / acceptance / demo); Spec phải qua review độc lập; **Phong duyệt Spec mới mở dây chuyền**; được ủy quyền giới hạn mức `A2`/`A3` khi Phong vắng mặt (không tự mở rộng ngoài cổng Core).
+- **Điều phối Builder & Kênh báo cáo:** **Factory-Lead** giao và giám sát Builder (`OpenCode Go`, khác họ model với Reviewer), xử lý phát sinh trong phạm vi, và là **kênh báo cáo lỗi duy nhất với Phong**.
 - **OpenCode Go — Builder:** thi công đúng `allowed_files`, chạy verify, ghi evidence, dừng `in_review`; khác họ model với Reviewer (không dùng model họ Gemini).
+- **Vai trò Phong:** Phong chỉ tập trung vào lập plan, duyệt Spec, xử lý việc khó/bất đồng, nghiệm thu và duyệt merge cuối (và giữ cổng `main`).
 - **Rika:** review một lần ở cuối và phản biện khi cần; chỉ escalate Gemini khi bất đồng, bảo mật/schema hoặc verify fail lặp.
 
 ## 6. Đường dẫn được bảo vệ (`protected_paths`)
