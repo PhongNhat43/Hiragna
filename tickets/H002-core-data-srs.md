@@ -75,7 +75,7 @@
 
 ## 8. Evidence tóm tắt & Kết luận Review
 
-- **Builder Evidence:** `commit_sha`: `11fecf1` | `env/viewport`: `Node v22.17.1` (không QA trình duyệt ở H002) | `commands_run`: `./scripts/setup-worktree.sh --verify`; `./scripts/verify.sh`; `node --test tests/vocab/vocab_srs.test.js`; load-check 11 script `src/` trong VM DOM tối thiểu | `result`: `PASS` (33/33 test, verify PASS, 361/361 mục `approved` audit PASS, 0 syntax/reference error) | `artifact_ref`: `.factory/evidence/H002/` (`data-audit.md`, `verify-setup.log`, `verify-full.log`, `verify-node-test.log`, `verify-load.log`)
+- **Builder Evidence:** `commit_sha`: `4c41b6b` | `env/viewport`: `Node v22.17.1` (không QA trình duyệt ở H002) | `commands_run`: `./scripts/setup-worktree.sh --verify`; `./scripts/verify.sh`; `node --test tests/vocab/vocab_srs.test.js`; load-check 11 script `src/` trong VM DOM tối thiểu | `result`: `PASS` (33/33 test, verify PASS, 361/361 mục `approved` audit PASS, 0 syntax/reference error) | `artifact_ref`: `.factory/evidence/H002/` (`data-audit.md`, `verify-setup.log`, `verify-full.log`, `verify-node-test.log`, `verify-load.log`)
 - **Reviewer (`PASS` → `ready_to_merge`):** `verdict`: `PENDING` | `reviewed_commit_sha`: `<pending>` | `vs_builder`: `khác phiên + model trả phí` | `vs_lead`: `độc lập`
 
 ## 9. Metrics cuối Ticket
