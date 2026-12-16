@@ -1,29 +1,16 @@
-# Claude Compatibility Shim
+# CLAUDE.md — Compatibility Shim
 
-File này được giữ lại để tương thích với workflow cũ.
+File này được giữ lại như shim tương thích và **không còn là entrypoint instructions chính**.
 
-## Source Of Truth Mới
+## Source Of Truth
 
-- Root instructions: `AGENTS.md`
-- Procedural workflows: `docs/ai/playbooks/`
-- Task state: `docs/ai/tasks/`
-- Core/product context: `docs/ai/core/`, `docs/ai/product/`
+- Đọc [AGENTS.md](AGENTS.md) trước: bản đồ duy nhất của Hiragna (tài liệu, thứ tự đọc Core/Kit, vai trò, protected paths, lệnh verify).
+- Core/Kit đã pin nằm trong `.factory/runtime/` (dựng bằng `./scripts/setup-worktree.sh`).
+- Spec nghiệp vụ: [docs/02_specs/vocab_phase1.md](docs/02_specs/vocab_phase1.md) và [docs/02_specs/srs_engine.md](docs/02_specs/srs_engine.md).
+- Bối cảnh/quyết định: [docs/01_context/decisions_log.md](docs/01_context/decisions_log.md).
+- Backlog: [docs/03_backlog/BACKLOG.md](docs/03_backlog/BACKLOG.md).
 
-## Kỳ vọng khi đọc file này
+## Legacy Note
 
-- Không coi `CLAUDE.md` là entrypoint chính nữa
-- Ưu tiên đọc `AGENTS.md` trước
-- Nếu cần workflow cụ thể:
-  - audit → `docs/ai/playbooks/project-audit.md`
-  - task nhỏ → `docs/ai/playbooks/small-change.md`
-  - task vừa/lớn → `docs/ai/playbooks/big-feature.md`
-  - chẩn đoán bug → `docs/ai/playbooks/diagnose-bug.md`
-  - fix bug → `docs/ai/playbooks/fix-bug.md`
-  - self-review → `docs/ai/playbooks/verification.md`
-  - sync docs → `docs/ai/playbooks/docs-sync.md`
-  - archive task → `docs/ai/playbooks/archive-task.md`
-
-## Transitional Note
-
-- `.claude/rules/*` và `.claude/skills/*` vẫn được giữ lại để compatibility và đối chiếu migration
-- Không xóa các file legacy này cho đến khi repo review xong mapping mới
+- `docs/ai/**`, `docs/WORKFLOW-GUIDE.md`, `workFlow_main.md`, `.claude/**`, `.codex/**` là tài liệu/workflow **legacy**: chỉ đọc tham khảo lịch sử, ngừng dùng cho workflow mới.
+- Không xóa/archive legacy trong H001; việc archive/xóa xét riêng sau kiểm kê.
