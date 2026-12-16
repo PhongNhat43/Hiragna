@@ -5,7 +5,7 @@
 ## 1. Metadata
 
 - **ID:** `H002`
-- **Trạng thái (`status`):** `in_review` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
+- **Trạng thái (`status`):** `ready_to_merge` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
 - **Mức rủi ro:** `A2` (rộng — chạm dữ liệu lõi & SRS) | **`cluster_id`:** `H002-H004`
 - **`dependencies`:** Cổng 1 Spec (`SPEC-VOCAB-PILOT` v`0.1.1` đã duyệt tại `e319e67`)
 - **Vai trò:** `Lead`: `Factory-Lead` (`google/gemini-4-hydrogen`) | `Builder`: `OpenCode` (`opencode/deepseek-v4.1-flash-free`) | `Reviewer`: `Reviewer độc lập` (phiên riêng, model trả phí)
@@ -76,7 +76,13 @@
 ## 8. Evidence tóm tắt & Kết luận Review
 
 - **Builder Evidence:** `commit_sha`: `4c41b6b` | `env/viewport`: `Node v22.17.1` (không QA trình duyệt ở H002) | `commands_run`: `./scripts/setup-worktree.sh --verify`; `./scripts/verify.sh`; `node --test tests/vocab/vocab_srs.test.js`; load-check 11 script `src/` trong VM DOM tối thiểu | `result`: `PASS` (33/33 test, verify PASS, 361/361 mục `approved` audit PASS, 0 syntax/reference error) | `artifact_ref`: `.factory/evidence/H002/` (`data-audit.md`, `verify-setup.log`, `verify-full.log`, `verify-node-test.log`, `verify-load.log`)
-- **Reviewer (`PASS` → `ready_to_merge`):** `verdict`: `PENDING` | `reviewed_commit_sha`: `<pending>` | `vs_builder`: `khác phiên + model trả phí` | `vs_lead`: `độc lập`
+- **Reviewer (`PASS` → `ready_to_merge`):** `verdict`: `PASS` | `reviewed_commit_sha`: `8380d32` | `vs_builder`: `khác phiên + khác họ model (opencode-go/mimo-v2.6-flash vs opencode/deepseek-v4.1-flash-free)` | `vs_lead`: `khác họ model (MiMo vs Gemini 4 Hydrogen)`
+- **Reviewer Evidence (`8380d32`, base `3af7f17`):**
+  - `scope`: `git diff --name-only` = 7 file đúng `allowed_files` (`vocabData.js`, `vocabSrs.js`, `vocabStorage.js`, `index.html` chỉ +2 `<script>`, `tests/vocab/vocab_srs.test.js`, `architecture.md`, ticket); `protected_paths` & UI/module legacy (`vocabStudy.js`, `style.css`, `quiz.js`, `numberTrainer.js`, `dailyLesson.js`, `progress.js`) nguyên vẹn; không có `.factory/runtime/**`, `.factory/evidence/**`, secret hay dependency ngoài được commit; worktree sạch, HEAD = `8380d32` trên `feature/h002`.
+  - `semantic`: đối chiếu `SPEC-VOCAB-PILOT v0.1.1` — `DATA-01` 361/361 mục `approved`, `kana` không Latin/Kanji, `romaji` không ký tự Nhật/không `-` trường âm cũ (`~san`, `nooto`, `boorupen`, `konpyuutaa` khớp), `kanjiDetails` `null` cho trường thiếu, `reading` giữ 361/361; bảng audit khớp dữ liệu thật 361/361 dòng, 0 lệch. `DATA-02/03` `hiragna_vocab_state_v2` `schemaVersion: 2`, reset đúng 3 nguồn cũ, giữ `hiragna_progress`/`hiragna_weak_items`/`hiragna_daily_lessons`/`hiragna_session`, JSON hỏng hoặc sai version → state mặc định an toàn. `STATE-01` đúng toàn bộ ma trận 1/3/7/14/30, hạ bậc sai, `Thuộc lòng >= 14d`, `Cần ôn sớm` giữ mốc (sai → 7d), `getLocalDateKey` địa phương, ưu tiên ôn sớm → quá hạn lâu nhất → đúng hạn, giới hạn 5 không bù, `dueQueueCount` union không trùng, `sessionId` idempotent, commit 1 lần cuối phiên, `committedSessionIds` tối đa 50. `JL-QIZ-01` lọc `approved`, loại `draft`, 4 dạng Minna + 3 dạng Kana (TTS/`fill_blank` có điều kiện), 3 tầng nhiễu đúng thứ tự, loại trùng mặt chữ/cách đọc/nghĩa, fallback 2–3 lựa chọn hoặc đổi dạng khi < 2, Fisher-Yates.
+  - `commands_run` (Reviewer tự chạy lại): `./scripts/setup-worktree.sh --verify` → `PASS`; `./scripts/verify.sh` → `Verify PASSED`; `node --test tests/vocab/vocab_srs.test.js` → `33/33 pass, 0 fail, 0 skip`; load-check 11 `<script>` đúng thứ tự `src/index.html` trong VM DOM tối thiểu → `0` lỗi syntax/reference, toàn bộ global legacy (`VOCAB_DECKS`, `VOCAB_MINNA_LESSONS`, `VOCAB_KANJI_INFO`, `speakJapanese`, `vsState`) vẫn truy cập được; thêm ma trận SRS/quiz/storage độc lập (ngoài repo) → `ALL PASSED`.
+  - `test_quality`: test assert hành vi thật (giá trị kỳ vọng cụ thể cho từng bậc, mốc ngày, thứ tự hàng đợi, trạng thái storage), có ca âm tính (JSON hỏng, sai `schemaVersion`, `sessionId` trùng, storage ném lỗi, thiếu nhiễu, mục `draft`, từ `unlearned` không vào hàng đợi); không có assert hời hợt/mock quá mức.
+  - `note` (không chặn merge, giao H003/H004): (1) `_vocabNormalizeItem` ghi `approvalStatus: 'approved'` cố định khi load nên item `draft` thêm vào `vocabData.js` sau này sẽ bị tự duyệt — cần chuyển sang đọc từ dữ liệu khi có mục mới; (2) `commit*Session` không khử trùng `itemId` trong cùng payload, ràng buộc "mỗi từ 1 câu" do lớp chọn phiên (H004) đảm nhiệm.
 
 ## 9. Metrics cuối Ticket
 
