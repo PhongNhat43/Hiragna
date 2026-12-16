@@ -5,11 +5,11 @@
 ## 1. Metadata
 
 - **ID:** `H002`
-- **Trạng thái (`status`):** `todo` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
+- **Trạng thái (`status`):** `in_review` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
 - **Mức rủi ro:** `A2` (rộng — chạm dữ liệu lõi & SRS) | **`cluster_id`:** `H002-H004`
 - **`dependencies`:** Cổng 1 Spec (`SPEC-VOCAB-PILOT` v`0.1.1` đã duyệt tại `e319e67`)
 - **Vai trò:** `Lead`: `Factory-Lead` (`google/gemini-4-hydrogen`) | `Builder`: `OpenCode` (`opencode/deepseek-v4.1-flash-free`) | `Reviewer`: `Reviewer độc lập` (phiên riêng, model trả phí)
-- **Nhánh:** `integration_branch`: `develop` | `base_sha`: `pending_commit_on_develop` | `feature`: `feature/h002`
+- **Nhánh:** `integration_branch`: `develop` | `base_sha`: `3af7f17e05de187b43f5dee055480ea976652227` | `feature`: `feature/h002`
 
 ## 2. Mục tiêu & Ranh giới
 
@@ -45,21 +45,21 @@
 
 - **Preflight (`Lead` / `Builder`):**
   - [x] Đã đồng bộ `develop`, gộp Spec `SPEC-VOCAB-PILOT` v`0.1.1` tại `e319e67` và chạy `./scripts/setup-worktree.sh --verify` + `./scripts/verify.sh` `PASS`.
-  - [ ] Builder kiểm tra `./scripts/setup-worktree.sh --verify` trong worktree `feature/h002` trước khi sửa file.
+  - [x] Builder kiểm tra `./scripts/setup-worktree.sh --verify` trong worktree `feature/h002` trước khi sửa file (`PASS`, Core `0.2.0-draft` @ `f4a6731`).
 - **Kiểm hiểu (`Builder` gửi qua `ask` và điền 3–5 dòng trước khi sửa file):**
-  - *Mục tiêu & Phạm vi:* `<Builder điền>`
-  - *Điều cấm & Lệnh verify:* `<Builder điền>`
-  - *Xác nhận `Lead`:* `<Chờ Builder gửi & Lead duyệt>`
+  - *Mục tiêu & Phạm vi:* Chuẩn hóa 100% `VOCAB_DECKS` + `VOCAB_MINNA_LESSONS` (tách `kana`/`romaji`, `kanjiDetails` với `null` cho trường thiếu), thêm `vocabSrs.js` (`STATE-01`, quiz/distractor, `dueQueueCount`) và `vocabStorage.js` (`hiragna_vocab_state_v2` `schemaVersion: 2`, reset 3 key legacy), kèm unit test Node.
+  - *Điều cấm & Lệnh verify:* Chỉ sửa `allowed_files`; không chạm `protected_paths`/UI legacy; giữ `VOCAB_DECKS`/`VOCAB_MINNA_LESSONS`/`VOCAB_KANJI_INFO` + trường `reading` cho `vocabStudy.js`; toàn bộ `approvalStatus: draft`, xuất audit 100% mục ra `.factory/evidence/H002/data-audit.md` trước khi Lead duyệt `approved`. Verify: `./scripts/setup-worktree.sh --verify`, `./scripts/verify.sh`, `node --test tests/vocab/vocab_srs.test.js`, load sạch script `src/`.
+  - *Xác nhận `Lead`:* `ĐẠT 4/4` — Lead xác nhận qua Orca mail `msg_95a540fc5bd8` (2026-12-16), chuyển sang `in_progress` và thi công.
 
 ## 6. AC & Verify
 
 - **AC:**
-  - [ ] `DATA-01`: Toàn bộ mục trong `VOCAB_DECKS` và `VOCAB_MINNA_LESSONS` có đủ `id`, `jp`, `kana`, `romaji` (chuẩn `~` và trường âm lặp chữ như `nooto`, `boorupen`, `konpyuutaa`), `kanjiDetails` (`null` cho `hanViet`/`on`/`kun`/`strokeOrder` thiếu, không bịa), `approvalStatus` mặc định `draft`, vẫn giữ tương thích `reading` cho `vocabStudy.js` hiện tại.
-  - [ ] Audit dữ liệu: script kiểm tra 100% dữ liệu (unique `id`, regex `kana` không có Latin, `romaji` không có ký tự Nhật và không có `-` trường âm cũ) PASS; bảng đối chiếu đầy đủ xuất tại `.factory/evidence/H002/data-audit.md` (không commit vào Git).
-  - [ ] `DATA-02` / `DATA-03`: `src/vocabStorage.js` quản lý `hiragna_vocab_state_v2` (`schemaVersion: 2`), reset sạch `hiragna_vocab_srs`, `hiragna_vocab_settings` và `hiragna_item_stats.vocab` ngay lần đầu, giữ nguyên key legacy khác (`hiragna_progress`, `hiragna_weak_items`, `hiragna_daily_lessons`), khôi phục an toàn khi JSON hỏng hoặc sai version.
-  - [ ] `STATE-01`: `src/vocabSrs.js` đạt 100% ca test: thang `1/3/7/14/30`, hạ bậc sai (`30→7, 14→3, 7→3, 3→1, 1→1`), `Thuộc lòng >= 14d` (`14/30d`), `Cần ôn sớm` giữ mốc (`Thuộc lòng` đúng giữ `Thuộc lòng` + mốc cũ; `Thuộc lòng` sai hạ về `7d` thành `learning`), `getLocalDateKey` địa phương, ưu tiên quá hạn, giới hạn 5 từ/5 câu không bù, `dueQueueCount` union không đếm trùng, chống ghi trùng `sessionId`, cập nhật một lần cuối phiên.
-  - [ ] Quiz/Distractor logic trong `src/vocabSrs.js`: lọc chỉ lấy mục `approvalStatus === "approved"` cho buổi học & quiz; xử lý từ sai buổi học đưa về cuối hàng đợi và chỉ lên `learning` khi qua đúng; 4 dạng Minna + 3 dạng Kana; 3 tầng lấy đáp án nhiễu, chống trùng/đồng nghĩa, fallback 2–3 lựa chọn hoặc đổi dạng nếu < 2.
-  - [ ] `src/index.html` load đủ script theo thứ tự mới; kiểm tra load sạch trong môi trường JS/DOM tối thiểu không syntax/reference error; diff chỉ nằm trong `allowed_files`.
+  - [x] `DATA-01`: Toàn bộ mục trong `VOCAB_DECKS` và `VOCAB_MINNA_LESSONS` có đủ `id`, `jp`, `kana`, `romaji` (chuẩn `~` và trường âm lặp chữ như `nooto`, `boorupen`, `konpyuutaa`), `kanjiDetails` (`null` cho `hanViet`/`on`/`kun`/`strokeOrder` thiếu, không bịa), `approvalStatus` mặc định `draft`, vẫn giữ tương thích `reading` cho `vocabStudy.js` hiện tại.
+  - [x] Audit dữ liệu: script kiểm tra 100% dữ liệu (unique `id`, regex `kana` không có Latin, `romaji` không có ký tự Nhật và không có `-` trường âm cũ) PASS; bảng đối chiếu đầy đủ xuất tại `.factory/evidence/H002/data-audit.md` (không commit vào Git).
+  - [x] `DATA-02` / `DATA-03`: `src/vocabStorage.js` quản lý `hiragna_vocab_state_v2` (`schemaVersion: 2`), reset sạch `hiragna_vocab_srs`, `hiragna_vocab_settings` và `hiragna_item_stats.vocab` ngay lần đầu, giữ nguyên key legacy khác (`hiragna_progress`, `hiragna_weak_items`, `hiragna_daily_lessons`), khôi phục an toàn khi JSON hỏng hoặc sai version.
+  - [x] `STATE-01`: `src/vocabSrs.js` đạt 100% ca test: thang `1/3/7/14/30`, hạ bậc sai (`30→7, 14→3, 7→3, 3→1, 1→1`), `Thuộc lòng >= 14d` (`14/30d`), `Cần ôn sớm` giữ mốc (`Thuộc lòng` đúng giữ `Thuộc lòng` + mốc cũ; `Thuộc lòng` sai hạ về `7d` thành `learning`), `getLocalDateKey` địa phương, ưu tiên quá hạn, giới hạn 5 từ/5 câu không bù, `dueQueueCount` union không đếm trùng, chống ghi trùng `sessionId`, cập nhật một lần cuối phiên.
+  - [x] Quiz/Distractor logic trong `src/vocabSrs.js`: lọc chỉ lấy mục `approvalStatus === "approved"` cho buổi học & quiz; xử lý từ sai buổi học đưa về cuối hàng đợi và chỉ lên `learning` khi qua đúng; 4 dạng Minna + 3 dạng Kana; 3 tầng lấy đáp án nhiễu, chống trùng/đồng nghĩa, fallback 2–3 lựa chọn hoặc đổi dạng nếu < 2.
+  - [x] `src/index.html` load đủ script theo thứ tự mới; kiểm tra load sạch trong môi trường JS/DOM tối thiểu không syntax/reference error; diff chỉ nằm trong `allowed_files`.
 - **Lệnh verify bắt buộc:**
   ```sh
   ./scripts/setup-worktree.sh --verify
@@ -75,13 +75,15 @@
 
 ## 8. Evidence tóm tắt & Kết luận Review
 
-- **Builder Evidence:** `commit_sha`: `<pending>` | `env/viewport`: `Node v22.17.1` | `commands_run`: `<pending>` | `result`: `<PENDING>` | `artifact_ref`: `.factory/evidence/H002/`
+- **Builder Evidence:** `commit_sha`: `9aaa916` | `env/viewport`: `Node v22.17.1` (không QA trình duyệt ở H002) | `commands_run`: `./scripts/setup-worktree.sh --verify`; `./scripts/verify.sh`; `node --test tests/vocab/vocab_srs.test.js`; load-check 11 script `src/` trong VM DOM tối thiểu | `result`: `PASS` (31/31 test, verify PASS, 361/361 mục audit PASS, 0 syntax/reference error) | `artifact_ref`: `.factory/evidence/H002/` (`data-audit.md`, `verify-setup.log`, `verify-full.log`, `verify-node-test.log`, `verify-load.log`)
 - **Reviewer (`PASS` → `ready_to_merge`):** `verdict`: `PENDING` | `reviewed_commit_sha`: `<pending>` | `vs_builder`: `khác phiên + model trả phí` | `vs_lead`: `độc lập`
 
 ## 9. Metrics cuối Ticket
 
-1. `active_minutes`: `<pending>`
-2. `tool_calls_used`: `<pending>`
-3. `rework_rounds`: `0`
-4. `context_peak_percent`: `N/A`
-5. `token_or_cost_used`: `<pending>` (`estimated`)
+1. `active_minutes`: `~40` (`estimated`)
+2. `tool_calls_used`: `~30` (`estimated`)
+3. `rework_rounds`: `1` (một vòng tự sửa test: dedupe đáp án đồng nghĩa + so sánh object cross-realm)
+4. `context_peak_percent`: `N/A` (không có telemetry thật)
+5. `token_or_cost_used`: `<ước lượng>` (`estimated`)
+
+- **Telemetry:** `Builder | opencode/deepseek-v4.1-flash-free | est | ~95k | ~60k | ~14k | n/a | ~30 | ~40 | 0`
