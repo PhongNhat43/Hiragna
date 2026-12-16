@@ -5,7 +5,7 @@
 ## 1. Metadata
 
 - **ID:** `H002`
-- **Trạng thái (`status`):** `ready_to_merge` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
+- **Trạng thái (`status`):** `done` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
 - **Mức rủi ro:** `A2` (rộng — chạm dữ liệu lõi & SRS) | **`cluster_id`:** `H002-H004`
 - **`dependencies`:** Cổng 1 Spec (`SPEC-VOCAB-PILOT` v`0.1.1` đã duyệt tại `e319e67`)
 - **Vai trò:** `Lead`: `Factory-Lead` (`google/gemini-4-hydrogen`) | `Builder`: `OpenCode` (`opencode/deepseek-v4.1-flash-free`) | `Reviewer`: `Reviewer độc lập` (phiên riêng, model trả phí)
