@@ -5,7 +5,7 @@
 ## 1. Metadata
 
 - **ID:** `H004`
-- **Trạng thái (`status`):** `in_review` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
+- **Trạng thái (`status`):** `ready_to_merge` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
 - **Mức rủi ro:** `A2` (rộng — chạm UI, luồng học/ôn, SRS & QA trình duyệt thật) | **`cluster_id`:** `H002-H004`
 - **`dependencies`:** `H003` (`done` tại `develop` @ `8a84a40`)
 - **Vai trò:** `Lead`: `Factory-Lead` (`google/gemini-4-hydrogen`) | `Builder`: `OpenCode` (`opencode/mimo-v2.6-flash-free`) | `Reviewer`: `Reviewer độc lập` (phiên riêng, model trả phí)
@@ -84,7 +84,7 @@
 ## 8. Evidence tóm tắt & Kết luận Review
 
 - **Builder Evidence:** `commit_sha`: `9f49d29418d27d7539f2e4d4ab322254ae12763e` (`9f49d29`, commit code; commit cập nhật ticket là commit liền sau) | `base_sha`: `1fd8daf91c5deb3d1f96aa72a07bb47f556d68a1` | `env/viewport`: `390x844 & 1280x800` (headless Chrome `159.0.8154.59` CDP WebSocket native Node 22, server `python3 -m http.server 8123` trên `src/`, **không cài package mới**) | `commands_run`: `./scripts/setup-worktree.sh --verify` (**PASS**, runtime khớp lock `f4a6731`, Core `0.2.0-draft`), `./scripts/verify.sh` (**PASS** 6/6), `node --test tests/vocab/vocab_srs.test.js` (**39/39 PASS** = 36 cũ + 3 mới), `node .factory/evidence/H004/qa_cdp.js` (**186/186 PASS** = 93 checks × 2 viewport) | `result`: `PASS` — `0` console error, `0` bad response, `0` tràn ngang ở mọi bước, `44` screenshot; trọn luồng 6 mục → Học từ vựng → Bài học → Bottom Sheet → Chi tiết → Cần ôn sớm → Buổi học 5 từ (sai hỏi lại bằng dạng khác + thoát giữa chừng không ghi SRS + commit 1 lần) → reload state v2 → Ôn tập trộn bài/theo bài 5 câu (ẩn romaji, feedback romaji 12.48px `rgb(156,163,175)`, Focus Mode) → reload SRS cập nhật cuối phiên → `Ôn bài này` → 5 mục khung chờ nguyên vẹn → storage hỏng tự khôi phục; thêm Tab/Enter/Space/Esc | `model_switch_reason`: `free limit reached → opencode-go/mimo-v2.6-flash` (phiên trước `ctx_70cf1ee76df9` hết quota free) | `artifact_ref`: `.factory/evidence/H004/` (`qa_cdp.js`, `qa_report.json`, `report.md`, 44 PNG `*_01..22_*.png`)
-- **Reviewer (`PASS` → `ready_to_merge`):** `verdict`: `PENDING` | `reviewed_commit_sha`: `<pending>` | `vs_builder`: `khác phiên + khác họ model` | `vs_lead`: `độc lập`
+- **Reviewer (`PASS` → `ready_to_merge`):** `verdict`: `PASS` | `reviewed_commit_sha`: `87680d2` | `vs_builder`: `khác phiên + khác họ model (opencode-go/deepseek-v4.1-flash vs opencode-go/mimo-v2.6-flash)` | `vs_lead`: `khác họ model (DeepSeek vs Gemini 4 Hydrogen)` | `reverify`: `./scripts/setup-worktree.sh --verify` PASS; `./scripts/verify.sh` PASS (6/6); `node --test tests/vocab/vocab_srs.test.js` 39/39 PASS; `node .factory/evidence/H004/qa_cdp.js` 186/186 PASS ở `390x844` & `1280x800` (`0` console error, `0` bad response, `0` tràn ngang, 44 screenshot); phạm vi `1fd8daf..87680d2` đúng 7 file trong `allowed_files`, không chạm `protected_paths`/legacy/runtime/evidence/secret | `telemetry`: `Reviewer | opencode-go/deepseek-v4.1-flash | est | - | - | - | - | ~28 | ~8 | 0 handoffs`
 
 ## 9. Metrics cuối Ticket
 
