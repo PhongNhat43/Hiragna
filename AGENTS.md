@@ -12,8 +12,11 @@
 ## 2. Bản đồ tài liệu
 
 - **Bối cảnh & quyết định:** [docs/01_context/decisions_log.md](docs/01_context/decisions_log.md), [docs/01_context/project_overview.md](docs/01_context/project_overview.md), [docs/01_context/architecture.md](docs/01_context/architecture.md).
-- **Spec (chân lý hành vi):** [docs/02_specs/vocab_phase1.md](docs/02_specs/vocab_phase1.md), [docs/02_specs/srs_engine.md](docs/02_specs/srs_engine.md).
-- **Backlog & Tickets:** [docs/03_backlog/BACKLOG.md](docs/03_backlog/BACKLOG.md) và thư mục `tickets/` (ticket đang thực thi).
+- **Spec (chân lý hành vi):** [docs/02_specs/vocab_phase1.md](docs/02_specs/vocab_phase1.md), [docs/02_specs/srs_engine.md](docs/02_specs/srs_engine.md). Spec Markdown là nguồn chuẩn; HTML build bằng:
+  ```sh
+  python3 .factory/runtime/core/tools/spec-reader/build_spec_html.py <input.md> <output.html>
+  ```
+- **Backlog & Tickets:** [docs/03_backlog/BACKLOG.md](docs/03_backlog/BACKLOG.md) và thư mục `tickets/` (ticket đang thực thi). Ticket là kênh truyền đạt chính thức giữa Rika/Gemini, Phong và Factory-Lead; nội dung quyết định/ngữ cảnh/tiêu chí phải nằm trong ticket hoặc tài liệu được ticket tham chiếu rõ.
 - **Khóa phiên bản Factory/Kit:** [.factory/lock.json](.factory/lock.json).
 - **Tri thức đã duyệt:** chưa có `docs/04_knowledge/INDEX.md` vì chưa có nội dung thật; không tạo file rỗng.
 
@@ -34,15 +37,15 @@
 - Kỷ luật tài nguyên/phiên theo `.factory/runtime/core/resource_policy.md` (ngưỡng context `60% / 75% / 85%`, mặc định `1` Builder, tối đa `2` song song trên worktree riêng với `allowed_files` không giao nhau).
 - Project chỉ được ghi đè thông số của Kit khi ghi minh bạch tại [docs/01_context/decisions_log.md](docs/01_context/decisions_log.md) và **không được** ghi đè cổng kiểm soát của Core.
 
-## 5. Vai trò & Mô hình vận hành (chốt 16/12/2026)
+## 5. Vai trò & Mô hình vận hành (Core `0.2.0-draft`, chốt 16/12/2026)
 
-- **Lập plan:** Plan đơn giản dùng một agent; plan phức tạp do **Rika + Gemini** phối hợp dưới chỉ đạo của **Phong**.
-- **Chuyển giao vào dây chuyền:** Gói plan/demo/logic/dữ liệu/ngữ cảnh được chuyển giao đầy đủ cho **Factory-Lead**; **Factory-Lead** cũng có thể vận hành độc lập khi không có agent khác.
-- **Khảo sát, Spec & Cổng duyệt:** **Factory-Lead** tự khảo sát codebase/hiện trạng, viết Spec gọn (gồm nghiệp vụ / kỹ thuật / UI / data / bước làm / acceptance / demo); Spec phải qua review độc lập; **Phong duyệt Spec mới mở dây chuyền**; được ủy quyền giới hạn mức `A2`/`A3` khi Phong vắng mặt (không tự mở rộng ngoài cổng Core).
-- **Điều phối Builder & Kênh báo cáo:** **Factory-Lead** giao và giám sát Builder (`OpenCode Go`, khác họ model với Reviewer), xử lý phát sinh trong phạm vi, và là **kênh báo cáo lỗi duy nhất với Phong**.
-- **OpenCode Go — Builder:** thi công đúng `allowed_files`, chạy verify, ghi evidence, dừng `in_review`; khác họ model với Reviewer (không dùng model họ Gemini).
-- **Vai trò Phong:** Phong chỉ tập trung vào lập plan, duyệt Spec, xử lý việc khó/bất đồng, nghiệm thu và duyệt merge cuối (và giữ cổng `main`).
-- **Rika:** review một lần ở cuối và phản biện khi cần; chỉ escalate Gemini khi bất đồng, bảo mật/schema hoặc verify fail lặp.
+- **Lập plan:** Plan đơn giản dùng một agent; plan phức tạp do **Rika + Gemini** phối hợp dưới chỉ đạo của **Phong**; Rika phản biện khi cần, chỉ escalate Gemini khi bất đồng, bảo mật/schema hoặc verify fail lặp.
+- **Chuyển giao vào dây chuyền:** Gói plan/demo/logic/dữ liệu/ngữ cảnh được chuyển giao đầy đủ cho **Factory-Lead** qua ticket; **Factory-Lead** cũng có thể vận hành độc lập khi không có agent khác.
+- **Factory-Lead (Lead):** đứng ở worktree bền vững checkout `develop`; tự khảo sát codebase/hiện trạng, viết Spec nháp trên `spec/<id>` (gồm nghiệp vụ / kỹ thuật / UI / data / bước làm / acceptance / demo), xuất `spec-reader` để Phong đọc; **Phong duyệt Cổng 1 (duyệt Spec) mới gộp gọn `spec/<id>` thành 1 commit sạch vào `develop`** và xóa nhánh nháp. Lead chia ticket từ `develop` đã có Spec chuẩn, giao và giám sát Builder, kiểm tra hiểu trước khi Builder sửa file, xử lý phát sinh trong phạm vi, và là **kênh báo cáo lỗi duy nhất với Phong**; được ủy quyền giới hạn mức `A2`/`A3` khi Phong vắng mặt (không tự mở rộng ngoài cổng Core).
+- **OpenCode Go — Builder:** dùng nhánh `feature/<id>` tách từ `develop` đã có Spec chuẩn; thi công đúng `allowed_files`, chạy verify, ghi evidence, commit và dừng `in_review`; khác họ model với Reviewer (không dùng model họ Gemini).
+- **Reviewer:** phân tầng theo `A1/A2/A3` — `A3` và `A2` hẹp (không chạm UI/dữ liệu lõi) do Lead review + verify; `A2` chạm UI/dữ liệu/SRS do Lead + 1 Reviewer độc lập khác phiên Builder + test xác định/`web-qa` thật; `A1`/bảo mật/dữ liệu khó đảo ngược/bất đồng dùng Reviewer khác họ cả Builder lẫn Lead hoặc Arbitrator. Reviewer có quyền `REJECT`/chặn merge nhưng không tự merge và không sửa code trong lượt review.
+- **Vai trò Phong (Owner):** giữ **Cổng 1** duyệt Spec & luật Core/Kit; giữ **Cổng 2** nghiệm thu trước khi merge `feature/*` vào `develop`; xử lý việc khó/bất đồng; quyết định và thực hiện merge `develop` vào `main`/gắn tag — `main`/GitHub Pages là mốc phát hành riêng do Phong quyết.
+- **Báo cáo Phong:** theo chuẩn 5 dòng (Kết luận; Đã xong; Kẹt/rủi ro; Cần Phong quyết; Bước tiếp theo), chi tiết kỹ thuật (branch, commit, file sửa, lệnh verify & kết quả) ở cuối sau đường kẻ ngang.
 
 ## 6. Đường dẫn được bảo vệ (`protected_paths`)
 
@@ -70,7 +73,8 @@ Builder **không được** tự ý sửa các đường dẫn sau trong ticket 
 
 ## 9. Điều cấm tuyệt đối
 
-- Không commit trực tiếp lên `main` hoặc `develop`; Builder commit trên `feature/*`, Lead/Phong xử lý merge theo cổng đã duyệt.
+- Không commit trực tiếp lên `main` hoặc `develop`; Builder commit trên `feature/<id>`, Spec nháp trên `spec/<id>`, Lead chỉ merge `feature/*` vào `develop` sau khi Phong nghiệm thu Cổng 2 (trừ ủy quyền vắng mặt `A2`/`A3` hợp lệ đã ghi rõ); chỉ Phong merge `develop` vào `main`/gắn tag.
+- Không tự `git reset --hard` khi `develop` bẩn; không tự chọn `ours`/`theirs` khi xung đột code; không fallback sang nguồn factory local khi GitHub lỗi.
 - Không tự hạ mức rủi ro (`A1` / `A2` / `A3`) để né review.
 - Không tự chấm đạt (`PASS`) khi chưa qua Reviewer độc lập.
 - Không sửa `protected_paths` để làm xanh test giả tạo.
