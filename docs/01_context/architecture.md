@@ -20,11 +20,13 @@ Trong `src/index.html`, cuối `<body>`:
 2. `progress.js` — helpers persistence (`localStorage`/`sessionStorage`).
 3. `numberData.js` — `NT_UNIT_PRIMARY`, `NT_UNIT_ALT`, `NT_TENS_PRIMARY`, `numberData`, `NUMBER_LESSONS`.
 4. `lessonsData.js` — `lessonsData` (Minna no Nihongo, 7 bài đầu, lesson → sections → vocabularies).
-5. `vocabData.js` — `VOCAB_DECKS` (dùng `hiraganaData`/`katakanaData`), `VOCAB_MINNA_LESSONS`, `VOCAB_KANJI_INFO`; phụ thuộc `hiraganaData.js` đã load trước.
-6. `quiz.js` — `DIFFICULTY_CONFIG`, `quizState`, `generateQuestion()`, `pickWeighted()`, `validateAnswer()`, `speakJapanese()` và flow Quiz/Flashcard/Weak Review/Progress/Pronunciation Trainer; `vocabStudy.js` gọi `speakJapanese()` nên phải load trước.
-7. `numberTrainer.js` — `ntState`, flow Luyện Số.
-8. `dailyLesson.js` — `dlState`, flow Học Theo Bài.
-9. `vocabStudy.js` — `vsState`, flow Học Từ vựng và điều hướng 6 mục menu chính; phụ thuộc `vocabData.js`, `progress.js`, `quiz.js`.
+5. `vocabData.js` — `VOCAB_DECKS` (dùng `hiraganaData`/`katakanaData`), `VOCAB_MINNA_LESSONS`, `VOCAB_KANJI_INFO`; chuẩn hóa thêm `kana`, `romaji`, `kanjiDetails`, `approvalStatus` (`approved` sau khi Lead đối chiếu audit) và export `window.HiragnaVocabData`; phụ thuộc `hiraganaData.js` đã load trước.
+6. `vocabSrs.js` — engine SRS thuần (`window.HiragnaVocabSrs`): mốc ngày địa phương, thang `1/3/7/14/30`, hạ bậc, Cần ôn sớm, hàng đợi Hôm nay, `dueQueueCount`, commit phiên idempotent, quiz + đáp án nhiễu 3 tầng.
+7. `vocabStorage.js` — storage v2 (`window.HiragnaVocabStorage`): `localStorage["hiragna_vocab_state_v2"]` (`schemaVersion: 2`), reset 3 key học từ vựng cũ, fallback khi JSON hỏng; phụ thuộc `vocabSrs.js`.
+8. `quiz.js` — `DIFFICULTY_CONFIG`, `quizState`, `generateQuestion()`, `pickWeighted()`, `validateAnswer()`, `speakJapanese()` và flow Quiz/Flashcard/Weak Review/Progress/Pronunciation Trainer; `vocabStudy.js` gọi `speakJapanese()` nên phải load trước.
+9. `numberTrainer.js` — `ntState`, flow Luyện Số.
+10. `dailyLesson.js` — `dlState`, flow Học Theo Bài.
+11. `vocabStudy.js` — `vsState`, flow Học Từ vựng và điều hướng 6 mục menu chính; phụ thuộc `vocabData.js`, `progress.js`, `quiz.js` (H002 chưa đổi UI).
 
 Đảo thứ tự có thể làm biến/hàm toàn cục `undefined` ngay lúc chạy. Khi retrofit cần giữ contract này hoặc cập nhật đồng thời `src/index.html`, data/logic liên quan và ghi rõ trong ticket (không làm ở H001).
 
@@ -40,7 +42,9 @@ Trong `src/index.html`, cuối `<body>`:
 | `src/quiz.js` | Logic quiz legacy + helper dùng chung | `quizState` closure lớn; cung cấp `speakJapanese`, `pickWeighted` |
 | `src/numberData.js` | Data luyện số | Bảng đơn vị/chục và `NUMBER_LESSONS` |
 | `src/lessonsData.js` | Data Học Theo Bài | `lessonsData`: 7 bài, sections, vocabularies |
-| `src/vocabData.js` | Data Học Từ vựng | `VOCAB_DECKS` (bảng chữ chunk 5), `VOCAB_MINNA_LESSONS` (7 bài × 4 unit × 5–7 từ), `VOCAB_KANJI_INFO` (strokes/radical/meaning) |
+| `src/vocabData.js` | Data Học Từ vựng | `VOCAB_DECKS` (bảng chữ chunk 5), `VOCAB_MINNA_LESSONS` (7 bài × 4 unit × 5–7 từ), `VOCAB_KANJI_INFO` (strokes/radical/meaning); mỗi item có thêm `kana`, `romaji`, `kanjiDetails`, `approvalStatus` (`approved`), `tier`/`lessonId`/`unitId` |
+| `src/vocabSrs.js` | SRS engine thuần (H002) | UMD-lite `HiragnaVocabSrs`; không chạm DOM/storage; đơn vị test bằng `node --test` |
+| `src/vocabStorage.js` | Storage v2 + reset legacy (H002) | UMD-lite `HiragnaVocabStorage`; quản lý `hiragna_vocab_state_v2`, reset `hiragna_vocab_srs`/`hiragna_vocab_settings`/bucket `vocab`; phụ thuộc `vocabSrs.js` |
 | `src/numberTrainer.js` | Logic luyện số | Học → Luyện → Đảo → Ôn, dùng `speakJapanese` |
 | `src/dailyLesson.js` | Logic Học Theo Bài | Overview → Learn vocab → Practice → Summary |
 | `src/vocabStudy.js` | Logic Học Từ vựng (legacy hiện tại) | ~1.214 dòng trộn state/SRS/sinh câu hỏi/render/điều hướng/6-menu |
@@ -57,15 +61,16 @@ Trong `src/index.html`, cuối `<body>`:
 
 | Key | Storage | Nội dung / nơi dùng |
 | :--- | :--- | :--- |
+| `hiragna_vocab_state_v2` | localStorage | State Học Từ vựng v2 (`vocabStorage.js`): `schemaVersion: 2`, `legacyResetDone`, `items`, `committedSessionIds` |
 | `hiragna_progress` | localStorage | Aggregate progress Quiz Dashboard (`progress.js`, `quiz.js`) |
 | `hiragna_weak_items` | localStorage | Weak items theo quiz type (`progress.js`) |
 | `hiragna_session` | sessionStorage | Session restore Quiz (`progress.js`, `quiz.js`) |
-| `hiragna_item_stats` | localStorage | Per-item stats adaptive selection (`progress.js`; vocab dùng bucket `vocab`) |
+| `hiragna_item_stats` | localStorage | Per-item stats adaptive selection (`progress.js`; bucket `vocab` bị xóa khi khởi tạo state v2) |
 | `hiragna_daily_lessons` | localStorage | Trạng thái section Học Theo Bài (`progress.js`, `dailyLesson.js`) |
-| `hiragna_vocab_settings` | localStorage | Thiết lập học từ vựng (`vocabStudy.js`) |
-| `hiragna_vocab_srs` | localStorage | Lịch SRS từ vựng hiện tại (`vocabStudy.js`) |
+| `hiragna_vocab_settings` | localStorage | Thiết lập học từ vựng legacy (`vocabStudy.js`; bị xóa khi khởi tạo state v2) |
+| `hiragna_vocab_srs` | localStorage | Lịch SRS từ vựng legacy (`vocabStudy.js`; bị xóa khi khởi tạo state v2) |
 
-- H001 không đổi bất kỳ key/schema/hành vi persistence nào. Backup/migration và contract SRS mới sẽ thuộc H002 trở đi theo [srs_engine.md](../02_specs/srs_engine.md).
+- H002 thêm state v2 cho module Từ vựng: lần đầu mở app xóa sạch `hiragna_vocab_srs`, `hiragna_vocab_settings` và bucket `vocab` trong `hiragna_item_stats`; các key legacy khác (`hiragna_progress`, `hiragna_weak_items`, `hiragna_daily_lessons`) giữ nguyên. Không migration/backup/tương thích ngược theo [decisions_log.md](decisions_log.md) và `SPEC-VOCAB-PILOT` (`DATA-02`, `DATA-03`).
 
 ## 6. Rủi ro & điểm dễ vỡ
 

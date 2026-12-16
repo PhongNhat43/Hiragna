@@ -463,3 +463,192 @@ const VOCAB_KANJI_INFO = {
   '番': { strokes: 12, radical: '田', meaning: 'số thứ tự, lượt' },
   '号': { strokes: 5, radical: '口', meaning: 'số hiệu' }
 };
+
+// ===== Chuẩn hóa dữ liệu (H002 / DATA-01) =====
+// Giữ nguyên dữ liệu gốc và trường `reading` để module UI cũ (vocabStudy.js) không đọc ra
+// `undefined`; H003 mới chuyển giao diện sang `kana` + `romaji`. Bổ sung:
+// - `kana`: cách đọc thuần Kana (không Latin, không Kanji).
+// - `romaji`: phiên âm Hepburn; trường âm Katakana lặp nguyên âm (`nooto`, `boorupen`).
+// - `kanjiDetails`: map Kanji → { hanViet, on, kun, strokes, radical, strokeOrder };
+//   trường chưa có dữ liệu thật để `null`, không tự bịa.
+// - `approvalStatus`: đã được Lead đối chiếu bảng audit H002 nên chuyển `approved`.
+// - `tier` / `lessonId` / `unitId`: ngữ cảnh bài để xếp tầng đáp án nhiễu ở vocabSrs.js.
+
+// Mục cần ghi đè `kana` vì dữ liệu cũ đọc bằng Latin hoặc cần giữ `～` full-width.
+const VOCAB_KANA_OVERRIDES = {
+  m1_u1_4: '～さん',
+  m1_u1_5: '～ちゃん',
+  m1_u2_2: '～からきました',
+  m7_u4_3: 'おかね'
+};
+
+// Mục cần ghi đè `romaji`: cụm nhiều từ, trường âm `ー`, hoặc trợ từ đọc biến âm.
+const VOCAB_ROMAJI_OVERRIDES = {
+  m1_u1_3: 'ano hito',
+  m1_u2_2: '~kara kimashita',
+  m1_u2_4: 'shitsurei desu ga',
+  m1_u2_5: 'onamae wa?',
+  m2_u2_2: 'nooto',
+  m2_u2_6: 'boorupen',
+  m2_u4_1: 'konpyuutaa',
+  m3_u3_2: 'robii',
+  m3_u3_5: 'depaato',
+  m5_u1_5: 'suupaa',
+  m5_u2_6: 'takushii',
+  m5_u4_1: 'hitori de',
+  m6_u3_5: 'koohii',
+  m6_u4_1: 'juusu',
+  m6_u4_2: 'biiru',
+  m7_u3_1: 'supuun',
+  m7_u3_3: 'fooku',
+  m7_u3_4: 'nihongo de',
+  m7_u3_5: 'eigo de',
+  m7_u4_5: 'meeru adoresu'
+};
+
+const VOCAB_ROMAJI_SINGLE = {
+  'あ': 'a', 'い': 'i', 'う': 'u', 'え': 'e', 'お': 'o',
+  'か': 'ka', 'き': 'ki', 'く': 'ku', 'け': 'ke', 'こ': 'ko',
+  'さ': 'sa', 'し': 'shi', 'す': 'su', 'せ': 'se', 'そ': 'so',
+  'た': 'ta', 'ち': 'chi', 'つ': 'tsu', 'て': 'te', 'と': 'to',
+  'な': 'na', 'に': 'ni', 'ぬ': 'nu', 'ね': 'ne', 'の': 'no',
+  'は': 'ha', 'ひ': 'hi', 'ふ': 'fu', 'へ': 'he', 'ほ': 'ho',
+  'ま': 'ma', 'み': 'mi', 'む': 'mu', 'め': 'me', 'も': 'mo',
+  'や': 'ya', 'ゆ': 'yu', 'よ': 'yo',
+  'ら': 'ra', 'り': 'ri', 'る': 'ru', 'れ': 're', 'ろ': 'ro',
+  'わ': 'wa', 'を': 'o', 'ん': 'n',
+  'が': 'ga', 'ぎ': 'gi', 'ぐ': 'gu', 'げ': 'ge', 'ご': 'go',
+  'ざ': 'za', 'じ': 'ji', 'ず': 'zu', 'ぜ': 'ze', 'ぞ': 'zo',
+  'だ': 'da', 'ぢ': 'ji', 'づ': 'zu', 'で': 'de', 'ど': 'do',
+  'ば': 'ba', 'び': 'bi', 'ぶ': 'bu', 'べ': 'be', 'ぼ': 'bo',
+  'ぱ': 'pa', 'ぴ': 'pi', 'ぷ': 'pu', 'ぺ': 'pe', 'ぽ': 'po',
+  'ぁ': 'a', 'ぃ': 'i', 'ぅ': 'u', 'ぇ': 'e', 'ぉ': 'o',
+  'ゃ': 'ya', 'ゅ': 'yu', 'ょ': 'yo', 'ゎ': 'wa', 'ゔ': 'vu'
+};
+
+const VOCAB_ROMAJI_DIGRAPHS = {
+  'きゃ': 'kya', 'きゅ': 'kyu', 'きょ': 'kyo',
+  'しゃ': 'sha', 'しゅ': 'shu', 'しょ': 'sho',
+  'ちゃ': 'cha', 'ちゅ': 'chu', 'ちょ': 'cho',
+  'にゃ': 'nya', 'にゅ': 'nyu', 'にょ': 'nyo',
+  'ひゃ': 'hya', 'ひゅ': 'hyu', 'ひょ': 'hyo',
+  'みゃ': 'mya', 'みゅ': 'myu', 'みょ': 'myo',
+  'りゃ': 'rya', 'りゅ': 'ryu', 'りょ': 'ryo',
+  'ぎゃ': 'gya', 'ぎゅ': 'gyu', 'ぎょ': 'gyo',
+  'じゃ': 'ja', 'じゅ': 'ju', 'じょ': 'jo',
+  'ぢゃ': 'ja', 'ぢゅ': 'ju', 'ぢょ': 'jo',
+  'びゃ': 'bya', 'びゅ': 'byu', 'びょ': 'byo',
+  'ぴゃ': 'pya', 'ぴゅ': 'pyu', 'ぴょ': 'pyo',
+  'ふぁ': 'fa', 'ふぃ': 'fi', 'ふぇ': 'fe', 'ふぉ': 'fo',
+  'てぃ': 'ti', 'でぃ': 'di', 'うぃ': 'wi', 'うぇ': 'we', 'うぉ': 'wo',
+  'しぇ': 'she', 'じぇ': 'je', 'ちぇ': 'che',
+  'ゔぁ': 'va', 'ゔぃ': 'vi', 'ゔぇ': 've', 'ゔぉ': 'vo'
+};
+
+function _vocabKatakanaToHiragana(text) {
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    out += (code >= 0x30A1 && code <= 0x30F6) ? String.fromCharCode(code - 0x60) : text[i];
+  }
+  return out;
+}
+
+// Chuyển Kana (lẫn Katakana) sang romaji Hepburn rút gọn: っ gấp đôi phụ âm kế,
+// ー lặp nguyên âm trước đó (`ノート` → `nooto`), ～ giữ thành `~`.
+function _vocabKanaToRomaji(kana) {
+  const hira = _vocabKatakanaToHiragana(String(kana || ''));
+  let out = '';
+  let geminate = false;
+  for (let i = 0; i < hira.length; i++) {
+    const ch = hira[i];
+    if (ch === 'ー') {
+      const vowel = out.match(/[aeiou](?!.*[aeiou])/);
+      if (vowel) out += vowel[0];
+      continue;
+    }
+    if (ch === 'っ') { geminate = true; continue; }
+    if (ch === '～') { out += '~'; continue; }
+    if (ch === '？' || ch === '?') { out += '?'; continue; }
+    if (/\s/.test(ch)) { out += ' '; continue; }
+    const pair = ch + (hira[i + 1] || '');
+    let syllable = VOCAB_ROMAJI_DIGRAPHS[pair];
+    if (syllable) i++;
+    else syllable = VOCAB_ROMAJI_SINGLE[ch];
+    if (!syllable) continue;
+    if (geminate) {
+      if (/[bcdfghjklmnpqrstvwxyz]/.test(syllable[0])) syllable = syllable[0] + syllable;
+      geminate = false;
+    }
+    out += syllable;
+  }
+  return out;
+}
+
+function _vocabBuildKanjiDetails(kanjiList) {
+  if (!Array.isArray(kanjiList) || kanjiList.length === 0) return null;
+  const details = {};
+  kanjiList.forEach(char => {
+    const info = VOCAB_KANJI_INFO[char] || null;
+    details[char] = {
+      hanViet: null,
+      on: null,
+      kun: null,
+      strokes: info && typeof info.strokes === 'number' ? info.strokes : null,
+      radical: info && typeof info.radical === 'string' ? info.radical : null,
+      strokeOrder: null
+    };
+  });
+  return details;
+}
+
+function _vocabNormalizeItem(item, tier, lessonId, unitId) {
+  const originalReading = typeof item.reading === 'string' ? item.reading : '';
+  const id = item.id;
+  let kana = VOCAB_KANA_OVERRIDES[id];
+  if (!kana) {
+    kana = /[A-Za-z]/.test(originalReading) ? item.jp : originalReading.replace(/[?？]/g, '');
+  }
+  const romaji = VOCAB_ROMAJI_OVERRIDES[id]
+    || (/[A-Za-z]/.test(originalReading) ? originalReading.trim() : _vocabKanaToRomaji(kana));
+  item.kana = kana;
+  item.romaji = romaji;
+  item.kanjiDetails = _vocabBuildKanjiDetails(item.kanji);
+  item.approvalStatus = 'approved';
+  item.tier = tier;
+  item.lessonId = lessonId;
+  item.unitId = unitId;
+  return item;
+}
+
+function _vocabNormalizeAll() {
+  Object.keys(VOCAB_DECKS).forEach(deckId => {
+    const deck = VOCAB_DECKS[deckId];
+    deck.lessons.forEach(lesson => {
+      lesson.items.forEach(item => _vocabNormalizeItem(item, deckId, lesson.id, lesson.id));
+    });
+  });
+  VOCAB_MINNA_LESSONS.forEach(lesson => {
+    lesson.units.forEach(unit => {
+      unit.items.forEach(item => _vocabNormalizeItem(item, 'minna', lesson.id, unit.id));
+    });
+  });
+}
+
+_vocabNormalizeAll();
+
+// UMD-lite: trình duyệt dùng `window.HiragnaVocabData`; Node test đọc qua `module.exports`.
+if (typeof window !== 'undefined') {
+  window.HiragnaVocabData = {
+    VOCAB_DECKS: VOCAB_DECKS,
+    VOCAB_MINNA_LESSONS: VOCAB_MINNA_LESSONS,
+    VOCAB_KANJI_INFO: VOCAB_KANJI_INFO
+  };
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    VOCAB_DECKS: VOCAB_DECKS,
+    VOCAB_MINNA_LESSONS: VOCAB_MINNA_LESSONS,
+    VOCAB_KANJI_INFO: VOCAB_KANJI_INFO
+  };
+}
