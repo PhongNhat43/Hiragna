@@ -2532,3 +2532,1019 @@ body {
     font-size: 1.8rem;
   }
 }
+
+/* ===== H004R — Học từ vựng giống demo v4 (bám references/hiragna_vocab_phase1_v4.html) =====
+   Mọi selector băm dưới #vocab-shell hoặc tiền tố vocab- để không phá 5 mục còn lại. */
+
+/* --- Bố cục panel: con rộng hết hàng, nội dung giới hạn max-width --- */
+#vocab-shell .vocab-tab-panel > * {
+  width: 100%;
+}
+#vocab-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vocab-nav-toggle {
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #312e81;
+  font-family: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vocab-nav-toggle:hover {
+  background: #e0e7ff;
+}
+.vocab-level-sub {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+  color: #6b7280;
+  text-align: center;
+}
+.vocab-level-sub[hidden] {
+  display: none;
+}
+.vocab-section-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 4px 0 2px;
+}
+
+/* --- Nút chung trong luồng Từ vựng --- */
+#vocab-shell .btn-vocab {
+  border: none;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+#vocab-shell .btn-vocab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#vocab-shell .btn-vocab.block {
+  width: 100%;
+}
+#vocab-shell .btn-vocab.small {
+  padding: 7px 11px;
+  font-size: 0.82rem;
+}
+#vocab-shell .btn-primary {
+  background: #4f46e5;
+  color: #fff;
+}
+#vocab-shell .btn-primary:hover:not(:disabled) {
+  background: #4338ca;
+}
+#vocab-shell .btn-outline {
+  background: #fff;
+  color: #1f2937;
+  border: 1px solid #cbd5e1;
+}
+#vocab-shell .btn-outline:hover:not(:disabled) {
+  border-color: #4f46e5;
+  background: #f8fafc;
+}
+#vocab-shell .btn-soft {
+  background: #eef2ff;
+  color: #3730a3;
+}
+#vocab-shell .btn-danger-soft {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+#vocab-shell .btn-success-soft {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+/* --- Thẻ "Tiếp tục" (hero) & card bài học có thanh tiến độ --- */
+.vocab-hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 6px;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+  text-align: left;
+}
+.vocab-hero-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.vocab-hero-sub {
+  font-size: 0.85rem;
+  opacity: 0.92;
+  margin: 3px 0 10px;
+}
+.vocab-hero-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.vocab-hero-fill {
+  height: 100%;
+  background: #fff;
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+.vocab-hero-btn {
+  width: 100%;
+  background: #fff;
+  color: #4f46e5;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.vocab-hero-btn:hover {
+  background: #eef2ff;
+}
+.vocab-lesson-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+.vocab-lesson-card:hover {
+  border-color: #4f46e5;
+  background: #fafafa;
+}
+.vocab-lesson-card.current {
+  border: 1.5px solid #4f46e5;
+}
+.vocab-lesson-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vocab-lesson-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+.vocab-lesson-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #6b7280;
+  white-space: nowrap;
+}
+.vocab-lesson-desc {
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+.vocab-lesson-bar {
+  height: 5px;
+  background: #eef2ff;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.vocab-lesson-bar-fill {
+  height: 100%;
+  background: #4f46e5;
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+
+/* --- Chi tiết bài: khối hành động + danh sách từ --- */
+.vocab-unit-block {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+.vocab-action-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+.vocab-filter-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 2px 0 10px;
+  margin-bottom: 4px;
+}
+.vocab-filter-strip::-webkit-scrollbar {
+  display: none;
+}
+.vocab-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  color: #4b5563;
+  padding: 6px 11px;
+  border-radius: 99px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.vocab-filter-chip.active {
+  background: #111827;
+  border-color: #111827;
+  color: #fff;
+}
+.vocab-filter-clear {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 6px 10px;
+  border-radius: 99px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* --- Dòng từ: mặt chữ + kana + romaji + nghĩa (toggle) + trạng thái --- */
+.vocab-row {
+  font-family: inherit;
+}
+.vocab-row-topline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.vocab-row-jp {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+}
+.vocab-row-kana {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+.romaji-inline {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #9ca3af;
+  letter-spacing: 0.02em;
+}
+.vocab-row-meaning {
+  text-align: left;
+  font-size: 0.88rem;
+  color: #374151;
+  margin-top: 2px;
+}
+.vocab-row-meaning.masked {
+  color: #9ca3af;
+  font-style: italic;
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+.vocab-status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.vocab-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.vocab-status-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.vocab-status-icon.sm {
+  width: 15px;
+  height: 15px;
+}
+.vocab-status-icon.sm svg {
+  width: 13px;
+  height: 13px;
+}
+.vocab-row.static {
+  cursor: default;
+}
+.vocab-row.static:hover {
+  background: #fff;
+}
+
+/* --- Tab Ôn tập: banner đến hạn + card bắt đầu --- */
+.vocab-due-banner {
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  text-align: left;
+}
+.vocab-due-banner[hidden] {
+  display: none;
+}
+.vocab-banner-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #9a3412;
+}
+.vocab-banner-sub {
+  font-size: 0.8rem;
+  color: #7c2d12;
+  margin-top: 2px;
+}
+.vocab-start-card {
+  max-width: 480px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vocab-start-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: #6b7280;
+}
+.vocab-start-row strong {
+  color: #c2410c;
+}
+.vocab-start-card .vocab-session-start {
+  margin-top: 0;
+  width: 100%;
+}
+
+/* --- Thanh tiến độ & thân phiên (Focus Mode) --- */
+.vocab-progress-bar {
+  max-width: 480px;
+  height: 6px;
+  background: #eef2ff;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.vocab-progress-fill {
+  height: 100%;
+  background: #4f46e5;
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+.vocab-session-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 480px;
+}
+
+/* --- Flashcard lật thẻ 3D (Pha 1 & modal Xem lại Flashcard) --- */
+.vocab-fc {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vocab-fc-inner {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 300px;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.vocab-fc.compact .vocab-fc-inner {
+  min-height: 190px;
+}
+.vocab-fc.is-flipped .vocab-fc-inner {
+  transform: rotateY(180deg);
+}
+.vocab-fc-face {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 300px;
+  padding: 24px 18px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  text-align: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.vocab-fc.compact .vocab-fc-face {
+  min-height: 190px;
+}
+.vocab-fc-face.back {
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
+  cursor: pointer;
+}
+.vocab-fc-face.front {
+  transform: rotateY(0deg);
+  -webkit-transform: rotateY(0deg);
+}
+.vocab-fc-word {
+  max-width: 100%;
+  min-width: 0;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+.vocab-fc-hint {
+  font-size: 0.8rem;
+  color: #9ca3af;
+  margin-top: 14px;
+}
+.vocab-fc-face.back .vocab-fc-hint {
+  margin-top: 2px;
+}
+.vocab-fc-back {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+}
+.vocab-fc-reading {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: baseline;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #4f46e5;
+}
+.vocab-fc-meaning {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #111827;
+  text-align: center;
+  margin: 6px 0 10px;
+}
+.vocab-fc-ex {
+  background: #f9fafb;
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 0.85rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.vocab-fc-ex-vi {
+  color: #6b7280;
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+.vocab-fc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+.vocab-fc-grid[hidden] {
+  display: none;
+}
+
+/* --- Thẻ quiz (Pha 2 & phiên ôn) --- */
+.vocab-quiz-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 18px 16px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.vocab-quiz-pill {
+  display: inline-block;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+.vocab-quiz-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.vocab-quiz-hint {
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+.vocab-quiz-prompt-text {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+.vocab-quiz-prompt-text.small {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.vocab-quiz-sub {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+.vocab-feedback-answer {
+  margin-top: 4px;
+  font-size: 0.88rem;
+  color: #374151;
+  overflow-wrap: anywhere;
+}
+.vocab-feedback-srs {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #4338ca;
+}
+
+/* --- Nút Nghe (thanh sóng, không lộ đáp án) --- */
+.audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  border-radius: 99px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.audio-btn.playing {
+  background: #047857;
+  color: #fff;
+  border-color: #047857;
+}
+.wave-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 12px;
+}
+.wave-bars i {
+  display: block;
+  width: 2.5px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 2px;
+}
+.audio-btn.playing .wave-bars i:nth-child(1) {
+  animation: vsPulseWave 0.55s infinite ease-in-out;
+}
+.audio-btn.playing .wave-bars i:nth-child(2) {
+  animation: vsPulseWave 0.55s infinite ease-in-out 0.15s;
+}
+.audio-btn.playing .wave-bars i:nth-child(3) {
+  animation: vsPulseWave 0.55s infinite ease-in-out 0.3s;
+}
+@keyframes vsPulseWave {
+  0%, 100% { height: 4px; }
+  50% { height: 12px; }
+}
+
+/* --- Màn tổng kết buổi học / phiên ôn --- */
+.vocab-summary-head {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #111827;
+  text-align: left;
+}
+.vocab-summary-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+.vocab-summary-emoji {
+  font-size: 1.8rem;
+  margin-bottom: 4px;
+}
+.vocab-summary-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #111827;
+}
+.vocab-summary-sub {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vocab-summary-due {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #c2410c;
+  white-space: nowrap;
+}
+.vocab-summary-none {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6b7280;
+  white-space: nowrap;
+}
+.vocab-summary-srs {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+/* --- Trang chi tiết từ (SCR-04) --- */
+.vocab-header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  margin-bottom: 10px;
+}
+.vocab-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#vocab-detail-panel:not([hidden]) {
+  display: flex;
+  min-height: calc(100vh - 240px);
+}
+.detail-page {
+  display: flex;
+  flex-direction: column;
+}
+.detail-hero {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  text-align: left;
+}
+.detail-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.detail-hero-text {
+  min-width: 0;
+}
+.detail-word {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.detail-reading {
+  font-size: 0.92rem;
+  color: #6b7280;
+  margin-top: 4px;
+}
+#vd-kana {
+  color: #4f46e5;
+}
+#vd-kana:not([hidden])::after {
+  content: " · ";
+  color: #9ca3af;
+}
+#vd-kana[hidden] {
+  display: none;
+}
+.detail-audio {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+#vocab-shell #vd-speak-btn,
+#vocab-shell #vd-speak-slow-btn {
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.detail-meaning {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #111827;
+  margin-top: 10px;
+}
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  justify-content: flex-start;
+}
+.vocab-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  text-align: left;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+.block-heading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+.ex-row {
+  padding: 8px 0;
+  border-bottom: 1px dashed #e5e7eb;
+}
+.ex-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.ex-row-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ex-jp {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+.ex-vi {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-top: 4px;
+}
+#vd-usage-text {
+  font-size: 0.9rem;
+  color: #374151;
+}
+.vocab-kanji-card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 11px;
+}
+.vocab-kanji-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.vocab-kanji-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.vocab-kanji-glyph {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 1.6rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.vocab-kanji-glyph.big {
+  width: 72px;
+  height: 72px;
+  font-size: 2.4rem;
+}
+.vocab-kanji-lines {
+  font-size: 0.82rem;
+  color: #4b5563;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.vocab-stroke-trigger {
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #4f46e5;
+  background: #fff;
+  border: 1px solid #c7d2fe;
+  padding: 5px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.vocab-stroke-trigger:hover {
+  background: #eef2ff;
+}
+.vocab-kanji-compound-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6b7280;
+  margin: 8px 0 4px;
+}
+.vocab-kanji-compound {
+  font-size: 0.82rem;
+  color: #374151;
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* --- Modal dùng chung (Thông tin nét / Xem lại Flashcard) --- */
+#vocab-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#vocab-modal-backdrop[hidden] {
+  display: none;
+}
+#vocab-modal-panel {
+  background: #fff;
+  width: 100%;
+  max-width: 420px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vocab-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.vocab-modal-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #374151;
+}
+.btn-x {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 99px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.btn-x:hover {
+  background: #e5e7eb;
+}
+.vocab-kanji-info-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.vocab-kanji-info-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.92rem;
+  color: #374151;
+}
+
+/* --- Footer cố định đáy trang chi tiết (demo v4) --- */
+.detail-sticky-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: #fff;
+  border-top: 1px solid #e5e7eb;
+  padding: 10px 0 6px;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 -6px 16px rgba(15, 23, 42, 0.06);
+}
+.detail-sticky-footer[hidden] {
+  display: none;
+}
+.detail-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.helper-caption {
+  font-size: 0.72rem;
+  color: #9ca3af;
+  text-align: center;
+  margin: 0;
+}
+#vocab-shell .vd-early-btn.is-on {
+  background: #059669;
+}
+
+/* --- Mobile --- */
+@media (max-width: 480px) {
+  .vocab-fc-word {
+    font-size: 2rem;
+  }
+  .vocab-quiz-prompt-text {
+    font-size: 1.3rem;
+  }
+  .detail-word {
+    font-size: 1.8rem;
+  }
+  .vocab-hero-title {
+    font-size: 1rem;
+  }
+}

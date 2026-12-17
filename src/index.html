@@ -198,7 +198,7 @@
   </div>
   <!-- End Lesson Study screens -->
 
-  <!-- Vocab Learning screens — H003: SCR-01 vỏ Segmented Control + SCR-02 tab Bài học -->
+  <!-- Vocab Learning screens — H004R: bám demo v4 (Segmented Control + 3 tầng bài + Focus Mode) -->
   <div id="vocab-shell" class="quiz-container" style="display: none;">
     <header id="vocab-topbar">
       <button id="vocab-back-btn" class="vocab-back-btn" type="button">← Menu</button>
@@ -208,92 +208,113 @@
       </div>
     </header>
 
+    <!-- SCR-02 (H004R): tab Bài học — thẻ Tiếp tục + card bài + chi tiết bài/danh sách từ -->
     <section id="vocab-tab-lessons" class="vocab-tab-panel" role="tabpanel" aria-label="Bài học">
       <div id="vocab-nav-row"></div>
       <h2 id="vocab-level-title" class="vocab-level-title"></h2>
+      <p id="vocab-level-sub" class="vocab-level-sub" hidden></p>
       <div id="vocab-level-body" class="vocab-level-body"></div>
     </section>
 
-    <!-- SCR-06 (H004): Tab Ôn tập — số đếm + chọn phạm vi + bắt đầu phiên ôn tối đa 5 câu -->
+    <!-- SCR-06 (H004R): Tab Ôn tập — banner đến hạn + chọn phạm vi + bắt đầu phiên tối đa 5 từ -->
     <section id="vocab-tab-review" class="vocab-tab-panel" role="tabpanel" aria-label="Ôn tập" hidden>
+      <div id="vocab-review-banner" class="vocab-due-banner" hidden></div>
       <p id="vocab-review-count" class="vocab-due-info" hidden></p>
+      <div class="vocab-section-title">Chọn phạm vi bài tập ôn tập</div>
       <div id="vocab-review-scope" class="vocab-scope-row" role="group" aria-label="Phạm vi ôn tập">
-        <button id="vocab-scope-mixed-btn" class="vocab-scope-btn active" type="button" aria-pressed="true">Ôn trộn bài</button>
+        <button id="vocab-scope-mixed-btn" class="vocab-scope-btn active" type="button" aria-pressed="true">Trộn các bài đã học</button>
         <button id="vocab-scope-lesson-btn" class="vocab-scope-btn" type="button" aria-pressed="false">Ôn theo bài</button>
       </div>
       <div id="vocab-review-lessons" class="vocab-review-lessons" hidden></div>
-      <button id="vocab-review-start-btn" class="vocab-session-start" type="button" disabled>Bắt đầu ôn</button>
+      <div class="vocab-start-card">
+        <div class="vocab-start-row"><span>Từ đến hạn trong phạm vi:</span><strong id="vocab-review-due-count">0 từ</strong></div>
+        <button id="vocab-review-start-btn" class="vocab-session-start" type="button" disabled>Bắt đầu làm bài tập</button>
+      </div>
       <div id="vocab-review-list" class="vocab-review-list"></div>
       <p id="vocab-review-note" class="vocab-note" hidden></p>
     </section>
 
-    <!-- SCR-05 (H004): Buổi học tối đa 5 từ — Focus Mode ẩn Segmented Control -->
+    <!-- SCR-05 (H004R): Buổi học 5 từ — Focus Mode ẩn Segmented Control -->
     <section id="vocab-learn-session" class="vocab-tab-panel vocab-session" role="region" aria-label="Buổi học" hidden>
       <div class="vocab-session-head">
+        <button id="vocab-learn-exit-btn" class="vocab-session-exit" type="button">× Thoát</button>
         <span id="vocab-learn-progress" class="vocab-session-progress"></span>
-        <button id="vocab-learn-exit-btn" class="vocab-session-exit" type="button">Thoát buổi học</button>
       </div>
-      <div id="vocab-learn-card" class="vocab-session-card"></div>
-      <div id="vocab-learn-quiz" class="vocab-session-quiz"></div>
-      <div id="vocab-learn-feedback" class="vocab-session-feedback" hidden></div>
-      <button id="vocab-learn-next-btn" class="vocab-session-next" type="button" hidden>Tiếp →</button>
-      <div id="vocab-learn-summary" class="vocab-session-summary" hidden>
-        <p id="vocab-learn-summary-text"></p>
-        <div id="vocab-learn-summary-list" class="vocab-session-summary-list"></div>
-        <button id="vocab-learn-done-btn" class="vocab-session-start" type="button">Quay lại bài học</button>
-      </div>
+      <div class="vocab-progress-bar"><div id="vocab-learn-progress-fill" class="vocab-progress-fill"></div></div>
+      <div id="vocab-learn-body" class="vocab-session-body"></div>
     </section>
 
-    <!-- SCR-06 (H004): Phiên ôn tối đa 5 câu — Focus Mode ẩn Segmented Control -->
+    <!-- SCR-06 (H004R): Phiên ôn tối đa 5 từ — Focus Mode ẩn Segmented Control -->
     <section id="vocab-review-session" class="vocab-tab-panel vocab-session" role="region" aria-label="Phiên ôn" hidden>
       <div class="vocab-session-head">
+        <button id="vocab-review-exit-btn" class="vocab-session-exit" type="button">× Thoát</button>
         <span id="vocab-review-progress" class="vocab-session-progress"></span>
-        <button id="vocab-review-exit-btn" class="vocab-session-exit" type="button">Thoát phiên ôn</button>
       </div>
-      <div id="vocab-review-quiz" class="vocab-session-quiz"></div>
-      <div id="vocab-review-feedback" class="vocab-session-feedback" hidden></div>
-      <button id="vocab-review-next-btn" class="vocab-session-next" type="button" hidden>Tiếp →</button>
-      <div id="vocab-review-summary" class="vocab-session-summary" hidden>
-        <p id="vocab-review-summary-text"></p>
-        <div id="vocab-review-summary-list" class="vocab-session-summary-list"></div>
-        <button id="vocab-review-done-btn" class="vocab-session-start" type="button">Quay lại tab Ôn tập</button>
+      <div class="vocab-progress-bar"><div id="vocab-review-progress-fill" class="vocab-progress-fill"></div></div>
+      <div id="vocab-review-body" class="vocab-session-body"></div>
+    </section>
+
+    <!-- SCR-04 (H004R): Trang chi tiết từ — thanh Segmented Control vẫn hiển thị, footer cố định đáy -->
+    <section id="vocab-detail-panel" class="vocab-tab-panel" role="region" aria-label="Chi tiết từ" hidden>
+      <div class="vocab-header-nav">
+        <button id="vocab-detail-back-btn" class="vocab-nav-back" type="button">← Quay lại</button>
+        <span id="vd-status-pill" class="vocab-status-pill"></span>
+      </div>
+      <div class="detail-page">
+        <div class="detail-hero">
+          <div class="detail-hero-top">
+            <div class="detail-hero-text">
+              <div id="vd-jp" class="detail-word"></div>
+              <div id="vd-reading" class="detail-reading"><span id="vd-kana"></span><span id="vd-romaji"></span></div>
+            </div>
+            <div id="vd-audio-buttons" class="detail-audio">
+              <button id="vd-speak-btn" type="button">🔊 Nghe</button>
+              <button id="vd-speak-slow-btn" type="button">🐢 Nghe chậm</button>
+            </div>
+          </div>
+          <div id="vd-meaning" class="detail-meaning"></div>
+          <div id="vd-meta" class="detail-meta">
+            <span id="vd-category" class="vd-chip"></span>
+            <span id="vd-queue" class="vd-chip vd-chip-queue" hidden>Ôn hôm nay</span>
+          </div>
+        </div>
+
+        <div id="vd-example" class="vocab-card" hidden>
+          <div class="block-heading">Ví dụ minh họa</div>
+          <div class="ex-row">
+            <div class="ex-row-top">
+              <div id="vd-example-jp" class="ex-jp"></div>
+              <button id="vd-example-speak-btn" class="audio-btn" type="button">🔊 Nghe</button>
+            </div>
+            <div id="vd-example-vi" class="ex-vi"></div>
+          </div>
+        </div>
+
+        <div id="vd-usage" class="vocab-card" hidden>
+          <div class="block-heading">Cách dùng</div>
+          <div id="vd-usage-text"></div>
+        </div>
+
+        <div id="vd-kanji" class="vocab-card" hidden>
+          <div class="block-heading">Chữ Kanji cấu thành</div>
+          <div id="vd-kanji-cards"></div>
+        </div>
+      </div>
+
+      <!-- Footer cố định đáy trang chi tiết: Xem lại Flashcard + Cần ôn sớm (demo v4) -->
+      <div id="vocab-detail-footer" class="detail-sticky-footer">
+        <div class="detail-btn-grid">
+          <button id="vd-flashcard-btn" class="btn-vocab btn-outline" type="button">Xem lại Flashcard</button>
+          <button id="vd-early-btn" class="btn-vocab btn-primary" type="button" aria-pressed="false">Cần ôn sớm</button>
+        </div>
+        <p id="vd-early-note" class="helper-caption" hidden></p>
       </div>
     </section>
 
-    <!-- SCR-04: Trang chi tiết từ — thanh Segmented Control vẫn hiển thị -->
-    <section id="vocab-detail-panel" class="vocab-tab-panel" role="region" aria-label="Chi tiết từ" hidden>
-      <div id="vd-jp"></div>
-      <div id="vd-kana" class="vd-reading" hidden></div>
-      <div id="vd-romaji" class="vd-reading"></div>
-      <div id="vd-audio-buttons">
-        <button id="vd-speak-btn" type="button">🔊 Nghe</button>
-        <button id="vd-speak-slow-btn" type="button">🐢 Nghe chậm</button>
-      </div>
-      <div id="vd-meaning"></div>
-      <div id="vd-meta">
-        <span id="vd-category" class="vd-chip"></span>
-        <span id="vd-status" class="vd-chip"></span>
-        <span id="vd-queue" class="vd-chip vd-chip-queue" hidden>Ôn hôm nay</span>
-      </div>
-      <div id="vd-example" hidden>
-        <div class="vd-label">Ví dụ</div>
-        <div id="vd-example-jp"></div>
-        <div id="vd-example-vi"></div>
-      </div>
-      <div id="vd-usage" hidden>
-        <div class="vd-label">Cách dùng</div>
-        <div id="vd-usage-text"></div>
-      </div>
-      <div id="vd-kanji" hidden>
-        <div class="vd-label">Kanji trong từ</div>
-        <div id="vd-kanji-cards"></div>
-      </div>
-      <div id="vd-early-bar">
-        <button id="vd-early-btn" class="vd-early-btn" type="button" aria-pressed="false">Cần ôn sớm</button>
-        <p id="vd-early-note" class="vocab-note" hidden></p>
-      </div>
-      <button id="vocab-detail-back-btn" class="back-btn" type="button">← Quay lại</button>
-    </section>
+    <!-- Modal dùng chung: Thông tin nét Kanji + Xem lại Flashcard 1 thẻ -->
+    <div id="vocab-modal-backdrop" hidden>
+      <div id="vocab-modal-panel" role="dialog" aria-modal="true" aria-label="Cửa sổ chi tiết"></div>
+    </div>
 
     <div id="vocab-toast" class="vocab-toast" role="status" aria-live="polite" hidden></div>
   </div>
