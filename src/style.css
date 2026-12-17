@@ -2932,13 +2932,38 @@ body {
   max-width: 480px;
 }
 
-/* --- Flashcard lật thẻ (Pha 1) --- */
+/* --- Flashcard lật thẻ 3D (Pha 1 & modal Xem lại Flashcard) --- */
 .vocab-fc {
+  position: relative;
+  width: 100%;
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vocab-fc-inner {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 300px;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.vocab-fc.compact .vocab-fc-inner {
+  min-height: 190px;
+}
+.vocab-fc.is-flipped .vocab-fc-inner {
+  transform: rotateY(180deg);
+}
+.vocab-fc-face {
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  width: 100%;
   min-height: 300px;
   padding: 24px 18px;
   border: 1.5px solid #e5e7eb;
@@ -2946,10 +2971,20 @@ body {
   background: #fff;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
   text-align: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.vocab-fc.compact .vocab-fc-face {
+  min-height: 190px;
+}
+.vocab-fc-face.back {
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
   cursor: pointer;
 }
-.vocab-fc.compact {
-  min-height: 190px;
+.vocab-fc-face.front {
+  transform: rotateY(0deg);
+  -webkit-transform: rotateY(0deg);
 }
 .vocab-fc-word {
   font-size: 2.5rem;
@@ -2962,11 +2997,15 @@ body {
   color: #9ca3af;
   margin-top: 14px;
 }
+.vocab-fc-face.back .vocab-fc-hint {
+  margin-top: 2px;
+}
 .vocab-fc-back {
   width: 100%;
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top: 1px dashed #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   text-align: left;
 }
 .vocab-fc-reading {
@@ -3003,6 +3042,9 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   width: 100%;
+}
+.vocab-fc-grid[hidden] {
+  display: none;
 }
 
 /* --- Thẻ quiz (Pha 2 & phiên ôn) --- */

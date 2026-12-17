@@ -974,45 +974,73 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Modal "Xem lại Flashcard": 1 thẻ lật mặt trước/sau như demo v4.
+  // Dựng thẻ flashcard 2 mặt (lật 3D bằng .is-flipped): mặt trước chỉ có
+  // mặt chữ + Nghe (+ gợi ý), mặt sau có cách đọc, nghĩa, ví dụ + Nghe.
+  function setFlipFaces(card, flipped) {
+    card.classList.toggle('is-flipped', flipped);
+    const front = card.querySelector('.vocab-fc-face.front');
+    const back = card.querySelector('.vocab-fc-face.back');
+    if (front) front.setAttribute('aria-hidden', flipped ? 'true' : 'false');
+    if (back) back.setAttribute('aria-hidden', flipped ? 'false' : 'true');
+  }
+
+  function buildFlipCard(item, options) {
+    const opts = options || {};
+    const card = el('div', 'vocab-fc' + (opts.compact ? ' compact' : ''));
+    const inner = el('div', 'vocab-fc-inner');
+
+    const front = el('div', 'vocab-fc-face front');
+    front.appendChild(el('div', 'vocab-fc-word', item.jp));
+    front.appendChild(audioBtn(item.jp, opts.frontAudioLabel || 'Nghe từ'));
+    if (opts.hint) front.appendChild(el('div', 'vocab-fc-hint', opts.hint));
+
+    const back = el('div', 'vocab-fc-face back');
+    const backBox = el('div', 'vocab-fc-back');
+    const reading = el('div', 'vocab-fc-reading');
+    if (item.kana && item.kana !== item.jp) reading.appendChild(el('span', 'jp', item.kana));
+    if (item.romaji) reading.appendChild(el('span', null, item.romaji));
+    backBox.appendChild(reading);
+    backBox.appendChild(el('div', 'vocab-fc-meaning', item.meaning || '—'));
+    if (item.example) {
+      const ex = el('div', 'vocab-fc-ex');
+      ex.appendChild(el('div', 'jp', item.example.jp));
+      ex.appendChild(el('div', 'vocab-fc-ex-vi', item.example.vi));
+      backBox.appendChild(ex);
+    }
+    back.appendChild(backBox);
+    back.appendChild(audioBtn(item.jp, opts.backAudioLabel || 'Nghe từ'));
+    if (opts.backHint) back.appendChild(el('div', 'vocab-fc-hint', opts.backHint));
+
+    inner.appendChild(front);
+    inner.appendChild(back);
+    card.appendChild(inner);
+    setFlipFaces(card, false);
+    return card;
+  }
+
+  // Modal "Xem lại Flashcard": 1 thẻ lật 3D mặt trước/sau tại chỗ như demo v4.
   function openSingleCardModal(itemId) {
     const rec = VOCAB_INDEX.get(itemId);
     if (!rec) return;
     const item = rec.item;
     let flipped = false;
 
-    function draw() {
-      openModal('Xem lại Flashcard', panel => {
-        const card = el('div', 'vocab-fc compact');
-        card.appendChild(el('div', 'vocab-fc-word', item.jp));
-        card.appendChild(audioBtn(item.jp, 'Nghe từ'));
-        if (!flipped) {
-          card.appendChild(el('div', 'vocab-fc-hint', 'Chạm vào thẻ để lật mặt sau'));
-        } else {
-          const back = el('div', 'vocab-fc-back');
-          const reading = el('div', 'vocab-fc-reading');
-          if (item.kana && item.kana !== item.jp) reading.appendChild(el('span', 'jp', item.kana));
-          if (item.romaji) reading.appendChild(el('span', null, item.romaji));
-          back.appendChild(reading);
-          back.appendChild(el('div', 'vocab-fc-meaning', item.meaning || '—'));
-          if (item.example) {
-            const ex = el('div', 'vocab-fc-ex');
-            ex.appendChild(el('div', 'jp', item.example.jp));
-            ex.appendChild(el('div', 'vocab-fc-ex-vi', item.example.vi));
-            back.appendChild(ex);
-          }
-          card.appendChild(back);
-        }
-        card.addEventListener('click', event => {
-          if (event.target.closest('button')) return;
-          flipped = !flipped;
-          draw();
-        });
-        panel.appendChild(card);
-        panel.appendChild(makeBtn('btn-vocab btn-outline block', 'Đóng', closeModal));
+    openModal('Xem lại Flashcard', panel => {
+      const card = buildFlipCard(item, {
+        compact: true,
+        hint: 'Chạm vào thẻ để lật mặt sau',
+        backHint: 'Chạm để lật lại mặt trước',
+        frontAudioLabel: 'Nghe từ',
+        backAudioLabel: 'Nghe từ'
       });
-    }
-    draw();
+      card.addEventListener('click', event => {
+        if (event.target.closest('button')) return;
+        flipped = !flipped;
+        setFlipFaces(card, flipped);
+      });
+      panel.appendChild(card);
+      panel.appendChild(makeBtn('btn-vocab btn-outline block', 'Đóng', closeModal));
+    });
   }
 
   // FLOW-02: bật/tắt cờ earlyReview, lưu ngay, không đổi intervalDays/dueDateKey gốc.
@@ -1238,7 +1266,8 @@ document.addEventListener('DOMContentLoaded', () => {
     else vsRenderLearnSummary();
   }
 
-  // Pha 1 — Flashcard lật thẻ: mặt trước chỉ mặt chữ + Nghe (không lộ nghĩa/romaji).
+  // Pha 1 — Flashcard lật 3D: mặt trước chỉ mặt chữ + Nghe (không lộ nghĩa/romaji);
+  // chạm mặt trước lật sang mặt sau tại chỗ, lật xong mới hiện nút Chưa nhớ/Đã nhớ.
   function vsRenderLearnFlashcard() {
     const session = vsState.learnSession;
     const rec = VOCAB_INDEX.get(session.wordIds[session.fcIndex]);
@@ -1260,39 +1289,41 @@ document.addEventListener('DOMContentLoaded', () => {
     learnProgressFill.style.width =
       Math.round((session.fcIndex / session.wordIds.length) * 100) + '%';
 
-    const card = el('div', 'vocab-fc');
-    card.appendChild(el('div', 'vocab-fc-word', item.jp));
-    card.appendChild(audioBtn(item.jp, 'Nghe phát âm'));
+    const alreadyFlipped = !!session.flipped;
+    const card = buildFlipCard(item, {
+      hint: 'Chạm vào thẻ để xem nghĩa và cách đọc',
+      frontAudioLabel: 'Nghe phát âm',
+      backAudioLabel: 'Nghe từ'
+    });
+    if (alreadyFlipped) setFlipFaces(card, true);
 
-    if (!session.flipped) {
-      card.appendChild(el('div', 'vocab-fc-hint', 'Chạm vào thẻ để xem nghĩa và cách đọc'));
+    const grid = el('div', 'vocab-fc-grid');
+    grid.hidden = !alreadyFlipped;
+    grid.appendChild(makeBtn('btn-vocab btn-danger-soft', 'Chưa nhớ', () => vsRateStudyCard(false)));
+    grid.appendChild(makeBtn('btn-vocab btn-success-soft', 'Đã nhớ', () => vsRateStudyCard(true)));
+
+    if (!alreadyFlipped) {
       card.addEventListener('click', event => {
         if (event.target.closest('button')) return;
-        vsFlipStudyCard();
+        if (!vsFlipStudyCard()) return;
+        setFlipFaces(card, true);
+        if (grid.hidden) {
+          let revealed = false;
+          const reveal = () => {
+            if (revealed) return;
+            revealed = true;
+            if (!learnBody.contains(card) || !learnBody.contains(grid)) return;
+            if (vsState.learnSession !== session || session.phase !== 'flashcard' || !session.flipped) return;
+            grid.hidden = false;
+          };
+          const inner = card.querySelector('.vocab-fc-inner');
+          if (inner) inner.addEventListener('transitionend', reveal, { once: true });
+          setTimeout(reveal, 520);
+        }
       });
-    } else {
-      const back = el('div', 'vocab-fc-back');
-      const reading = el('div', 'vocab-fc-reading');
-      if (item.kana && item.kana !== item.jp) reading.appendChild(el('span', 'jp', item.kana));
-      if (item.romaji) reading.appendChild(el('span', null, item.romaji));
-      back.appendChild(reading);
-      back.appendChild(el('div', 'vocab-fc-meaning', item.meaning || '—'));
-      if (item.example) {
-        const ex = el('div', 'vocab-fc-ex');
-        ex.appendChild(el('div', 'jp', item.example.jp));
-        ex.appendChild(el('div', 'vocab-fc-ex-vi', item.example.vi));
-        back.appendChild(ex);
-      }
-      card.appendChild(back);
     }
     learnBody.appendChild(card);
-
-    if (session.flipped) {
-      const grid = el('div', 'vocab-fc-grid');
-      grid.appendChild(makeBtn('btn-vocab btn-danger-soft', 'Chưa nhớ', () => vsRateStudyCard(false)));
-      grid.appendChild(makeBtn('btn-vocab btn-success-soft', 'Đã nhớ', () => vsRateStudyCard(true)));
-      learnBody.appendChild(grid);
-    }
+    learnBody.appendChild(grid);
 
     if (session.history.length > 0) {
       learnBody.appendChild(makeBtn('btn-vocab btn-outline block small',
@@ -1302,9 +1333,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function vsFlipStudyCard() {
     const session = vsState.learnSession;
-    if (!session || session.phase !== 'flashcard' || session.flipped) return;
+    if (!session || session.phase !== 'flashcard' || session.flipped) return false;
     session.flipped = true;
-    vsRenderLearnFlashcard();
+    return true;
   }
 
   function vsRateStudyCard(isRemembered) {
