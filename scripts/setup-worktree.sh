@@ -230,6 +230,11 @@ def validate_lock() -> dict:
     if not isinstance(core_sha, str) or not SHA256_HEX_RE.match(core_sha):
         fail("Field 'core_bundle_sha256' must be a 64-char lowercase hex SHA-256")
 
+    if "adapters_bundle_sha256" in lock and lock["adapters_bundle_sha256"] is not None:
+        adapters_sha = lock["adapters_bundle_sha256"]
+        if not isinstance(adapters_sha, str) or not SHA256_HEX_RE.match(adapters_sha):
+            fail("Field 'adapters_bundle_sha256' must be a 64-char lowercase hex SHA-256")
+
     for meta_key in ("synced_at", "synced_by"):
         val = lock[meta_key]
         if not isinstance(val, str) or not val.strip():
@@ -336,6 +341,13 @@ def verify_existing_runtime(lock: dict | None = None) -> dict | None:
                 f"Runtime core_bundle_sha256 mismatch: "
                 f"expected {lock['core_bundle_sha256']}, got {disk_core_bundle}"
             )
+        if lock.get("adapters_bundle_sha256"):
+            disk_adapters_bundle = compute_bundle_from_disk(RUNTIME_DIR / "adapters")
+            if disk_adapters_bundle != lock["adapters_bundle_sha256"]:
+                fail(
+                    f"Runtime adapters_bundle_sha256 mismatch: "
+                    f"expected {lock['adapters_bundle_sha256']}, got {disk_adapters_bundle}"
+                )
         for kit in lock["kits"]:
             kit_dir = RUNTIME_DIR / "kits" / kit["name"]
             disk_bundle = compute_bundle_from_disk(kit_dir)
@@ -387,6 +399,8 @@ def stage_and_swap_runtime(
     core_bundle_sha: str,
     core_files: list[tuple[str, str, bytes]],
     kit_bundles: dict[str, tuple[str, list[tuple[str, str, bytes]]]],
+    adapters_bundle_sha: str | None = None,
+    adapters_files: list[tuple[str, str, bytes]] | None = None,
 ) -> None:
     factory_dir = RUNTIME_DIR.parent
     factory_dir.mkdir(parents=True, exist_ok=True)
@@ -409,6 +423,10 @@ def stage_and_swap_runtime(
         for rel, mode_str, raw in core_files:
             write_staged(f"core/{rel}", mode_str, raw)
 
+        if adapters_files:
+            for rel, mode_str, raw in adapters_files:
+                write_staged(f"adapters/{rel}", mode_str, raw)
+
         kit_hashes: dict[str, str] = {}
         for kit_name, (b_sha, files_data) in kit_bundles.items():
             kit_hashes[kit_name] = b_sha
@@ -422,6 +440,8 @@ def stage_and_swap_runtime(
             "kits": kit_hashes,
             "files": manifest_files,
         }
+        if adapters_bundle_sha:
+            manifest["adapters_bundle_sha256"] = adapters_bundle_sha
         (stage_dir / MANIFEST_NAME).write_text(
             json.dumps(manifest, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
@@ -454,9 +474,10 @@ def cmd_setup() -> None:
         same_commit = existing_manifest.get("factory_commit") == lock["factory_commit"]
         same_version = existing_manifest.get("factory_version") == lock["factory_version"]
         same_core = existing_manifest.get("core_bundle_sha256") == lock["core_bundle_sha256"]
+        same_adapters = existing_manifest.get("adapters_bundle_sha256") == lock.get("adapters_bundle_sha256")
         expected_kits = {k["name"]: k["bundle_sha256"] for k in lock["kits"]}
         same_kits = existing_manifest.get("kits") == expected_kits
-        if same_commit and same_version and same_core and same_kits:
+        if same_commit and same_version and same_core and same_adapters and same_kits:
             verify_existing_runtime(lock=lock)
             info(f"Runtime already up to date and verified at {lock['factory_commit']} ({lock['factory_version']}).")
             return
@@ -498,7 +519,19 @@ def cmd_setup() -> None:
                 )
             kit_bundles[name] = (bundle_sha, files_data)
 
-        stage_and_swap_runtime(lock, core_bundle_sha, core_files, kit_bundles)
+        adapters_bundle_sha: str | None = None
+        adapters_files: list[tuple[str, str, bytes]] | None = None
+        if lock.get("adapters_bundle_sha256"):
+            adapters_bundle_sha, adapters_files = compute_bundle_from_repo(
+                repo_clone, lock["factory_commit"], "adapters/"
+            )
+            if adapters_bundle_sha != lock["adapters_bundle_sha256"]:
+                fail(
+                    f"adapters_bundle_sha256 mismatch: "
+                    f"lock expects {lock['adapters_bundle_sha256']}, computed {adapters_bundle_sha}"
+                )
+
+        stage_and_swap_runtime(lock, core_bundle_sha, core_files, kit_bundles, adapters_bundle_sha, adapters_files)
 
     verify_existing_runtime(lock=lock)
     info(f"Runtime provisioned and verified at {lock['factory_commit']} ({lock['factory_version']}).")
@@ -532,6 +565,15 @@ def cmd_hash_core(repo_arg: str, commit: str) -> None:
         sys.stdout.write(f"{bundle_sha}\n")
 
 
+def cmd_hash_adapters(repo_arg: str, commit: str) -> None:
+    if not COMMIT_SHA_RE.match(commit):
+        fail(f"Invalid commit SHA: {commit}")
+    with tempfile.TemporaryDirectory(prefix="sf-hash-") as tmp_str:
+        repo_clone = fetch_pinned_commit(repo_arg, commit, Path(tmp_str))
+        bundle_sha, _ = compute_bundle_from_repo(repo_clone, commit, "adapters/")
+        sys.stdout.write(f"{bundle_sha}\n")
+
+
 def main() -> None:
     args = sys.argv[1:]
     if not args:
@@ -540,10 +582,12 @@ def main() -> None:
         cmd_verify()
     elif len(args) == 3 and args[0] == "--hash-core":
         cmd_hash_core(args[1], args[2])
+    elif len(args) == 3 and args[0] == "--hash-adapters":
+        cmd_hash_adapters(args[1], args[2])
     elif len(args) == 4 and args[0] == "--hash-kit":
         cmd_hash_kit(args[1], args[2], args[3])
     else:
-        fail("Usage: setup-worktree.sh [--verify | --hash-core <repo> <commit> | --hash-kit <repo> <commit> <kit_name>]")
+        fail("Usage: setup-worktree.sh [--verify | --hash-core <repo> <commit> | --hash-adapters <repo> <commit> | --hash-kit <repo> <commit> <kit_name>]")
 
 
 if __name__ == "__main__":

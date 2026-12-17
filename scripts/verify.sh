@@ -61,9 +61,10 @@ import sys
 from pathlib import Path
 
 EXPECTED = {
-    "factory_version": "0.2.0-draft",
-    "factory_commit": "f4a673170e72334a51826c81465f9e5b88a746b8",
-    "core_bundle_sha256": "11fbfe2e6e8f89197a93f1987a68bdd470445b0babc42e2d5b8f79e4dec558fd",
+    "factory_version": "0.3.0-draft",
+    "factory_commit": "5f9ed489663fb44aa374e645bdc6ecbaa2b7a12e",
+    "core_bundle_sha256": "923c3447c9b09f81dc3b2765503d28e2b7400a9bcc24432d3e3f905e22df0304",
+    "adapters_bundle_sha256": "b0e43cd8111def3543483e3b9db2497fd90334fecb137d5f67781325de054ed1",
     "kits": {
         "web-frontend": ("0.1.0-draft", "5f9d63bc1f2ee9fd84ab0ef3ba53a56362c98fc0bb22fdf54d04433d34fb82c6"),
         "japanese-learning": ("0.1.0-draft", "0aecf3e0978e9fe974bd994df30fff2d578d065eb7fbb7d32e407b38af27fead"),
@@ -85,7 +86,7 @@ except Exception as exc:
 if not isinstance(lock, dict):
     die(".factory/lock.json root must be a JSON object")
 
-required_keys = ("factory_repo", "factory_version", "factory_commit", "core_bundle_sha256", "kits", "synced_at", "synced_by")
+required_keys = ("factory_repo", "factory_version", "factory_commit", "core_bundle_sha256", "adapters_bundle_sha256", "kits", "synced_at", "synced_by")
 for key in required_keys:
     if key not in lock:
         die(f"Missing required field in lock.json: '{key}'")
@@ -113,6 +114,8 @@ if lock["factory_commit"] != EXPECTED["factory_commit"]:
     die(f"factory_commit mismatch: got {lock['factory_commit']!r}")
 if lock["core_bundle_sha256"] != EXPECTED["core_bundle_sha256"]:
     die(f"core_bundle_sha256 mismatch: got {lock['core_bundle_sha256']!r}")
+if lock["adapters_bundle_sha256"] != EXPECTED["adapters_bundle_sha256"]:
+    die(f"adapters_bundle_sha256 mismatch: got {lock['adapters_bundle_sha256']!r}")
 
 synced_at = lock["synced_at"]
 if not isinstance(synced_at, str) or not re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$", synced_at):
@@ -147,7 +150,7 @@ if seen != set(EXPECTED["kits"].keys()):
 sys.exit(0)
 PYEOF
   then
-    pass ".factory/lock.json is valid JSON and pins exact commit, core hash, 2 kits; no secrets/credentials found."
+    pass ".factory/lock.json is valid JSON and pins exact commit, core hash, adapters hash, 2 kits; no secrets/credentials found."
   else
     fail ".factory/lock.json validation failed."
   fi
@@ -267,6 +270,93 @@ PYEOF
     pass "Internal markdown links in factory docs/tickets resolve to existing files."
   else
     fail "Broken internal markdown link(s) found."
+  fi
+fi
+
+echo "=== 7. Validate AGENTS.md Core v0.3 structure ==="
+if ! command -v python3 >/dev/null 2>&1; then
+  fail "python3 is required to validate AGENTS.md"
+else
+  if python3 - <<'PYEOF'
+import re
+import sys
+from pathlib import Path
+
+p = Path("AGENTS.md")
+if not p.is_file():
+    sys.stderr.write("[FAIL] Missing AGENTS.md\n")
+    sys.exit(1)
+
+text = p.read_text(encoding="utf-8")
+lines = text.splitlines()
+
+expected_headings = [
+    "Project & Ranh giới",
+    "Nguồn chuẩn & Thứ tự đọc",
+    "Lệnh chuẩn & Runtime",
+    "Con trỏ Model/Adapter",
+    "Luật vận hành đặc thù",
+    "Protected paths & Điều cấm tuyệt đối",
+]
+
+heading_re = re.compile(r"^##\s+(\d+)\.\s+(.+?)\s*$")
+found = []
+for line in lines:
+    m = heading_re.match(line)
+    if m:
+        found.append((int(m.group(1)), m.group(2)))
+
+if len(found) != 6:
+    sys.stderr.write(
+        f"[FAIL] AGENTS.md must have exactly 6 numbered '##' sections (found {len(found)})\n"
+    )
+    sys.exit(1)
+
+for idx, ((num, title), expected) in enumerate(zip(found, expected_headings), 1):
+    if num != idx:
+        sys.stderr.write(
+            f"[FAIL] AGENTS.md section numbering out of order: expected {idx}, found {num}\n"
+        )
+        sys.exit(1)
+    if not title.startswith(expected):
+        sys.stderr.write(
+            f"[FAIL] AGENTS.md section {idx} title mismatch: "
+            f"expected '{expected}', found '{title}'\n"
+        )
+        sys.exit(1)
+
+if len(lines) > 80:
+    sys.stderr.write(f"[FAIL] AGENTS.md must be <= 80 lines (found {len(lines)})\n")
+    sys.exit(1)
+
+# Detect exact model IDs (provider/model-id) without flagging valid adapter paths
+# such as .factory/runtime/adapters/opencode/model_routing.md (preceded by '/').
+model_id_re = re.compile(
+    r"(?<![A-Za-z0-9_./-])(?:opencode|opencode-go|google)/[a-z0-9][a-z0-9._-]*"
+)
+for lineno, line in enumerate(lines, 1):
+    m = model_id_re.search(line)
+    if m:
+        sys.stderr.write(
+            f"[FAIL] AGENTS.md must not contain exact model ID: {m.group(0)!r} "
+            f"(line {lineno})\n"
+        )
+        sys.exit(1)
+
+for pointer in (
+    ".factory/runtime/adapters/opencode/model_routing.md",
+    ".factory/runtime/adapters/orca/orchestration_map.md",
+):
+    if pointer not in text:
+        sys.stderr.write(f"[FAIL] AGENTS.md missing required adapter pointer: {pointer}\n")
+        sys.exit(1)
+
+sys.exit(0)
+PYEOF
+  then
+    pass "AGENTS.md has 6 Core v0.3 sections, <= 80 lines, no exact model ID and points to adapter docs."
+  else
+    fail "AGENTS.md validation failed."
   fi
 fi
 
