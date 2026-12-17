@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.3",
+  "ticket_id": "H006",
+  "feature_id": "FACTORY-CORE-SYNC",
+  "risk_level": "A2",
+  "closed_at": "2026-12-17T15:44:17+07:00",
+  "model_primary": "opencode/deepseek-v4.1-flash-free",
+  "active_mins": 25,
+  "uat_defect_escape": 0,
+  "rework_cycles": 0,
+  "model_switches": 0,
+  "token_mode": "unavailable",
+  "tool_calls": null,
+  "token_uncached_out": null,
+  "cost_usd_est": null
+}
