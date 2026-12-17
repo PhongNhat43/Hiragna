@@ -2935,7 +2935,10 @@ body {
 /* --- Flashcard lật thẻ 3D (Pha 1 & modal Xem lại Flashcard) --- */
 .vocab-fc {
   position: relative;
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   perspective: 1200px;
   -webkit-perspective: 1200px;
   cursor: pointer;
@@ -2943,8 +2946,12 @@ body {
 }
 .vocab-fc-inner {
   position: relative;
+  box-sizing: border-box;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 300px;
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
@@ -2958,12 +2965,15 @@ body {
 }
 .vocab-fc-face {
   grid-area: 1 / 1;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 300px;
   padding: 24px 18px;
   border: 1.5px solid #e5e7eb;
@@ -2987,6 +2997,8 @@ body {
   -webkit-transform: rotateY(0deg);
 }
 .vocab-fc-word {
+  max-width: 100%;
+  min-width: 0;
   font-size: 2.5rem;
   font-weight: 800;
   color: #111827;
@@ -3001,7 +3013,10 @@ body {
   margin-top: 2px;
 }
 .vocab-fc-back {
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
