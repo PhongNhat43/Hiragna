@@ -1,0 +1,10 @@
+# Execution Log — H006
+
+Ghi theo mốc quan trọng. Không ghi secret/token. Raw output dài đặt trong `evidence/`.
+
+| Thời gian Asia/Saigon | Actor | Hành động | Kết quả/evidence | Blocker/quyết định cần Phong | Bước tiếp theo |
+|---|---|---|---|---|---|
+| 2026-12-17 15:08–15:20 | Rika | Đọc bàn giao Core v0.3, kiểm tra repo Hiragna/Core local, lock/runtime/AGENTS/setup/verify và refs Git | Hiragna `develop`/`origin/develop` local cùng `e5573ec...`, H004R đã merge; lock/runtime vẫn Core v0.2, chưa adapters; AGENTS 10 mục/103 dòng; verify hard-code v0.2; branch/worktree H004R còn tồn tại | Chưa chứng minh working tree sạch bằng `git status`; tag/hash GitHub cần Lead xác minh | Lead khảo sát, điền `plan.md`, dừng Cổng 1 |
+| 2026-12-17 | Rika | Tạo thư mục ticket H006 trong repo Hiragna local | Đủ README, ticket, acceptance, plan, discussion log, execution log, references, evidence | Chưa commit/push thư mục H006; chưa giao Lead thi công | Phong gửi thông báo ngắn cho Factory-Lead trỏ tới thư mục H006 |
+| 2026-12-17 15:20 | Factory-Lead | Đọc đủ 8 file H006, chạy preflight Git/runtime, xác minh GitHub `software-factory`, tính lại 4 bundle hash tại `5f9ed489...`, diff `setup-worktree.sh` với template v0.3, preflight `opencode models` (`v2.4.2`), điền `plan.md` và `discussion-log.md` | Preflight PASS; 4 hash khớp 100%; `setup-worktree.sh` = 0 khác biệt; phát hiện tag `0.3.0-draft` chưa có trên GitHub remote; H004R sạch & đã merge `develop` | Chờ Phong duyệt Cổng 1 (pin `5f9ed489...` dù thiếu tag remote, Allowed files, model/Reviewer, dọn H004R) | Chưa tạo branch/worktree, chưa giao Builder; chờ duyệt Cổng 1 |
+| 2026-12-17 15:33 | Factory-Lead | Cập nhật 8 điều kiện Cổng 1 của Phong, exact model Reviewer (`opencode-go/glm-5.3`) và cách đếm chuyển model vào `README.md`, `plan.md`, `discussion-log.md` | Đủ điều kiện tạo commit H006 trên `develop`, dọn H004R và khởi chạy Builder | Đã chốt Cổng 1 | Commit riêng `tickets/H006-sync-core-0.3.0-draft/` lên `develop`, lấy `base_sha` mới rồi tạo worktree/branch H006 |

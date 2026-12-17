@@ -1,0 +1,27 @@
+=== BEFORE CLEANUP ===
+/Users/protonmn004/Documents/GitHub/Hiragna                         e5573ec [develop]
+/Users/protonmn004/orca/workspaces/Hiragna/h004r-vocab-demo-parity  e3fb0d9 [feature/h004r-vocab-demo-parity]
+* develop                         e5573ec [origin/develop] merge(H004R): integrate feature/h004r-vocab-demo-parity into develop after Gate 2 approval
++ feature/h004r-vocab-demo-parity e3fb0d9 (/Users/protonmn004/orca/workspaces/Hiragna/h004r-vocab-demo-parity) docs(H004R): update 3D flashcard flip evidence screenshots
+  main                            212b673 [origin/main] 11/11
+h004r-vocab-demo-parity · Hiragna · host=local · active 4h ago · under bot Factory-Lead
+--worktree id:0b76b3fb-c3ec-48e2-83f8-e51c28e442ff::/Users/protonmn004/orca/workspaces/Hiragna/h004r-vocab-demo-parity
+under develop
+no agent open
+branch refs/heads/feature/h004r-vocab-demo-parity
+live:1  pty:yes  unread:no
+preview: protonmn004@Mac-mini-cua-Proton-2 h004r-vocab-demo-parity %
+
+develop · Hiragna · host=local · active 47h ago · under bot Factory-Lead
+--worktree id:0b76b3fb-c3ec-48e2-83f8-e51c28e442ff::/Users/protonmn004/Documents/GitHub/Hiragna
+under folder:8ce12b4e-7968-46e0-8927-6f4d34ba3c66
+started 1 workspace: h004r-vocab-demo-parity
+no agent open
+branch refs/heads/develop
+live:0  pty:no  unread:no
+
+
+=== AFTER CLEANUP ===
+/Users/protonmn004/Documents/GitHub/Hiragna  e5573ec [develop]
+* develop e5573ec [origin/develop] merge(H004R): integrate feature/h004r-vocab-demo-parity into develop after Gate 2 approval
+  main    212b673 [origin/main] 11/11
