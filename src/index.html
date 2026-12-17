@@ -333,6 +333,51 @@
     <button id="vocab-sheet-detail-btn" class="vocab-sheet-detail-btn" type="button">Xem chi tiết</button>
   </div>
 
+  <!-- Grammar Learning screens — H007: Lego Bài 8–9, SRS tối đa 5 câu/phiên ôn -->
+  <div id="grammar-shell" class="quiz-container" style="display: none;">
+    <header id="grammar-topbar">
+      <button id="grammar-back-btn" class="grammar-back-btn" type="button">← Menu</button>
+      <div id="grammar-segmented" role="tablist" aria-label="Chế độ học ngữ pháp">
+        <button id="grammar-tab-learn-btn" class="grammar-seg-btn is-active" type="button" role="tab" aria-selected="true" data-grammar-tab="learn">Bài học</button>
+        <button id="grammar-tab-review-btn" class="grammar-seg-btn" type="button" role="tab" aria-selected="false" data-grammar-tab="review">Ôn tập<span id="grammar-due-badge" class="grammar-due-badge" hidden></span></button>
+      </div>
+    </header>
+    <div id="grammar-script-row">
+      <div id="grammar-script-toggle" class="grammar-script-toggle" role="group" aria-label="Chế độ chữ">
+        <button class="grammar-script-btn is-active" type="button" data-script-mode="kana" aria-pressed="true">あ Kana</button>
+        <button class="grammar-script-btn" type="button" data-script-mode="furi" aria-pressed="false">漢+あ</button>
+        <button class="grammar-script-btn" type="button" data-script-mode="kanji" aria-pressed="false">漢</button>
+      </div>
+    </div>
+    <p id="grammar-script-note" class="grammar-script-note">Quy ước: mảnh ghép ngữ pháp (〜くないです, が, から…) luôn giữ dạng Kana ở cả 3 chế độ chữ.</p>
+
+    <section id="grammar-view-list" class="grammar-view" aria-label="Danh sách mẫu ngữ pháp"></section>
+
+    <section id="grammar-view-detail" class="grammar-view" aria-label="Chi tiết mẫu ngữ pháp" hidden></section>
+
+    <section id="grammar-view-quiz" class="grammar-view" aria-label="Luyện tập ngữ pháp" hidden></section>
+
+    <section id="grammar-view-empty" class="grammar-view" aria-label="Ôn tập" hidden>
+      <div class="grammar-empty-card">
+        <div class="grammar-empty-title">Hôm nay không có mẫu đến hạn ôn</div>
+        <p class="grammar-empty-desc">Phiên ôn chỉ lấy các mẫu đã học và đã đến hạn (tối đa 5 câu). Quay về Bài học để học hoặc luyện thêm.</p>
+        <button id="grammar-empty-back-btn" class="grammar-btn-primary" type="button">Về Bài học</button>
+      </div>
+    </section>
+
+    <section id="grammar-view-summary" class="grammar-view" aria-label="Tổng kết" hidden></section>
+
+    <div id="grammar-word-popover" class="grammar-word-popover" hidden>
+      <div class="grammar-pop-text">
+        <div id="grammar-pop-word" class="grammar-pop-word jp"></div>
+        <div id="grammar-pop-tip" class="grammar-pop-tip"></div>
+      </div>
+      <button id="grammar-pop-close" class="grammar-btn-ghost grammar-pop-close" type="button">Đóng</button>
+    </div>
+
+    <div id="grammar-toast" class="grammar-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
   <div id="placeholder-screen" class="quiz-container" style="display: none;">
     <h2 id="placeholder-title"></h2>
     <p class="placeholder-note">Chức năng này sẽ làm ở phase sau.</p>
@@ -465,6 +510,10 @@
   <script src="quiz.js"></script>
   <script src="numberTrainer.js"></script>
   <script src="dailyLesson.js"></script>
+  <script src="grammarData.js"></script>
+  <script src="grammarSrs.js"></script>
+  <script src="grammarStorage.js"></script>
+  <script src="grammarStudy.js"></script>
   <script src="vocabStudy.js"></script>
 </body>
 </html>

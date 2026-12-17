@@ -3548,3 +3548,713 @@ body {
     font-size: 1rem;
   }
 }
+
+/* ===== H007 — Học ngữ pháp Lego (mọi selector scoped dưới #grammar-shell) ===== */
+#grammar-shell {
+  --grammar-primary: #1B6B43;
+  --grammar-primary-hover: #145334;
+  --grammar-primary-soft: #E6F4EC;
+  --grammar-accent: #2563EB;
+  --grammar-accent-soft: #EFF6FF;
+  --grammar-warn: #D97706;
+  --grammar-warn-soft: #FEF3C7;
+  --grammar-danger: #DC2626;
+  --grammar-danger-soft: #FEE2E2;
+  --grammar-border: #E2E8F0;
+  --grammar-fg-sub: #475569;
+  --grammar-fg-muted: #64748B;
+  color: #0F172A;
+}
+#grammar-shell .jp {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+}
+#grammar-shell button {
+  font-family: inherit;
+}
+#grammar-shell .grammar-view {
+  width: 100%;
+  min-width: 0;
+}
+#grammar-shell .grammar-view[hidden],
+#grammar-shell #grammar-segmented[hidden],
+#grammar-shell .grammar-word-popover[hidden],
+#grammar-shell .grammar-toast[hidden],
+#grammar-shell .grammar-due-badge[hidden] {
+  display: none;
+}
+
+/* Topbar: nút Menu + Segmented Control */
+#grammar-shell #grammar-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+#grammar-shell .grammar-back-btn {
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #14532d;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#grammar-shell .grammar-back-btn:hover {
+  background: var(--grammar-primary-soft);
+}
+#grammar-shell #grammar-segmented {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+  padding: 3px;
+  background: #f1f5f9;
+  border: 1px solid var(--grammar-border);
+  border-radius: 10px;
+}
+#grammar-shell .grammar-seg-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 6px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--grammar-fg-sub);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#grammar-shell .grammar-seg-btn.is-active {
+  background: #fff;
+  color: var(--grammar-primary);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+#grammar-shell .grammar-due-badge {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--grammar-warn);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Bộ chuyển 3 chế độ chữ + ghi chú quy ước */
+#grammar-shell #grammar-script-row {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-bottom: 4px;
+}
+#grammar-shell .grammar-script-toggle {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid var(--grammar-border);
+  border-radius: 99px;
+  padding: 2px;
+  max-width: 100%;
+}
+#grammar-shell .grammar-script-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--grammar-fg-sub);
+  cursor: pointer;
+  white-space: nowrap;
+}
+#grammar-shell .grammar-script-btn.is-active {
+  background: #0F172A;
+  color: #fff;
+}
+#grammar-shell .grammar-script-note {
+  width: 100%;
+  margin: 4px 0 10px;
+  font-size: 0.75rem;
+  color: var(--grammar-fg-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Danh sách mẫu */
+#grammar-shell .grammar-lesson-header {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--grammar-fg-sub);
+  margin: 14px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+#grammar-shell .grammar-goal-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 14px;
+  margin-bottom: 10px;
+  background: #fff;
+  border: 1px solid var(--grammar-border);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  cursor: pointer;
+  text-align: left;
+}
+#grammar-shell .grammar-goal-card:hover {
+  border-color: var(--grammar-primary);
+}
+#grammar-shell .grammar-goal-body {
+  flex: 1;
+  min-width: 0;
+}
+#grammar-shell .grammar-goal-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-goal-desc {
+  font-size: 0.82rem;
+  color: var(--grammar-fg-sub);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-goal-pattern-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+#grammar-shell .grammar-badge {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--grammar-primary);
+  background: var(--grammar-primary-soft);
+  padding: 2px 8px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-badge-romaji {
+  font-size: 0.75rem;
+  color: var(--grammar-fg-muted);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-status-label {
+  font-size: 0.72rem;
+  color: var(--grammar-fg-muted);
+  margin-top: 4px;
+}
+#grammar-shell .grammar-status-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+#grammar-shell .grammar-status-dot.st-new {
+  border: 2px solid #94A3B8;
+  color: #94A3B8;
+}
+#grammar-shell .grammar-status-dot.st-due {
+  background: var(--grammar-warn);
+  color: #fff;
+}
+#grammar-shell .grammar-status-dot.st-learning {
+  background: var(--grammar-primary);
+  color: #fff;
+}
+#grammar-shell .grammar-status-dot.st-mastered {
+  background: #EAB308;
+  color: #fff;
+}
+
+/* Nút dùng chung trong luồng Ngữ pháp */
+#grammar-shell .grammar-btn-primary {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--grammar-primary);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+#grammar-shell .grammar-btn-primary:hover {
+  background: var(--grammar-primary-hover);
+}
+#grammar-shell .grammar-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: #fff;
+  border: 1px solid var(--grammar-border);
+  border-radius: 10px;
+  color: #0F172A;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#grammar-shell .grammar-btn-romaji {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  background: #f1f5f9;
+  border: 1px solid var(--grammar-border);
+  border-radius: 99px;
+  color: var(--grammar-fg-sub);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#grammar-shell .grammar-btn-romaji.is-active {
+  background: var(--grammar-accent-soft);
+  color: var(--grammar-accent);
+  border-color: #BFDBFE;
+}
+#grammar-shell .grammar-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+/* Chi tiết mẫu: thẻ khối, Lego 3 bước, ví dụ, lưu ý */
+#grammar-shell .grammar-detail-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-card {
+  background: #fff;
+  border: 1px solid var(--grammar-border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  width: 100%;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+#grammar-shell .grammar-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#grammar-shell .grammar-card-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--grammar-fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+#grammar-shell .grammar-hint {
+  font-size: 0.72rem;
+  color: var(--grammar-fg-muted);
+}
+#grammar-shell .grammar-meaning-box {
+  font-size: 0.9rem;
+  background: var(--grammar-primary-soft);
+  border-left: 3px solid var(--grammar-primary);
+  padding: 9px 11px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-lego-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  background: #F8FAFC;
+  padding: 10px 8px;
+  border-radius: 10px;
+  width: 100%;
+}
+#grammar-shell .grammar-lego-piece {
+  background: #fff;
+  border: 1px solid var(--grammar-border);
+  border-radius: 8px;
+  padding: 7px 5px;
+  text-align: center;
+  min-width: 0;
+}
+#grammar-shell .grammar-lego-piece-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--grammar-fg-muted);
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+#grammar-shell .grammar-lego-piece-val {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-lego-arrow {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--grammar-fg-muted);
+  text-align: center;
+}
+#grammar-shell .grammar-note-tiny {
+  font-size: 0.75rem;
+  color: var(--grammar-fg-muted);
+  margin-top: 6px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#grammar-shell ruby {
+  ruby-position: over;
+}
+#grammar-shell rt {
+  font-size: 0.56em;
+  color: var(--grammar-fg-muted);
+  font-weight: 500;
+}
+#grammar-shell .gl-strike {
+  text-decoration: line-through;
+  color: var(--grammar-danger);
+  opacity: 0.85;
+}
+#grammar-shell .gl-hl {
+  background: #FEF08A;
+  color: #854D0E;
+  padding: 1px 4px;
+  border-radius: 5px;
+  font-weight: 800;
+}
+#grammar-shell .gl-word-tap {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-bottom: 1.5px dashed #94A3B8;
+}
+#grammar-shell .grammar-ex-item {
+  padding: 10px 0;
+  min-width: 0;
+}
+#grammar-shell .grammar-ex-item + .grammar-ex-item {
+  border-top: 1px dashed var(--grammar-border);
+}
+#grammar-shell .grammar-ex-row-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+#grammar-shell .grammar-ex-jp {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-audio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--grammar-primary-soft);
+  color: var(--grammar-primary);
+  border: 1px solid #BBF7D0;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+#grammar-shell .grammar-ex-romaji {
+  font-size: 0.82rem;
+  color: var(--grammar-accent);
+  font-weight: 500;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-ex-vi {
+  font-size: 0.9rem;
+  color: var(--grammar-fg-sub);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-warn-box {
+  background: var(--grammar-warn-soft);
+  border-left: 4px solid var(--grammar-warn);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #78350F;
+  overflow-wrap: anywhere;
+}
+
+/* Quiz đục lỗ */
+#grammar-shell .grammar-progress-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--grammar-fg-sub);
+  white-space: nowrap;
+}
+#grammar-shell .grammar-progress-track {
+  height: 6px;
+  background: var(--grammar-border);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  width: 100%;
+}
+#grammar-shell .grammar-progress-fill {
+  height: 100%;
+  background: var(--grammar-primary);
+  transition: width 0.25s ease;
+}
+#grammar-shell .grammar-cloze-card {
+  background: #fff;
+  border: 1px solid var(--grammar-border);
+  border-radius: 20px;
+  padding: 22px 16px;
+  margin-bottom: 16px;
+  text-align: center;
+  width: 100%;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+#grammar-shell .grammar-cloze-hint {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--grammar-fg-muted);
+  margin-bottom: 10px;
+}
+#grammar-shell .grammar-cloze-sentence {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.9;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-blank-slot {
+  display: inline-block;
+  min-width: 72px;
+  padding: 0 10px;
+  margin: 0 3px;
+  border-bottom: 3px solid var(--grammar-accent);
+  color: var(--grammar-accent);
+  background: var(--grammar-accent-soft);
+  border-radius: 6px 6px 0 0;
+  font-weight: 800;
+}
+#grammar-shell .grammar-blank-slot.is-ok {
+  border-color: var(--grammar-primary);
+  color: var(--grammar-primary);
+  background: var(--grammar-primary-soft);
+}
+#grammar-shell .grammar-blank-slot.is-err {
+  border-color: var(--grammar-danger);
+  color: var(--grammar-danger);
+  background: var(--grammar-danger-soft);
+}
+#grammar-shell .grammar-cloze-vi {
+  font-size: 0.92rem;
+  color: var(--grammar-fg-sub);
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+  width: 100%;
+}
+#grammar-shell .grammar-opt-btn {
+  background: #fff;
+  border: 1.5px solid var(--grammar-border);
+  border-radius: 14px;
+  padding: 13px 14px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0F172A;
+  cursor: pointer;
+  text-align: center;
+  overflow-wrap: anywhere;
+  width: 100%;
+}
+#grammar-shell .grammar-opt-btn:hover:not(:disabled) {
+  border-color: var(--grammar-accent);
+  background: var(--grammar-accent-soft);
+}
+#grammar-shell .grammar-opt-btn.is-correct {
+  border-color: var(--grammar-primary);
+  background: var(--grammar-primary-soft);
+  color: var(--grammar-primary);
+}
+#grammar-shell .grammar-opt-btn.is-wrong {
+  border-color: var(--grammar-danger);
+  background: var(--grammar-danger-soft);
+  color: var(--grammar-danger);
+}
+#grammar-shell .grammar-opt-btn:disabled {
+  cursor: default;
+}
+#grammar-shell .grammar-feedback {
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-feedback.is-ok {
+  background: var(--grammar-primary-soft);
+  color: #14532D;
+}
+#grammar-shell .grammar-feedback.is-err {
+  background: var(--grammar-danger-soft);
+  color: #7F1D1D;
+}
+#grammar-shell .grammar-feedback-romaji {
+  font-size: 0.8rem;
+  opacity: 0.85;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+/* Trạng thái rỗng & tổng kết phiên */
+#grammar-shell .grammar-empty-card,
+#grammar-shell .grammar-summary-card {
+  background: #fff;
+  border: 1px solid var(--grammar-border);
+  border-radius: 14px;
+  padding: 28px 16px;
+  text-align: center;
+  width: 100%;
+}
+#grammar-shell .grammar-empty-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-empty-desc {
+  font-size: 0.9rem;
+  color: var(--grammar-fg-sub);
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-summary-check {
+  font-size: 2rem;
+  color: var(--grammar-primary);
+  margin-bottom: 6px;
+}
+#grammar-shell .grammar-summary-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-summary-note {
+  font-size: 0.9rem;
+  color: var(--grammar-fg-sub);
+  margin: 8px 0 18px;
+  overflow-wrap: anywhere;
+}
+
+/* Word Popover + Toast */
+#grammar-shell .grammar-word-popover {
+  position: sticky;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  background: #1E293B;
+  color: #fff;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.3);
+  z-index: 40;
+}
+#grammar-shell .grammar-pop-text {
+  flex: 1;
+  min-width: 0;
+}
+#grammar-shell .grammar-pop-word {
+  font-size: 1.1rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-pop-tip {
+  font-size: 0.85rem;
+  color: #CBD5E1;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+#grammar-shell .grammar-word-popover .grammar-pop-close {
+  background: #334155;
+  color: #fff;
+  border: none;
+  flex-shrink: 0;
+}
+#grammar-shell .grammar-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  max-width: min(90vw, 360px);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 0.9rem;
+  text-align: center;
+  z-index: 42;
+}
+
+/* Mobile: Lego xếp dọc, chữ vừa khung 390px, không tràn ngang */
+@media (max-width: 480px) {
+  #grammar-shell .grammar-lego-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #grammar-shell .grammar-lego-arrow {
+    transform: rotate(90deg);
+  }
+  #grammar-shell .grammar-cloze-sentence {
+    font-size: 1.15rem;
+  }
+  #grammar-shell .grammar-ex-jp {
+    font-size: 1rem;
+  }
+  #grammar-shell .grammar-lego-piece-val {
+    font-size: 0.9rem;
+  }
+}
