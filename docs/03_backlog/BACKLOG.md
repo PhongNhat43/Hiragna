@@ -17,8 +17,16 @@ Phong duyệt lại phạm vi ngày 16/12/2026: H002–H004 hoàn thiện **tín
 6. **H004R — Học từ vựng giống demo v4** *(done, đã merge `develop`)*
    - Đã nghiệm thu Cổng 2 và merge `develop` tại `e5573ecde89a970279cdd2862dbe392acdef4e6c`.
    - Demo v4 là chuẩn trải nghiệm; giữ đúng 39 test SRS; branch/worktree đã dọn sau merge.
-7. **H006 — Đồng bộ Software Factory Core 0.3.0-draft vào Hiragna** *(todo)*
+7. **H006 — Đồng bộ Software Factory Core 0.3.0-draft vào Hiragna** *(done)*
    - Pin Core `0.3.0-draft` tại `5f9ed489663fb44aa374e645bdc6ecbaa2b7a12e`; bổ sung `adapters_bundle_sha256` và runtime `adapters/`.
    - Cập nhật `scripts/setup-worktree.sh`, `scripts/verify.sh`, `AGENTS.md` theo chuẩn Core v0.3; không sửa tính năng.
+8. **H007 — Luồng Học ngữ pháp Lego (Phase 1 — 4 mẫu Bài 8–9)** *(done, đã merge `develop` tại `4d957c4ce6e450c7a3997bd769fbe6312464ad45`)*
+   - Triển khai `src/grammarData.js`, `src/grammarSrs.js`, `src/grammarStorage.js`, `src/grammarStudy.js`, `tests/grammar/grammar_srs.test.js` (24/24 pass) và `#grammar-shell` scoped CSS.
+   - **Nợ kỹ thuật & 4 minor từ Reviewer (`opencode-go/glm-5.3`) chuyển sang ticket ngữ pháp / refactor kế tiếp:**
+     1. *(Minor 1)* Dọn dead code `showToast` trong `src/grammarStudy.js` (dòng 70) hoặc nối vào thông báo lỗi TTS nhẹ nếu cần.
+     2. *(Minor 2)* Bổ sung test DOM/controller mô phỏng thao tác `exitQuiz` ở câu cuối sau khi chọn đáp án trong `tests/grammar/grammar_srs.test.js` (hiện test `ABORT` chủ yếu kiểm tra lớp engine/storage).
+     3. *(Minor 3)* Đồng bộ văn bản `spec.md` mục 2.4 (đang ghi `escapeHtml`) với cách render hiện tại dùng DOM API `createElement`/`textContent` an toàn.
+     4. *(Minor 4)* Trong `src/grammarStorage.js`, chuẩn hóa từng entry của `items` ngay trong `_normalizeLoaded` thay vì chỉ chuẩn hóa khi đọc/ghi qua `normalizeProgress`.
+     5. *(Nợ kỹ thuật Cổng 1)* Tách bộ định tuyến menu chính (`data-menu`) ra khỏi `src/vocabStudy.js` thành `menuRouter.js` dùng chung khi mở rộng thêm mục mới, thay cho cơ chế `stopImmediatePropagation()` hiện tại trong `src/grammarStudy.js`.
 
 Một Spec cấp tính năng bao phủ H002–H004. Mỗi chặng dùng worktree/nhánh riêng, merge tuần tự vào `develop` sau verify/review kỹ thuật. Phong giữ Cổng 1 duyệt Spec và Cổng 2 nghiệm thu cuối; Lead không xin duyệt từng đầu việc nhỏ trong Spec đã chốt.
