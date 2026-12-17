@@ -1,0 +1,244 @@
+TAP version 13
+# Subtest: DATA-01: mọi mục có id duy nhất, đủ trường bắt buộc và giữ trường reading cũ
+ok 1 - DATA-01: mọi mục có id duy nhất, đủ trường bắt buộc và giữ trường reading cũ
+  ---
+  duration_ms: 1.544625
+  type: 'test'
+  ...
+# Subtest: DATA-01: cả 361 mục đã audit đều approved và được vào quiz/buổi học
+ok 2 - DATA-01: cả 361 mục đã audit đều approved và được vào quiz/buổi học
+  ---
+  duration_ms: 0.078667
+  type: 'test'
+  ...
+# Subtest: DATA-01: kana không chứa Latin, romaji không chứa ký tự Nhật và không còn "-" trường âm cũ
+ok 3 - DATA-01: kana không chứa Latin, romaji không chứa ký tự Nhật và không còn "-" trường âm cũ
+  ---
+  duration_ms: 3.959833
+  type: 'test'
+  ...
+# Subtest: DATA-01: romaji chuẩn hóa trường hợp đặc biệt ~ và trường âm Katakana lặp nguyên âm
+ok 4 - DATA-01: romaji chuẩn hóa trường hợp đặc biệt ~ và trường âm Katakana lặp nguyên âm
+  ---
+  duration_ms: 0.3125
+  type: 'test'
+  ...
+# Subtest: DATA-01: bảng chữ Hiragana/Katakana giữ kana = jp và romaji theo dữ liệu gốc
+ok 5 - DATA-01: bảng chữ Hiragana/Katakana giữ kana = jp và romaji theo dữ liệu gốc
+  ---
+  duration_ms: 0.216916
+  type: 'test'
+  ...
+# Subtest: DATA-01: kanjiDetails lấy số nét/bộ thủ có thật, trường thiếu để null (không bịa)
+ok 6 - DATA-01: kanjiDetails lấy số nét/bộ thủ có thật, trường thiếu để null (không bịa)
+  ---
+  duration_ms: 1.186875
+  type: 'test'
+  ...
+# Subtest: DATA-01: gắn ngữ cảnh tier/lessonId/unitId để xếp tầng đáp án nhiễu
+ok 7 - DATA-01: gắn ngữ cảnh tier/lessonId/unitId để xếp tầng đáp án nhiễu
+  ---
+  duration_ms: 0.421417
+  type: 'test'
+  ...
+# Subtest: STATE-01: getLocalDateKey dùng ngày lịch địa phương và pad 2 chữ số
+ok 8 - STATE-01: getLocalDateKey dùng ngày lịch địa phương và pad 2 chữ số
+  ---
+  duration_ms: 2.237542
+  type: 'test'
+  ...
+# Subtest: STATE-01: addDaysToDateKey vượt tháng/năm đúng lịch địa phương
+ok 9 - STATE-01: addDaysToDateKey vượt tháng/năm đúng lịch địa phương
+  ---
+  duration_ms: 0.57425
+  type: 'test'
+  ...
+# Subtest: STATE-01: thang đúng 1→3→7→14→30 (30 giữ 30) và ngưỡng Thuộc lòng >= 14 ngày
+ok 10 - STATE-01: thang đúng 1→3→7→14→30 (30 giữ 30) và ngưỡng Thuộc lòng >= 14 ngày
+  ---
+  duration_ms: 0.38975
+  type: 'test'
+  ...
+# Subtest: STATE-01: lượt đến hạn đúng tăng bậc, mốc mới tính từ hôm nay (không cộng dồn quá hạn)
+ok 11 - STATE-01: lượt đến hạn đúng tăng bậc, mốc mới tính từ hôm nay (không cộng dồn quá hạn)
+  ---
+  duration_ms: 0.296667
+  type: 'test'
+  ...
+# Subtest: STATE-01: lượt đến hạn sai hạ bậc 30→7, 14→3, 7→3, 3→1, 1→1 và về learning
+ok 12 - STATE-01: lượt đến hạn sai hạ bậc 30→7, 14→3, 7→3, 3→1, 1→1 và về learning
+  ---
+  duration_ms: 0.147
+  type: 'test'
+  ...
+# Subtest: STATE-01: Cần ôn sớm đúng giữ nguyên mốc/trạng thái, chỉ tắt cờ
+ok 13 - STATE-01: Cần ôn sớm đúng giữ nguyên mốc/trạng thái, chỉ tắt cờ
+  ---
+  duration_ms: 0.074584
+  type: 'test'
+  ...
+# Subtest: STATE-01: Cần ôn sớm sai — Thuộc lòng hạ về 7 ngày, Đang học hạ theo bảng
+ok 14 - STATE-01: Cần ôn sớm sai — Thuộc lòng hạ về 7 ngày, Đang học hạ theo bảng
+  ---
+  duration_ms: 0.185167
+  type: 'test'
+  ...
+# Subtest: STATE-01: dueQueueCount là union không đếm trùng, loại từ Chưa học và từ chưa tới hạn
+ok 15 - STATE-01: dueQueueCount là union không đếm trùng, loại từ Chưa học và từ chưa tới hạn
+  ---
+  duration_ms: 0.093375
+  type: 'test'
+  ...
+# Subtest: STATE-01: pickReviewQueue ưu tiên ôn sớm → quá hạn lâu nhất → đúng hạn, giới hạn không bù
+ok 16 - STATE-01: pickReviewQueue ưu tiên ôn sớm → quá hạn lâu nhất → đúng hạn, giới hạn không bù
+  ---
+  duration_ms: 0.411083
+  type: 'test'
+  ...
+# Subtest: STATE-01: buổi học chỉ chuyển từ đã vượt qua, từ chưa đạt giữ unlearned
+ok 17 - STATE-01: buổi học chỉ chuyển từ đã vượt qua, từ chưa đạt giữ unlearned
+  ---
+  duration_ms: 0.230584
+  type: 'test'
+  ...
+# Subtest: STATE-01: commitLearnSession chống ghi trùng sessionId
+ok 18 - STATE-01: commitLearnSession chống ghi trùng sessionId
+  ---
+  duration_ms: 0.0945
+  type: 'test'
+  ...
+# Subtest: STATE-01: commitReviewSession cập nhật một lần cuối phiên và idempotent theo sessionId
+ok 19 - STATE-01: commitReviewSession cập nhật một lần cuối phiên và idempotent theo sessionId
+  ---
+  duration_ms: 0.1685
+  type: 'test'
+  ...
+# Subtest: STATE-01: committedSessionIds chỉ giữ tối đa 50 ID gần nhất
+ok 20 - STATE-01: committedSessionIds chỉ giữ tối đa 50 ID gần nhất
+  ---
+  duration_ms: 0.257375
+  type: 'test'
+  ...
+# Subtest: DATA-02: lần đầu khởi tạo state v2 sạch, reset 3 nguồn cũ và giữ key legacy khác
+ok 21 - DATA-02: lần đầu khởi tạo state v2 sạch, reset 3 nguồn cũ và giữ key legacy khác
+  ---
+  duration_ms: 0.326167
+  type: 'test'
+  ...
+# Subtest: DATA-02: state hỏng JSON hoặc sai schemaVersion tự khôi phục mặc định an toàn
+ok 22 - DATA-02: state hỏng JSON hoặc sai schemaVersion tự khôi phục mặc định an toàn
+  ---
+  duration_ms: 0.18
+  type: 'test'
+  ...
+# Subtest: DATA-02/DATA-03: commit qua storage ghi state v2 và không ghi trùng phiên
+ok 23 - DATA-02/DATA-03: commit qua storage ghi state v2 và không ghi trùng phiên
+  ---
+  duration_ms: 0.143125
+  type: 'test'
+  ...
+# Subtest: DATA-02: storage lỗi/đầy không ném uncaught error
+ok 24 - DATA-02: storage lỗi/đầy không ném uncaught error
+  ---
+  duration_ms: 0.125666
+  type: 'test'
+  ...
+# Subtest: JL-QIZ-01: chỉ mục approved được vào quiz và làm nguồn đáp án nhiễu
+ok 25 - JL-QIZ-01: chỉ mục approved được vào quiz và làm nguồn đáp án nhiễu
+  ---
+  duration_ms: 0.4915
+  type: 'test'
+  ...
+# Subtest: JL-QIZ-01: dạng Minna jp_to_meaning / meaning_to_jp ẩn romaji và có đúng 1 đáp án
+ok 26 - JL-QIZ-01: dạng Minna jp_to_meaning / meaning_to_jp ẩn romaji và có đúng 1 đáp án
+  ---
+  duration_ms: 0.196375
+  type: 'test'
+  ...
+# Subtest: JL-QIZ-01: fill_blank chỉ khi ví dụ chứa đúng từ, listen_to_jp chỉ khi có TTS
+ok 27 - JL-QIZ-01: fill_blank chỉ khi ví dụ chứa đúng từ, listen_to_jp chỉ khi có TTS
+  ---
+  duration_ms: 0.134125
+  type: 'test'
+  ...
+# Subtest: JL-QIZ-01: dạng bảng chữ Kana có 3 kiểu, listen_to_kana cần TTS
+ok 28 - JL-QIZ-01: dạng bảng chữ Kana có 3 kiểu, listen_to_kana cần TTS
+  ---
+  duration_ms: 0.2005
+  type: 'test'
+  ...
+# Subtest: JL-QIZ-01: 3 tầng đáp án nhiễu ưu tiên cùng bài/category trước
+ok 29 - JL-QIZ-01: 3 tầng đáp án nhiễu ưu tiên cùng bài/category trước
+  ---
+  duration_ms: 0.103209
+  type: 'test'
+  ...
+# Subtest: JL-QIZ-01: loại ứng viên trùng meaning để meaning_to_jp không có hai đáp án đúng
+ok 30 - JL-QIZ-01: loại ứng viên trùng meaning để meaning_to_jp không có hai đáp án đúng
+  ---
+  duration_ms: 0.144542
+  type: 'test'
+  ...
+# Subtest: JL-QIZ-01: loại đáp án trùng/đồng nghĩa, mỗi câu chỉ 1 đáp án đúng
+ok 31 - JL-QIZ-01: loại đáp án trùng/đồng nghĩa, mỗi câu chỉ 1 đáp án đúng
+  ---
+  duration_ms: 0.088208
+  type: 'test'
+  ...
+# Subtest: JL-QIZ-01: thiếu nhiễu thì hiển thị 2-3 lựa chọn, không bịa; thiếu hoàn toàn thì trả null
+ok 32 - JL-QIZ-01: thiếu nhiễu thì hiển thị 2-3 lựa chọn, không bịa; thiếu hoàn toàn thì trả null
+  ---
+  duration_ms: 0.065417
+  type: 'test'
+  ...
+# Subtest: JL-QIZ-01: chọn ngẫu nhiên dạng câu hợp lệ khi không chỉ định type
+ok 33 - JL-QIZ-01: chọn ngẫu nhiên dạng câu hợp lệ khi không chỉ định type
+  ---
+  duration_ms: 0.054542
+  type: 'test'
+  ...
+# Subtest: FLOW-02: setEarlyReview bật/tắt cờ sớm, giữ nguyên intervalDays/dueDateKey/status
+ok 34 - FLOW-02: setEarlyReview bật/tắt cờ sớm, giữ nguyên intervalDays/dueDateKey/status
+  ---
+  duration_ms: 0.157041
+  type: 'test'
+  ...
+# Subtest: STATE-01: commitLearnSession/commitReviewSession khử trùng itemId, không nhảy bậc hai lần
+ok 35 - STATE-01: commitLearnSession/commitReviewSession khử trùng itemId, không nhảy bậc hai lần
+  ---
+  duration_ms: 0.089708
+  type: 'test'
+  ...
+# Subtest: DATA-01: approvalStatus chỉ gán approved khi item chưa khai báo sẵn
+ok 36 - DATA-01: approvalStatus chỉ gán approved khi item chưa khai báo sẵn
+  ---
+  duration_ms: 0.081667
+  type: 'test'
+  ...
+# Subtest: SCR-05: từ Minna luôn còn ≥1 dạng khác để hỏi lại bằng dạng khác sau câu sai
+ok 37 - SCR-05: từ Minna luôn còn ≥1 dạng khác để hỏi lại bằng dạng khác sau câu sai
+  ---
+  duration_ms: 0.162917
+  type: 'test'
+  ...
+# Subtest: SCR-05: buildQuestion với type chỉ định đổi được dạng ở lượt hỏi lại
+ok 38 - SCR-05: buildQuestion với type chỉ định đổi được dạng ở lượt hỏi lại
+  ---
+  duration_ms: 0.105125
+  type: 'test'
+  ...
+# Subtest: SCR-06: phiên ôn lấy tối đa 5 từ đến hạn, không bù từ chưa đến hạn
+ok 39 - SCR-06: phiên ôn lấy tối đa 5 từ đến hạn, không bù từ chưa đến hạn
+  ---
+  duration_ms: 0.831834
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82.977875

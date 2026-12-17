@@ -1,0 +1,9 @@
+### Build baseline v0.2 runtime (expected only core/ and kits/, no adapters/)
+[OK]   Runtime provisioned and verified at f4a673170e72334a51826c81465f9e5b88a746b8 (0.2.0-draft).
+EXIT=0
+--- runtime entries ---
+core
+kits
+--- manifest keys ---
+{'core_bundle_sha256': '11fbfe2e6e8f89197a93f1987a68bdd470445b0babc42e2d5b8f79e4dec558fd', 'factory_commit': 'f4a673170e72334a51826c81465f9e5b88a746b8', 'factory_version': '0.2.0-draft', 'kits': {'japanese-learning': '0aecf3e0978e9fe974bd994df30fff2d578d065eb7fbb7d32e407b38af27fead', 'web-frontend': '5f9d63bc1f2ee9fd84ab0ef3ba53a56362c98fc0bb22fdf54d04433d34fb82c6'}}
+file_count 40

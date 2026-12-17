@@ -4,7 +4,7 @@
 
 ## 1. Preflight Git/runtime
 
-- Branch hiện tại / `base_sha`: `develop` @ `e5573ecde89a970279cdd2862dbe392acdef4e6c`.
+- Branch hiện tại / `base_sha`: `develop` @ `e5573ecde89a970279cdd2862dbe392acdef4e6c` (trước commit H006); `base_sha` thi công sau khi commit riêng `tickets/H006-sync-core-0.3.0-draft/`: `2afbb28d5f7d3a2ec50f0721944dd210685b6d6e`.
 - `git status --porcelain=v1`: chỉ có `?? tickets/H006-sync-core-0.3.0-draft/` (không có thay đổi lạ ngoài thư mục H006).
 - `develop` so với `origin/develop`: sau `git fetch origin --prune`, `develop` và `origin/develop` cùng `e5573ecde89a970279cdd2862dbe392acdef4e6c` (`0 ahead / 0 behind`).
 - Branch/worktree H004R: `feature/h004r-vocab-demo-parity` và worktree `/Users/protonmn004/orca/workspaces/Hiragna/h004r-vocab-demo-parity` vẫn tồn tại, working tree sạch (`git status --porcelain=v1` rỗng), đã merge hoàn toàn vào `develop` (`git merge-base --is-ancestor` = true).
