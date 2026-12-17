@@ -47,14 +47,14 @@ Trong `src/index.html`, cuối `<body>`:
 | `src/vocabStorage.js` | Storage v2 + reset legacy (H002) | UMD-lite `HiragnaVocabStorage`; quản lý `hiragna_vocab_state_v2`, reset `hiragna_vocab_srs`/`hiragna_vocab_settings`/bucket `vocab`; phụ thuộc `vocabSrs.js` |
 | `src/numberTrainer.js` | Logic luyện số | Học → Luyện → Đảo → Ôn, dùng `speakJapanese` |
 | `src/dailyLesson.js` | Logic Học Theo Bài | Overview → Learn vocab → Practice → Summary |
-| `src/vocabStudy.js` | Logic & UI Học Từ vựng (H003) | Vỏ `#vocab-shell` (Segmented Control + badge `dueQueueCount`), tab Bài học 3 tầng → bài/nhóm → dòng từ, Bottom Sheet, trang chi tiết + nút `Cần ôn sớm`; điều hướng 6-menu; không còn màn home/lesson-list/settings/learn/practice/review cũ |
+| `src/vocabStudy.js` | Logic & UI Học Từ vựng (H003 + H004) | Vỏ `#vocab-shell` (Segmented Control + badge `dueQueueCount`), tab Bài học 3 tầng → bài/nhóm → dòng từ, Bottom Sheet, trang chi tiết + nút `Cần ôn sớm`; H004 thêm Buổi học 5 từ (`#vocab-learn-session`) và Phiên ôn tối đa 5 câu (`#vocab-review-session`) với Focus Mode ẩn Segmented Control, commit `*Session` một lần cuối phiên; điều hướng 6-menu; không còn màn home/lesson-list/settings/learn/practice/review cũ |
 
 ## 4. Luồng màn hình chính
 
 - **Trang chính (`mode-selection-screen`):**
   - Khung 6 mục `.main-menu-btn`: `vocab` mở module Học Từ vựng; 5 mục còn lại mở `placeholder-screen`.
   - Cụm legacy `#mode-buttons`: Quiz, Flashcard, Ôn Điểm Yếu, Xem Tiến Trình, Luyện Phát Âm, Luyện Số, Học Theo Bài.
-- **Học Từ vựng (H003, `vocabStudy.js`):** một vỏ `vocab-shell` duy nhất gồm thanh Segmented Control `Bài học | Ôn tập` (+ nút quay menu 6 mục) → tab `Bài học` 3 tầng (Hiragana / Katakana / Minna 7 bài) → bài/nhóm với dòng từ (nhãn trạng thái thân thiện, nút `Học (X từ mới)` / `Đã học hết`, `Ôn bài này`) → Bottom Sheet (`SCR-03`) → trang chi tiết `vocab-detail-panel` (`SCR-04`, nút `Cần ôn sớm` qua `setEarlyReview`). Tab `Ôn tập` hiển thị `dueQueueCount` + danh sách từ đến hạn (phiên ôn `SCR-06` thuộc H004). Màn `vocab-settings-screen` cũ đã bỏ.
+- **Học Từ vựng (H003 + H004, `vocabStudy.js`):** một vỏ `vocab-shell` duy nhất gồm thanh Segmented Control `Bài học | Ôn tập` (+ nút quay menu 6 mục) → tab `Bài học` 3 tầng (Hiragana / Katakana / Minna 7 bài) → bài/nhóm với dòng từ (nhãn trạng thái thân thiện, nút `Học (X từ mới)` / `Đã học hết`, `Ôn bài này`) → Bottom Sheet (`SCR-03`) → trang chi tiết `vocab-detail-panel` (`SCR-04`, nút `Cần ôn sớm` qua `setEarlyReview`). Tab `Ôn tập` hiển thị `dueQueueCount` + chọn **Ôn trộn bài / Ôn theo bài** rồi bắt đầu phiên. H004: `Học (X từ mới)` mở **Buổi học 5 từ** (`SCR-05`/`FLOW-03`, sai hỏi lại đến khi đúng, `commitLearnSession` một lần) và `Ôn bài này` / nút bắt đầu ôn mở **Phiên ôn tối đa 5 câu** (`SCR-06`/`FLOW-04`, `commitReviewSession` idempotent); cả hai bật **Focus Mode** (chỉ ẩn Segmented Control), thoát giữa chừng không ghi SRS. Màn `vocab-settings-screen` cũ đã bỏ.
 - **Legacy Quiz:** `quiztype-screen` → `scope-screen`/`difficulty-screen` → `group-filter-screen` → `settings-screen` → `main-quiz`; Weak Review đi thẳng vào quiz; Flashcard có màn riêng; Pronunciation Trainer và Number Trainer có cụm màn hình riêng; Daily Lesson có cụm `daily-*-screen`.
 
 ## 5. Persistence hiện tại

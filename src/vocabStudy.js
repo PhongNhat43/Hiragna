@@ -1,14 +1,19 @@
 // src/vocabStudy.js
-// H003 — Giao diện module Từ vựng theo SPEC-VOCAB-PILOT v0.1.1:
+// H003 + H004 — Giao diện module Từ vựng theo SPEC-VOCAB-PILOT v0.1.1:
 // - SCR-01: vỏ Segmented Control "Bài học | Ôn tập" + nút quay menu 6 mục + badge dueQueueCount.
 // - SCR-02: tab Bài học 3 tầng (Hiragana / Katakana / Minna 7 bài) → bài/nhóm → danh sách từ
 //   với nhãn trạng thái thân thiện, nút "Học (X từ mới)" / "Đã học hết" và "Ôn bài này".
 // - SCR-03: Bottom Sheet từ vựng (đóng bằng nút / nền mờ / Esc), cấm ví dụ và Hán Việt.
 // - SCR-04 + FLOW-02: trang chi tiết giữ Segmented Control, ẩn gọn trường Kanji null,
 //   nút "Cần ôn sớm" cố định đáy qua HiragnaVocabStorage.setEarlyReview.
+// - SCR-05 + FLOW-03 (H004): Buổi học tối đa 5 từ, Focus Mode ẩn Segmented Control; câu sai
+//   đưa từ về cuối hàng đợi hỏi lại bằng dạng khác đến khi đúng; kết thúc gọi
+//   commitLearnSession MỘT lần, thoát giữa chừng không ghi mốc SRS.
+// - SCR-06 + FLOW-04 (H004): Tab Ôn tập chọn Ôn trộn bài / Ôn theo bài (trạng thái rỗng
+//   trung thực, không bù từ chưa đến hạn), phiên ôn tối đa 5 câu qua pickReviewQueue +
+//   buildQuestion (ẩn romaji ở đề, feedback hiện romaji nhỏ/nhạt), commitReviewSession
+//   MỘT lần ở câu cuối, idempotent theo sessionId.
 // - Dữ liệu tiến độ đọc/ghi qua HiragnaVocabStorage (state v2) + HiragnaVocabSrs (STATE-01).
-// - SCR-05 (Buổi học 5 từ) và SCR-06 (Phiên ôn tối đa 5 câu) thuộc H004: nút Học/Ôn ở đây
-//   chỉ là trigger placeholder gọn, không crash.
 // Tuân thủ WF-SEC-01/02: không innerHTML với dữ liệu động, không inline onclick;
 // mọi nút dùng <button type="button"> + addEventListener (WF-HTML-01).
 
@@ -25,7 +30,12 @@ const vsState = {
   lessonId: null,       // bài đang mở ở view 'units'
   detailItemId: null,
   sheetItemId: null,
-  sheetTrigger: null    // element gốc mở Bottom Sheet (trả focus khi đóng)
+  sheetTrigger: null,   // element gốc mở Bottom Sheet (trả focus khi đóng)
+  // H004 — phiên học/ôn đang mở (null khi không có phiên; thoát giữa chừng = không commit).
+  learnSession: null,
+  reviewSession: null,
+  reviewScope: 'mixed', // 'mixed' | 'lesson' — phạm vi ôn đang chọn trên tab
+  reviewScopeUnitId: null
 };
 
 // ===== Index toàn bộ item: id → { item, unitId, unitTitle, sourceLabel } =====
@@ -60,6 +70,9 @@ function _buildVocabIndex() {
 }
 
 const VOCAB_INDEX = _buildVocabIndex();
+
+// Pool toàn bộ từ (đã duyệt) làm nguồn đáp án nhiễu cho HiragnaVocabSrs.buildQuestion (SCR-05/06).
+const VOCAB_POOL = Array.from(VOCAB_INDEX.values()).map(rec => rec.item);
 
 function vsGetUnitById(unitId) {
   const parts = unitId.split('_');
@@ -166,6 +179,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const reviewCount = document.getElementById('vocab-review-count');
   const reviewList = document.getElementById('vocab-review-list');
   const reviewNote = document.getElementById('vocab-review-note');
+  const scopeMixedBtn = document.getElementById('vocab-scope-mixed-btn');
+  const scopeLessonBtn = document.getElementById('vocab-scope-lesson-btn');
+  const reviewLessons = document.getElementById('vocab-review-lessons');
+  const reviewStartBtn = document.getElementById('vocab-review-start-btn');
+
+  // SCR-05 — Buổi học 5 từ (H004)
+  const learnPanel = document.getElementById('vocab-learn-session');
+  const learnProgress = document.getElementById('vocab-learn-progress');
+  const learnExitBtn = document.getElementById('vocab-learn-exit-btn');
+  const learnCard = document.getElementById('vocab-learn-card');
+  const learnQuiz = document.getElementById('vocab-learn-quiz');
+  const learnFeedback = document.getElementById('vocab-learn-feedback');
+  const learnNextBtn = document.getElementById('vocab-learn-next-btn');
+  const learnSummary = document.getElementById('vocab-learn-summary');
+  const learnSummaryText = document.getElementById('vocab-learn-summary-text');
+  const learnSummaryList = document.getElementById('vocab-learn-summary-list');
+  const learnDoneBtn = document.getElementById('vocab-learn-done-btn');
+
+  // SCR-06 — Phiên ôn tối đa 5 câu (H004)
+  const reviewSessionPanel = document.getElementById('vocab-review-session');
+  const reviewSessionProgress = document.getElementById('vocab-review-progress');
+  const reviewExitBtn = document.getElementById('vocab-review-exit-btn');
+  const reviewQuiz = document.getElementById('vocab-review-quiz');
+  const reviewFeedback = document.getElementById('vocab-review-feedback');
+  const reviewNextBtn = document.getElementById('vocab-review-next-btn');
+  const reviewSummary = document.getElementById('vocab-review-summary');
+  const reviewSummaryText = document.getElementById('vocab-review-summary-text');
+  const reviewSummaryList = document.getElementById('vocab-review-summary-list');
+  const reviewDoneBtn = document.getElementById('vocab-review-done-btn');
 
   const detailPanel = document.getElementById('vocab-detail-panel');
   const detailBackBtn = document.getElementById('vocab-detail-back-btn');
@@ -241,6 +283,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // ===== Điều hướng: shell / tab / panel =====
 
   function vsSetTab(tab) {
+    // Trong phiên học/ôn (Focus Mode) không cho chuyển tab bằng cách khác ngoài nút phiên.
+    if (vsState.learnSession || vsState.reviewSession) return;
     vsState.tab = tab;
     const onLessons = tab === 'lessons';
     segLessonsBtn.classList.toggle('active', onLessons);
@@ -248,6 +292,9 @@ document.addEventListener('DOMContentLoaded', () => {
     segReviewBtn.classList.toggle('active', !onLessons);
     segReviewBtn.setAttribute('aria-selected', onLessons ? 'false' : 'true');
     detailPanel.hidden = true;
+    // Đóng panel phiên (khi đã kết thúc) để không đè lên tab đích.
+    learnPanel.hidden = true;
+    reviewSessionPanel.hidden = true;
     lessonsPanel.hidden = !onLessons;
     reviewPanel.hidden = onLessons;
     if (onLessons) vsRenderLessons();
@@ -264,6 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function vsCloseShell() {
+    vsAbortSessions();
     closeSheet(false);
     shell.style.display = 'none';
     modeSelectionScreen.style.display = 'flex';
@@ -411,9 +459,9 @@ document.addEventListener('DOMContentLoaded', () => {
       learnBtn.title = unlearned === 0
         ? 'Bài này đã học hết từ mới'
         : 'Mở buổi học tối đa 5 từ mới';
-      // SCR-05 thuộc H004 — trigger placeholder gọn, không crash.
+      // SCR-05 (H004): mở Buổi học 5 từ, Focus Mode.
       learnBtn.addEventListener('click', () => {
-        vsNotify('Buổi học 5 từ sẽ mở ở bản cập nhật tiếp theo.');
+        vsStartLearnSession(unit.id);
       });
       actions.appendChild(learnBtn);
 
@@ -425,9 +473,9 @@ document.addEventListener('DOMContentLoaded', () => {
       reviewBtn.title = dueInUnit === 0
         ? 'Không có từ đến hạn hôm nay trong bài này'
         : 'Ôn ' + dueInUnit + ' từ đến hạn hôm nay trong bài này';
-      // SCR-06 thuộc H004 — trigger placeholder gọn, không crash.
+      // SCR-06 (H004): đi thẳng vào phiên ôn phạm vi bài này.
       reviewBtn.addEventListener('click', () => {
-        vsNotify('Phiên ôn theo bài sẽ mở ở bản cập nhật tiếp theo.');
+        vsStartReviewSession(unit.id);
       });
       actions.appendChild(reviewBtn);
 
@@ -637,7 +685,32 @@ document.addEventListener('DOMContentLoaded', () => {
     vsUpdateBadge();
   }
 
-  // ===== Tab Ôn tập (H003 hiển thị trung thực; SCR-06 thuộc H004) =====
+  // ===== Tab Ôn tập (SCR-06): số đếm + chọn phạm vi + bắt đầu phiên ôn =====
+
+  // Các id trong hàng đợi Hôm nay, giới hạn theo phạm vi (tối đa 5 — STATE-01.5).
+  function vsScopeDueIds(unitId) {
+    if (unitId) {
+      const unit = vsGetUnitById(unitId);
+      if (!unit) return [];
+      const map = {};
+      unit.items.forEach(item => { map[item.id] = vsProgressOf(item.id); });
+      return vsSrs().pickReviewQueue(map, vsToday(), 5);
+    }
+    return vsDueItemIds().slice(0, 5);
+  }
+
+  // Nhóm từ đến hạn theo bài/nhóm (unit) để chọn "Ôn theo bài".
+  function vsDueUnitGroups() {
+    const groups = new Map();
+    vsDueItemIds().forEach(id => {
+      const rec = VOCAB_INDEX.get(id);
+      if (!rec) return;
+      const group = groups.get(rec.unitId) || { unitId: rec.unitId, title: rec.unitTitle, count: 0 };
+      group.count += 1;
+      groups.set(rec.unitId, group);
+    });
+    return groups;
+  }
 
   function renderReviewTab() {
     const ids = vsDueItemIds();
@@ -647,16 +720,420 @@ document.addEventListener('DOMContentLoaded', () => {
       : 'Hôm nay không có từ đến hạn';
     reviewCount.classList.toggle('is-empty', ids.length === 0);
 
+    // Chọn phạm vi: Ôn trộn bài (mặc định) / Ôn theo bài (SCR-06).
+    const lessonMode = vsState.reviewScope === 'lesson';
+    scopeMixedBtn.classList.toggle('active', !lessonMode);
+    scopeMixedBtn.setAttribute('aria-pressed', lessonMode ? 'false' : 'true');
+    scopeLessonBtn.classList.toggle('active', lessonMode);
+    scopeLessonBtn.setAttribute('aria-pressed', lessonMode ? 'true' : 'false');
+
+    const groups = vsDueUnitGroups();
+    if (lessonMode && vsState.reviewScopeUnitId && !groups.has(vsState.reviewScopeUnitId)) {
+      vsState.reviewScopeUnitId = null; // bài đã hết từ đến hạn → bỏ chọn trung thực
+    }
+    reviewLessons.textContent = '';
+    groups.forEach(group => {
+      const btn = el('button', 'vocab-review-lesson-btn');
+      btn.type = 'button';
+      btn.setAttribute('data-unit-id', group.unitId);
+      const selected = vsState.reviewScopeUnitId === group.unitId;
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      btn.appendChild(el('span', 'vocab-review-lesson-title', group.title));
+      btn.appendChild(el('span', 'vocab-review-lesson-count', group.count + ' từ đến hạn'));
+      btn.addEventListener('click', () => {
+        vsState.reviewScopeUnitId = group.unitId;
+        renderReviewTab();
+      });
+      reviewLessons.appendChild(btn);
+    });
+    reviewLessons.hidden = !lessonMode || groups.size === 0;
+
+    // Nút bắt đầu ôn: disabled khi phạm vi không có từ đến hạn (không bù — SCR-06).
+    const scopeCount = lessonMode
+      ? (vsState.reviewScopeUnitId ? vsScopeDueIds(vsState.reviewScopeUnitId).length : 0)
+      : ids.length;
+    const cap = Math.min(5, scopeCount);
+    reviewStartBtn.disabled = cap === 0;
+    reviewStartBtn.textContent = cap > 0 ? 'Bắt đầu ôn (' + cap + ' từ)' : 'Bắt đầu ôn';
+
     reviewList.textContent = '';
     ids.forEach(id => {
       const rec = VOCAB_INDEX.get(id);
       if (rec) reviewList.appendChild(buildWordRow(rec.item));
     });
 
-    reviewNote.hidden = ids.length === 0;
-    reviewNote.textContent = ids.length > 0
-      ? 'Phiên ôn tối đa 5 câu sẽ mở ở bản cập nhật tiếp theo.'
-      : '';
+    // Thông báo phụ trung thực theo trạng thái phạm vi.
+    let note = '';
+    if (ids.length === 0) note = '';
+    else if (lessonMode && groups.size === 0) note = 'Không bài nào có từ đến hạn hôm nay.';
+    else if (lessonMode && !vsState.reviewScopeUnitId) note = 'Chọn một bài có từ đến hạn để bắt đầu ôn.';
+    reviewNote.hidden = note === '';
+    reviewNote.textContent = note;
+  }
+
+  // ===== Khung quiz dùng chung SCR-05 / SCR-06 (JL-QIZ-01) =====
+
+  function vsTtsAvailable() {
+    return typeof window.speechSynthesis !== 'undefined';
+  }
+
+  // Dựng câu hỏi cho phiên. Khi hỏi lại (buổi học) phải chọn dạng KHÁC dạng trước đó:
+  // thử lần lượt các dạng khác theo thứ tự ngẫu nhiên đến khi dựng được câu (JL-QIZ-01).
+  function vsBuildSessionQuestion(item, previousType) {
+    const srs = vsSrs();
+    const options = { ttsAvailable: vsTtsAvailable() };
+    const types = srs.questionTypesFor(item, options);
+    const ordered = previousType
+      ? srs.shuffle(types.filter(type => type !== previousType))
+      : srs.shuffle(types);
+    for (let i = 0; i < ordered.length; i++) {
+      const question = srs.buildQuestion(item, VOCAB_POOL,
+        Object.assign({}, options, { type: ordered[i] }));
+      if (question) return question;
+    }
+    // Fallback cuối: mọi dạng khác đều thiếu đáp án nhiễu → để engine tự chọn dạng hợp lệ.
+    return srs.buildQuestion(item, VOCAB_POOL, options);
+  }
+
+  // Khối đề + 4 lựa chọn: khóa sau khi trả lời, đánh dấu đúng/sai (không innerHTML).
+  function vsBuildQuizBlock(question, onAnswer) {
+    const block = el('div', 'vocab-quiz');
+    const prompt = el('div', 'vocab-quiz-prompt');
+    if (question.audioText) {
+      const audioBtn = el('button', 'vocab-quiz-audio', '🔊 Nghe câu hỏi');
+      audioBtn.type = 'button';
+      audioBtn.addEventListener('click', () => speakJapanese(question.audioText));
+      prompt.appendChild(audioBtn);
+    } else {
+      prompt.appendChild(el('div', 'vocab-quiz-prompt-text', question.prompt));
+    }
+    block.appendChild(prompt);
+
+    const choicesWrap = el('div', 'vocab-quiz-choices');
+    let answered = false;
+    question.choices.forEach((choice, index) => {
+      const btn = el('button', 'vocab-choice-btn', choice);
+      btn.type = 'button';
+      btn.addEventListener('click', () => {
+        if (answered) return;
+        answered = true;
+        Array.from(choicesWrap.children).forEach((node, i) => {
+          node.disabled = true;
+          if (i === question.answerIndex) node.classList.add('is-correct');
+          else if (i === index) node.classList.add('is-wrong');
+        });
+        onAnswer(index === question.answerIndex);
+      });
+      choicesWrap.appendChild(btn);
+    });
+    block.appendChild(choicesWrap);
+    return block;
+  }
+
+  // Phản hồi sau chọn: Đúng/Sai + romaji cỡ nhỏ, màu nhạt (AC-08).
+  // Sai ở buổi học kèm "Sai — đáp án đúng: ..." + nút nghe lại (SCR-05).
+  function vsFillFeedback(container, question, correct, item, withSpeak) {
+    container.textContent = '';
+    container.hidden = false;
+    const verdict = correct
+      ? 'Đúng ✓'
+      : 'Sai — đáp án đúng: ' + question.answer;
+    container.appendChild(el('div',
+      'vocab-feedback-verdict ' + (correct ? 'is-correct' : 'is-wrong'), verdict));
+    if (question.romajiHint) {
+      container.appendChild(el('div', 'vocab-feedback-romaji', question.romajiHint));
+    }
+    if (!correct && withSpeak && item) {
+      const speakBtn = el('button', 'vocab-feedback-speak', '🔊 Nghe lại');
+      speakBtn.type = 'button';
+      speakBtn.addEventListener('click', () => speakJapanese(item.jp));
+      container.appendChild(speakBtn);
+    }
+  }
+
+  // ===== SCR-05 — Buổi học tối đa 5 từ (FLOW-03) =====
+
+  function vsShowSessionPanel(panel) {
+    lessonsPanel.hidden = true;
+    reviewPanel.hidden = true;
+    detailPanel.hidden = true;
+    panel.hidden = false;
+    shell.classList.add('focus-mode'); // Focus Mode: ẩn Segmented Control (AC-09)
+    // Nút thoát giữa chừng luôn sẵn sàng khi bắt đầu phiên mới.
+    learnExitBtn.hidden = false;
+    reviewExitBtn.hidden = false;
+  }
+
+  function vsCloseSessionPanels() {
+    learnPanel.hidden = true;
+    reviewSessionPanel.hidden = true;
+    shell.classList.remove('focus-mode');
+    learnSummary.hidden = true;
+    reviewSummary.hidden = true;
+    learnFeedback.hidden = true;
+    reviewFeedback.hidden = true;
+    learnNextBtn.hidden = true;
+    reviewNextBtn.hidden = true;
+    learnQuiz.textContent = '';
+    reviewQuiz.textContent = '';
+    learnCard.textContent = '';
+  }
+
+  // Thoát giữa chừng: bỏ phiên trên RAM, KHÔNG commit, không ghi mốc SRS (FLOW-03/04).
+  function vsAbortSessions() {
+    const hadSession = Boolean(vsState.learnSession || vsState.reviewSession);
+    vsState.learnSession = null;
+    vsState.reviewSession = null;
+    vsCloseSessionPanels();
+    return hadSession;
+  }
+
+  function vsStartLearnSession(unitId) {
+    const unit = vsGetUnitById(unitId);
+    if (!unit || vsState.reviewSession) return;
+    const unlearnedIds = unit.items
+      .filter(item => vsProgressOf(item.id).status === 'unlearned')
+      .map(item => item.id);
+    if (unlearnedIds.length === 0) {
+      vsNotify('Bài này đã học hết từ mới.');
+      return;
+    }
+    const total = Math.min(5, unlearnedIds.length);
+    vsState.learnSession = {
+      sessionId: vsSrs().createSessionId(),
+      queue: unlearnedIds.slice(0, total), // tối đa 5 từ Chưa học (SCR-05)
+      total: total,
+      passed: {},
+      lastTypes: {}
+    };
+    vsShowSessionPanel(learnPanel);
+    vsRenderLearnStep();
+  }
+
+  function vsRenderLearnStep() {
+    const session = vsState.learnSession;
+    if (!session) return;
+    if (session.queue.length === 0) {
+      vsFinishLearnSession();
+      return;
+    }
+    const itemId = session.queue[0];
+    const rec = VOCAB_INDEX.get(itemId);
+    if (!rec) {
+      session.queue.shift();
+      vsRenderLearnStep();
+      return;
+    }
+    const item = rec.item;
+
+    learnSummary.hidden = true;
+    learnFeedback.hidden = true;
+    learnNextBtn.hidden = true;
+    learnQuiz.textContent = '';
+    learnCard.textContent = '';
+
+    const done = Object.keys(session.passed).length;
+    learnProgress.textContent = 'Buổi học · đã qua ' + done + '/' + session.total + ' từ';
+
+    // Mặt chữ, kana, romaji, nghĩa, nghe phát âm, ví dụ (nếu có) — SCR-05.
+    learnCard.appendChild(el('div', 'vocab-session-jp', item.jp));
+    if (item.kana && item.kana !== item.jp) {
+      learnCard.appendChild(el('div', 'vocab-session-kana', item.kana));
+    }
+    if (item.romaji) learnCard.appendChild(el('div', 'vocab-session-romaji', item.romaji));
+    if (item.meaning) learnCard.appendChild(el('div', 'vocab-session-meaning', item.meaning));
+    const speakBtn = el('button', 'vocab-session-speak', '🔊 Nghe');
+    speakBtn.type = 'button';
+    speakBtn.addEventListener('click', () => speakJapanese(item.jp));
+    learnCard.appendChild(speakBtn);
+    if (item.example) {
+      const example = el('div', 'vocab-session-example');
+      example.appendChild(el('div', 'vocab-session-example-jp', item.example.jp));
+      example.appendChild(el('div', 'vocab-session-example-vi', item.example.vi));
+      learnCard.appendChild(example);
+    }
+
+    // 1 câu kiểm tra nhanh 4 lựa chọn — ẩn romaji ở đề (JL-QIZ-01).
+    const question = vsBuildSessionQuestion(item, session.lastTypes[itemId]);
+    if (!question) {
+      learnQuiz.appendChild(el('p', 'vocab-note',
+        'Không đủ dữ liệu câu hỏi cho từ này — bỏ qua, không ghi đạt.'));
+      learnNextBtn.hidden = false;
+      return;
+    }
+    const quizBlock = vsBuildQuizBlock(question, correct => {
+      session.lastTypes[itemId] = question.type;
+      if (correct) {
+        session.passed[itemId] = true;
+        vsFillFeedback(learnFeedback, question, true, item, true);
+      } else {
+        delete session.passed[itemId];
+        // Từ sai vào CUỐI hàng đợi buổi, hỏi lại bằng dạng khác đến khi qua đúng (SCR-05).
+        if (session.queue.indexOf(itemId, 1) === -1) session.queue.push(itemId);
+        vsFillFeedback(learnFeedback, question, false, item, true);
+      }
+      learnNextBtn.hidden = false;
+      learnNextBtn.focus();
+    });
+    learnQuiz.appendChild(quizBlock);
+  }
+
+  // Kết thúc buổi: commitLearnSession MỘT lần cho các từ đã vượt kiểm tra (FLOW-03).
+  function vsFinishLearnSession() {
+    const session = vsState.learnSession;
+    if (!session) return;
+    const passedItemIds = Object.keys(session.passed);
+    vsStorage().commitLearnSession({
+      sessionId: session.sessionId,
+      passedItemIds: passedItemIds,
+      todayDateKey: vsToday()
+    });
+    vsState.learnSession = null;
+    vsCloseSessionPanels();
+    learnPanel.hidden = false;      // vẫn ở lại panel để xem kết thúc buổi
+    learnExitBtn.hidden = true;     // phiên đã commit — không còn "thoát giữa chừng"
+
+    learnProgress.textContent = 'Buổi học hoàn tất';
+    learnSummaryText.textContent = passedItemIds.length > 0
+      ? 'Hoàn thành! ' + passedItemIds.length + ' từ chuyển sang Đang học (1 ngày).'
+      : 'Buổi học kết thúc — chưa có từ nào vượt qua kiểm tra.';
+    learnSummaryList.textContent = '';
+    passedItemIds.forEach(id => {
+      const rec = VOCAB_INDEX.get(id);
+      if (!rec) return;
+      const row = el('div', 'vocab-session-summary-row');
+      row.appendChild(el('span', null, rec.item.jp));
+      row.appendChild(el('span', 'vocab-session-summary-reading',
+        (rec.item.meaning || rec.item.romaji || '')));
+      learnSummaryList.appendChild(row);
+    });
+    learnSummary.hidden = false;
+    vsUpdateBadge();
+    learnDoneBtn.focus();
+  }
+
+  function vsExitLearnSession() {
+    if (!vsState.learnSession) return;
+    vsAbortSessions();
+    vsNotify('Đã thoát buổi học — chưa ghi mốc SRS.');
+    lessonsPanel.hidden = false;
+    vsRenderLessons();
+    vsUpdateBadge();
+  }
+
+  // ===== SCR-06 — Phiên ôn tối đa 5 câu (FLOW-04) =====
+
+  // unitId: phiên phạm vi bài đó; null: phạm vi đang chọn trên tab.
+  function vsStartReviewSession(unitId) {
+    if (vsState.learnSession) return;
+    const scopeUnitId = unitId || (vsState.reviewScope === 'lesson'
+      ? vsState.reviewScopeUnitId : null);
+    if (unitId) {
+      // "Ôn bài này" từ SCR-02 đi thẳng vào phiên phạm vi bài đó.
+      vsState.reviewScope = 'lesson';
+      vsState.reviewScopeUnitId = unitId;
+    }
+    const queue = vsScopeDueIds(scopeUnitId); // tối đa 5 từ, không bù (STATE-01.5)
+    if (queue.length === 0) {
+      vsNotify('Hôm nay không có từ đến hạn trong phạm vi này.');
+      renderReviewTab();
+      return;
+    }
+    vsState.reviewSession = {
+      sessionId: vsSrs().createSessionId(),
+      queue: queue,
+      total: queue.length,
+      outcomes: [],
+      lastTypes: {},
+      originTab: vsState.tab // trả người dùng về đúng tab đã mở phiên
+    };
+    vsShowSessionPanel(reviewSessionPanel);
+    vsRenderReviewStep();
+  }
+
+  function vsRenderReviewStep() {
+    const session = vsState.reviewSession;
+    if (!session) return;
+    if (session.queue.length === 0) {
+      vsFinishReviewSession();
+      return;
+    }
+    const itemId = session.queue[0];
+    const rec = VOCAB_INDEX.get(itemId);
+    if (!rec) {
+      session.queue.shift();
+      vsRenderReviewStep();
+      return;
+    }
+    const item = rec.item;
+
+    reviewFeedback.hidden = true;
+    reviewNextBtn.hidden = true;
+    reviewQuiz.textContent = '';
+    reviewSessionProgress.textContent = 'Câu ' + (session.outcomes.length + 1)
+      + '/' + session.total;
+
+    // Từ có Kanji hiện "Kanji (Kana)", ẩn romaji hoàn toàn ở đề — buildQuestion lo (AC-08).
+    const question = vsBuildSessionQuestion(item, session.lastTypes[itemId]);
+    if (!question) {
+      reviewQuiz.appendChild(el('p', 'vocab-note',
+        'Không đủ dữ liệu câu hỏi cho từ này — bỏ qua.'));
+      reviewNextBtn.hidden = false;
+      return;
+    }
+    const quizBlock = vsBuildQuizBlock(question, correct => {
+      session.lastTypes[itemId] = question.type;
+      session.outcomes.push({ itemId: itemId, correct: correct });
+      vsFillFeedback(reviewFeedback, question, correct, item, false);
+      reviewNextBtn.hidden = false;
+      reviewNextBtn.focus();
+    });
+    reviewQuiz.appendChild(quizBlock);
+  }
+
+  // Câu cuối cùng: commitReviewSession MỘT lần, idempotent theo sessionId (FLOW-04).
+  function vsFinishReviewSession() {
+    const session = vsState.reviewSession;
+    if (!session) return;
+    vsStorage().commitReviewSession({
+      sessionId: session.sessionId,
+      outcomes: session.outcomes,
+      todayDateKey: vsToday()
+    });
+    vsState.reviewSession = null;
+    vsCloseSessionPanels();
+    reviewSessionPanel.hidden = false; // vẫn ở lại panel để xem kết thúc phiên
+    reviewExitBtn.hidden = true;       // phiên đã commit — không còn "thoát giữa chừng"
+
+    const correctCount = session.outcomes.filter(o => o.correct).length;
+    vsState.reviewOriginTab = session.originTab || 'review';
+    reviewSessionProgress.textContent = 'Phiên ôn hoàn tất';
+    reviewSummaryText.textContent = 'Hoàn thành ' + session.outcomes.length + ' câu: '
+      + correctCount + ' đúng, ' + (session.outcomes.length - correctCount)
+      + ' sai — SRS đã cập nhật ở cuối phiên.';
+    reviewSummaryList.textContent = '';
+    session.outcomes.forEach(outcome => {
+      const rec = VOCAB_INDEX.get(outcome.itemId);
+      if (!rec) return;
+      const row = el('div', 'vocab-session-summary-row');
+      row.appendChild(el('span', null, rec.item.jp));
+      row.appendChild(el('span',
+        outcome.correct ? 'vocab-summary-correct' : 'vocab-summary-wrong',
+        outcome.correct ? 'Đúng ✓' : 'Sai ✗'));
+      reviewSummaryList.appendChild(row);
+    });
+    reviewSummary.hidden = false;
+    vsUpdateBadge();
+    reviewDoneBtn.focus();
+  }
+
+  function vsExitReviewSession() {
+    if (!vsState.reviewSession) return;
+    const originTab = vsState.reviewSession.originTab || 'review';
+    vsAbortSessions();
+    vsNotify('Đã thoát phiên ôn — chưa ghi mốc SRS.');
+    vsSetTab(originTab); // trả về đúng tab đã mở phiên (Bài học hoặc Ôn tập)
   }
 
   // ===== Sự kiện =====
@@ -685,6 +1162,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
   segLessonsBtn.addEventListener('click', () => vsSetTab('lessons'));
   segReviewBtn.addEventListener('click', () => vsSetTab('review'));
+
+  // SCR-06 — chọn phạm vi ôn & bắt đầu phiên ôn.
+  scopeMixedBtn.addEventListener('click', () => {
+    vsState.reviewScope = 'mixed';
+    vsState.reviewScopeUnitId = null;
+    renderReviewTab();
+  });
+  scopeLessonBtn.addEventListener('click', () => {
+    vsState.reviewScope = 'lesson';
+    renderReviewTab();
+  });
+  reviewStartBtn.addEventListener('click', () => {
+    if (reviewStartBtn.disabled) return;
+    vsStartReviewSession(null);
+  });
+
+  // SCR-05/SCR-06 — nút điều khiển phiên (thoát = không commit; tiếp = câu kế).
+  learnExitBtn.addEventListener('click', vsExitLearnSession);
+  reviewExitBtn.addEventListener('click', vsExitReviewSession);
+  learnNextBtn.addEventListener('click', () => {
+    const session = vsState.learnSession;
+    if (!session) return;
+    session.queue.shift();
+    vsRenderLearnStep();
+  });
+  reviewNextBtn.addEventListener('click', () => {
+    const session = vsState.reviewSession;
+    if (!session) return;
+    session.queue.shift();
+    vsRenderReviewStep();
+  });
+  learnDoneBtn.addEventListener('click', () => {
+    // Đóng summary buổi học, quay lại tab Bài học đúng trạng thái trước đó.
+    vsSetTab('lessons');
+  });
+  reviewDoneBtn.addEventListener('click', () => {
+    vsSetTab(vsState.reviewOriginTab || 'review');
+  });
 
   sheetClose.addEventListener('click', () => closeSheet(true));
   sheetBackdrop.addEventListener('click', () => closeSheet(true));
