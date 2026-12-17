@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hiragna - Demo Hoc Ngu Phap (Lego v3)</title>
+  <style>
+    :root {
+      --bg-canvas: #E8ECF1;
+      --bg-app: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F1F5F9;
+      --fg-main: #0F172A;
+      --fg-sub: #475569;
+      --fg-muted: #64748B;
+      --border: #E2E8F0;
+      --primary: #1B6B43;
+      --primary-hover: #145334;
+      --primary-soft: #E6F4EC;
+      --accent: #2563EB;
+      --accent-soft: #EFF6FF;
+      --warn: #D97706;
+      --warn-soft: #FEF3C7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --hl-bg: #FEF08A;
+      --hl-fg: #854D0E;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--fg-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .jp { font-family: var(--font-jp); }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 412px;
+      height: 830px;
+      max-height: 95vh;
+      background: var(--bg-app);
+      border-radius: 40px;
+      border: 10px solid #1E293B;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 0; background: var(--bg-app); }
+      .phone-frame {
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+      .notch { display: none; }
+    }
+
+    .status-bar {
+      height: 34px;
+      background: var(--bg-card);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .notch {
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 112px; height: 18px;
+      background: #1E293B;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px 12px;
+      flex-shrink: 0;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .script-toggle {
+      display: inline-flex;
+      background: var(--bg-soft);
+      border-radius: 99px;
+      padding: 2px;
+      gap: 2px;
+      border: 1px solid var(--border);
+    }
+    .script-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--fg-sub);
+      cursor: pointer;
+    }
+    .script-btn.active { background: var(--fg-main); color: #FFFFFF; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--fg-sub);
+      border-radius: 99px;
+      width: 28px;
+      height: 28px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-soft);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--fg-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .seg button.active {
+      background: var(--bg-card);
+      color: var(--fg-main);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .pill-due {
+      background: var(--warn);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      line-height: 1.3;
+    }
+
+    .viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 28px;
+    }
+    .viewport::-webkit-scrollbar { width: 4px; }
+    .viewport::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+
+    .hidden { display: none !important; }
+    ruby { ruby-position: over; }
+    rt { font-size: 0.56em; color: var(--fg-muted); font-weight: 500; }
+
+    .lesson-header {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg-sub);
+      margin: 14px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .lesson-header:first-child { margin-top: 2px; }
+
+    .goal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .goal-card:hover { border-color: var(--primary); }
+    .goal-title { font-size: 15px; font-weight: 700; color: var(--fg-main); }
+    .goal-desc { font-size: 12.5px; color: var(--fg-sub); margin-top: 2px; }
+    .goal-pattern-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .goal-pattern {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .goal-romaji { font-size: 11.5px; color: var(--fg-muted); font-weight: 500; }
+    .status-dot {
+      width: 24px; height: 24px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .st-new { border: 2px solid #94A3B8; color: #94A3B8; }
+    .st-due { background: var(--warn); color: #FFFFFF; }
+    .st-ok { background: var(--primary); color: #FFFFFF; }
+    .st-mastered { background: #EAB308; color: #FFFFFF; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #FFFFFF; color: var(--fg-main); border: 1px solid var(--border); }
+    .btn-ghost {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--fg-main);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      width: auto;
+    }
+    .btn-romaji {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-soft);
+      color: var(--fg-sub);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-romaji.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #BFDBFE;
+    }
+
+    .lego-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .lego-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .lego-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .meaning-box {
+      font-size: 13.5px;
+      color: var(--fg-main);
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      padding: 9px 11px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    /* 3-Step Visual Lego Grid */
+    .lego-steps {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-app);
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+    }
+    .lego-piece {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 5px;
+      text-align: center;
+    }
+    .lego-piece-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .lego-piece-val {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .lego-arrow { font-size: 14px; font-weight: 800; color: var(--fg-muted); }
+
+    .strike { text-decoration: line-through; color: var(--danger); opacity: 0.85; }
+    .hl {
+      background: var(--hl-bg);
+      color: var(--hl-fg);
+      padding: 1px 4px;
+      border-radius: 5px;
+      font-weight: 800;
+    }
+
+    .ex-item { padding: 10px 0; border-top: 1px dashed var(--border); }
+    .ex-item:first-of-type { border-top: none; padding-top: 2px; }
+    .ex-item:last-of-type { padding-bottom: 2px; }
+    .ex-row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .ex-jp { font-size: 17.5px; font-weight: 700; line-height: 1.75; }
+    .ex-romaji { font-size: 12.5px; color: var(--accent); font-weight: 500; margin-top: 2px; }
+    .ex-vi { font-size: 13.5px; color: var(--fg-sub); margin-top: 2px; }
+    .word-tap { border-bottom: 1.5px dashed #94A3B8; cursor: pointer; }
+
+    .warn-box {
+      background: var(--warn-soft);
+      border-left: 4px solid var(--warn);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: #78350F;
+    }
+    .audio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #BBF7D0;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .note-tiny {
+      font-size: 11.5px;
+      color: var(--fg-muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .word-popover {
+      position: absolute;
+      left: 16px; right: 16px; bottom: 18px;
+      background: #1E293B;
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.3);
+      z-index: 40;
+    }
+    .word-popover.hidden { display: none; }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .progress-track { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+    .cloze-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      text-align: center;
+    }
+    .cloze-sentence { font-size: 20.5px; font-weight: 700; line-height: 1.9; margin-bottom: 10px; }
+    .blank-slot {
+      display: inline-block;
+      min-width: 72px;
+      padding: 0 10px;
+      margin: 0 3px;
+      border-bottom: 3px solid var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px 6px 0 0;
+      font-weight: 800;
+    }
+    .blank-slot.ok { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .blank-slot.err { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+    .cloze-vi { font-size: 14px; color: var(--fg-sub); }
+    .options-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .opt-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-family: var(--font-jp);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--fg-main);
+      cursor: pointer;
+      text-align: center;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.correct { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .opt-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .opt-btn:disabled { cursor: default; }
+
+    .feedback-bar { border-radius: var(--radius-md); padding: 12px 14px; font-size: 13.5px; margin-bottom: 12px; }
+    .feedback-bar.ok { background: var(--primary-soft); color: #14532D; }
+    .feedback-bar.err { background: var(--danger-soft); color: #7F1D1D; }
+
+    .modal-backdrop {
+      position: absolute; inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-box {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame" role="application" aria-label="Hiragna Hoc Ngu Phap Lego v3">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span>09:41</span>
+      <span>Hiragna · Ngữ pháp v3</span>
+      <span id="dayBadge">Ngày 0</span>
+    </div>
+
+    <header id="topbar" class="topbar">
+      <div class="topbar-row">
+        <div class="title">Học ngữ pháp</div>
+        <div class="top-actions">
+          <div class="script-toggle" role="group" aria-label="Chế độ chữ">
+            <button id="btnKana" class="script-btn active" onclick="setScriptMode('kana')">あ Kana</button>
+            <button id="btnFuri" class="script-btn" onclick="setScriptMode('furi')">漢+あ</button>
+            <button id="btnKanji" class="script-btn" onclick="setScriptMode('kanji')">漢</button>
+          </div>
+          <button type="button" class="icon-btn" title="Mô phỏng ngày & lưu trữ" onclick="toggleSettings(true)">&#9881;</button>
+        </div>
+      </div>
+      <div class="seg" id="segBar">
+        <button id="tabLearn" class="active" onclick="switchTab('learn')">Bài học</button>
+        <button id="tabReview" onclick="switchTab('review')">
+          Ôn tập <span id="duePill" class="pill-due">2</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="viewport" class="viewport"></main>
+
+    <div id="wordPopover" class="word-popover hidden">
+      <div>
+        <div id="popWord" class="jp" style="font-size:17px; font-weight:800;"></div>
+        <div id="popMean" style="font-size:13px; color:#CBD5E1;"></div>
+      </div>
+      <button type="button" class="btn-ghost" style="background:#334155; color:#fff; border:none;" onclick="hidePopover()">Đóng</button>
+    </div>
+
+    <div id="settingsModal" class="modal-backdrop hidden" onclick="if(event.target===this)toggleSettings(false)">
+      <div class="modal-box">
+        <div class="nav-row" style="margin-bottom:8px;">
+          <strong>Lưu trữ &amp; Mô phỏng lịch ôn</strong>
+          <button type="button" class="btn-ghost" onclick="toggleSettings(false)">Đóng</button>
+        </div>
+        <div style="font-size:12.5px; color:var(--fg-sub); margin-bottom:12px;">
+          Khóa lưu: <code>hiragna_grammar_lego_v3_state</code>.<br/>
+          Mảnh ghép đuôi ngữ pháp (〜くないです, が, から) giữ dạng Kana theo đúng tiếng Nhật thực tế.
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="simulateNextDay()">&#9193; Giả lập +1 ngày trôi qua</button>
+          <button type="button" class="btn btn-outline" style="color:var(--danger); border-color:#FECACA;" onclick="resetDemoState()">Đặt lại dữ liệu demo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hiragna_grammar_lego_v3_state';
+    const SRS_STEPS = [1, 3, 7, 14, 30];
+
+    const GRAMMAR_CONTENT = [
+      {
+        id: 'g8_1',
+        lesson: 'Bài 8 · Tính từ',
+        goal: 'Nói "không ..." với tính từ đuôi い',
+        shortDesc: 'Phủ định tính chất như đắt, nóng, lạnh, thú vị.',
+        badge: { kana: '〜くないです', furi: '〜くないです', kanji: '〜くないです' },
+        badgeRomaji: '~kunai desu',
+        meaningExplain: 'Dùng khi muốn phủ định một tính chất với tính từ kết thúc bằng い.',
+        lego: {
+          root: { kana: 'たかい', furi: '<ruby>高<rt>たか</rt></ruby>い', kanji: '高い' },
+          change: { kana: 'たか<span class="strike">い</span> + <span class="hl">くない</span>', furi: '<ruby>高<rt>たか</rt></ruby><span class="strike">い</span> + <span class="hl">くない</span>', kanji: '高<span class="strike">い</span> + <span class="hl">くない</span>' },
+          result: { kana: 'たか<span class="hl">くないです</span>', furi: '<ruby>高<rt>たか</rt></ruby><span class="hl">くないです</span>', kanji: '高<span class="hl">くないです</span>' }
+        },
+        legoNote: 'Bỏ <strong>い</strong>, gắn <strong>くないです</strong> (quá khứ: くなかったです)',
+        examples: [
+          {
+            parts: [
+              { kana: 'この ', furi: 'この ', kanji: 'この ', tip: null },
+              { kana: 'ほん', furi: '<ruby>本<rt>ほん</rt></ruby>', kanji: '本', tip: 'ほん (hon) · Sách' },
+              { kana: ' は たか', furi: ' は <ruby>高<rt>たか</rt></ruby>', kanji: ' は 高', tip: 'たかい (takai) · Đắt' },
+              { kana: '<span class="hl">くないです</span>。', furi: '<span class="hl">くないです</span>。', kanji: '<span class="hl">くないです</span>。', tip: null }
+            ],
+            plain: 'このほんはたかくないです。',
+            romaji: 'Kono hon wa takakunai desu.',
+            vi: 'Quyển sách này không đắt.'
+          },
+          {
+            parts: [
+              { kana: 'きょう は あつ', furi: '<ruby>今日<rt>きょう</rt></ruby> は <ruby>暑<rt>あつ</rt></ruby>', kanji: '今日 は 暑', tip: 'あつい (atsui) · Nóng' },
+              { kana: '<span class="hl">くないです</span>。', furi: '<span class="hl">くないです</span>。', kanji: '<span class="hl">くないです</span>。', tip: null }
+            ],
+            plain: 'きょうはあつくないです。',
+            romaji: 'Kyou wa atsukunai desu.',
+            vi: 'Hôm nay trời không nóng.'
+          }
+        ],
+        warn: 'Ngoại lệ hay sai: ❌ いくないです &rarr; ✅ <strong>よくないです</strong> (riêng いい - tốt/hay).',
+        quizzes: [
+          {
+            before: { kana: 'この へや は おおき', furi: 'この <ruby>部屋<rt>へや</rt></ruby> は <ruby>大<rt>おお</rt></ruby>き', kanji: 'この 部屋 は 大き' },
+            after: '。',
+            vi: 'Căn phòng này không rộng lớn.',
+            options: ['くないです', 'じゃありません', 'です'],
+            answer: 'くないです',
+            romajiAnswer: 'Kono heya wa ookikunai desu.',
+            why: 'おおきい là tính từ đuôi い: bỏ い rồi gắn くないです.'
+          },
+          {
+            before: { kana: 'この えいが は ', furi: 'この <ruby>映画<rt>えいが</rt></ruby> は ', kanji: 'この 映画 は ' },
+            after: '。',
+            vi: 'Bộ phim này không hay (dùng いい).',
+            options: ['よくないです', 'いくないです', 'いいじゃありません'],
+            answer: 'よくないです',
+            romajiAnswer: 'Kono eiga wa yokunai desu.',
+            why: 'Ngoại lệ: いい luôn đổi thành よくないです.'
+          }
+        ]
+      },
+      {
+        id: 'g8_2',
+        lesson: 'Bài 8 · Tính từ',
+        goal: 'Nói "không phải ..." với danh từ & tính từ な',
+        shortDesc: 'Phủ định nghề nghiệp, đồ vật hoặc tính từ nhóm な.',
+        badge: { kana: '〜じゃありません', furi: '〜じゃありません', kanji: '〜じゃありません' },
+        badgeRomaji: '~ja arimasen',
+        meaningExplain: 'Dùng khi phủ định danh từ hoặc tính từ đuôi な trong giao tiếp lịch sự.',
+        lego: {
+          root: { kana: 'しずかです', furi: '<ruby>静<rt>しず</rt></ruby>かです', kanji: '静かです' },
+          change: { kana: 'しずか<span class="strike">です</span> + <span class="hl">じゃありません</span>', furi: '<ruby>静<rt>しず</rt></ruby>か<span class="strike">です</span> + <span class="hl">じゃありません</span>', kanji: '静か<span class="strike">です</span> + <span class="hl">じゃありません</span>' },
+          result: { kana: 'しずか<span class="hl">じゃありません</span>', furi: '<ruby>静<rt>しず</rt></ruby>か<span class="hl">じゃありません</span>', kanji: '静か<span class="hl">じゃありません</span>' }
+        },
+        legoNote: 'Bỏ <strong>です / だ</strong>, gắn <strong>じゃありません</strong>',
+        examples: [
+          {
+            parts: [
+              { kana: 'ここ は ', furi: 'ここ は ', kanji: 'ここ は ', tip: null },
+              { kana: 'しずか', furi: '<ruby>静<rt>しず</rt></ruby>か', kanji: '静か', tip: 'しずか (shizuka) · Yên tĩnh' },
+              { kana: '<span class="hl">じゃありません</span>。', furi: '<span class="hl">じゃありません</span>。', kanji: '<span class="hl">じゃありません</span>。', tip: null }
+            ],
+            plain: 'ここはしずかじゃありません。',
+            romaji: 'Koko wa shizuka ja arimasen.',
+            vi: 'Chỗ này không yên tĩnh.'
+          },
+          {
+            parts: [
+              { kana: 'わたし は ', furi: '<ruby>私<rt>わたし</rt></ruby> は ', kanji: '私 は ', tip: null },
+              { kana: 'せんせい', furi: '<ruby>先生<rt>せんせい</rt></ruby>', kanji: '先生', tip: 'せんせい (sensei) · Giáo viên' },
+              { kana: ' <span class="hl">じゃありません</span>。', furi: ' <span class="hl">じゃありません</span>。', kanji: ' <span class="hl">じゃありません</span>。', tip: null }
+            ],
+            plain: 'わたしはせんせいじゃありません。',
+            romaji: 'Watashi wa sensei ja arimasen.',
+            vi: 'Tôi không phải là giáo viên.'
+          }
+        ],
+        warn: 'Đừng nhầm với tính từ い: không nói ❌ しずかくないです.',
+        quizzes: [
+          {
+            before: { kana: 'あそこ は えき ', furi: 'あそこ は <ruby>駅<rt>えき</rt></ruby> ', kanji: 'あそこ は 駅 ' },
+            after: '。',
+            vi: 'Đằng kia không phải nhà ga.',
+            options: ['じゃありません', 'くないです', 'くなかったです'],
+            answer: 'じゃありません',
+            romajiAnswer: 'Asoko wa eki ja arimasen.',
+            why: 'えき (nhà ga) là danh từ nên dùng じゃありません.'
+          },
+          {
+            before: { kana: 'きょう は ひま ', furi: '<ruby>今日<rt>きょう</rt></ruby> は <ruby>暇<rt>ひま</rt></ruby> ', kanji: '今日 は 暇 ' },
+            after: '。',
+            vi: 'Hôm nay tôi không rảnh.',
+            options: ['じゃありません', 'くないです', 'です'],
+            answer: 'じゃありません',
+            romajiAnswer: 'Kyou wa hima ja arimasen.',
+            why: 'ひま là tính từ な nên phủ định bằng じゃありません.'
+          }
+        ]
+      },
+      {
+        id: 'g9_1',
+        lesson: 'Bài 9 · Sở thích & Năng lực',
+        goal: 'Nói "thích / giỏi / hiểu cái gì"',
+        shortDesc: 'Chọn đúng trợ từ が cho đối tượng yêu thích hoặc năng lực.',
+        badge: { kana: 'N が すき / じょうず', furi: 'N が <ruby>好<rt>す</rt></ruby>き / <ruby>上手<rt>じょうず</rt></ruby>', kanji: 'N が 好き / 上手' },
+        badgeRomaji: 'N ga suki / jouzu',
+        meaningExplain: 'Diễn đạt sở thích (すき), khả năng giỏi (じょうず) hoặc sự hiểu biết (わかります).',
+        lego: {
+          root: { kana: 'りょうり', furi: '<ruby>料理<rt>りょうり</rt></ruby>', kanji: '料理' },
+          change: { kana: 'りょうり + <span class="hl">が</span>', furi: '<ruby>料理<rt>りょうり</rt></ruby> + <span class="hl">が</span>', kanji: '料理 + <span class="hl">が</span>' },
+          result: { kana: '<span class="hl">が</span> じょうずです', furi: '<span class="hl">が</span> <ruby>上手<rt>じょうず</rt></ruby>です', kanji: '<span class="hl">が</span> 上手です' }
+        },
+        legoNote: 'Đối tượng trước すき / じょうず / わかります luôn đi với <strong>が</strong>',
+        examples: [
+          {
+            parts: [
+              { kana: 'わたし は ', furi: '<ruby>私<rt>わたし</rt></ruby> は ', kanji: '私 は ', tip: null },
+              { kana: 'にほんりょうり', furi: '<ruby>日本料理<rt>にほんりょうり</rt></ruby>', kanji: '日本料理', tip: 'にほんりょうり (nihon ryouri) · Món ăn Nhật' },
+              { kana: ' <span class="hl">が</span> すきです。', furi: ' <span class="hl">が</span> <ruby>好<rt>す</rt></ruby>きです。', kanji: ' <span class="hl">が</span> 好きです。', tip: 'すき (suki) · Thích' }
+            ],
+            plain: 'わたしはにほんりょうりがすきです。',
+            romaji: 'Watashi wa nihon ryouri ga suki desu.',
+            vi: 'Tôi thích món ăn Nhật.'
+          },
+          {
+            parts: [
+              { kana: 'たなかさん は ', furi: '<ruby>田中<rt>たなか</rt></ruby>さん は ', kanji: '田中さん は ', tip: null },
+              { kana: 'えいご', furi: '<ruby>英語<rt>えいご</rt></ruby>', kanji: '英語', tip: 'えいご (eigo) · Tiếng Anh' },
+              { kana: ' <span class="hl">が</span> じょうずです。', furi: ' <span class="hl">が</span> <ruby>上手<rt>じょうず</rt></ruby>です。', kanji: ' <span class="hl">が</span> 上手です。', tip: 'じょうず (jouzu) · Giỏi' }
+            ],
+            plain: 'たなかさんはえいごがじょうずです。',
+            romaji: 'Tanaka-san wa eigo ga jouzu desu.',
+            vi: 'Anh Tanaka giỏi tiếng Anh.'
+          }
+        ],
+        warn: 'Lỗi hay gặp nhất: dùng ❌ を thay vì ✅ <strong>が</strong> cho đối tượng thích/giỏi/hiểu.',
+        quizzes: [
+          {
+            before: { kana: 'ナムさん は サッカー ', furi: 'ナムさん は サッカー ', kanji: 'ナムさん は サッカー ' },
+            after: ' じょうずです。',
+            vi: 'Anh Nam đá bóng giỏi.',
+            options: ['が', 'を', 'に'],
+            answer: 'が',
+            romajiAnswer: 'Namu-san wa sakkaa ga jouzu desu.',
+            why: 'じょうず (giỏi) đi với trợ từ が.'
+          },
+          {
+            before: { kana: 'わたし は おんがく ', furi: '<ruby>私<rt>わたし</rt></ruby> は <ruby>音楽<rt>おんがく</rt></ruby> ', kanji: '私 は 音楽 ' },
+            after: ' すきです。',
+            vi: 'Tôi thích âm nhạc.',
+            options: ['が', 'を', 'で'],
+            answer: 'が',
+            romajiAnswer: 'Watashi wa ongaku ga suki desu.',
+            why: 'すき (thích) luôn dùng trợ từ が, không dùng を.'
+          }
+        ]
+      },
+      {
+        id: 'g9_2',
+        lesson: 'Bài 9 · Sở thích & Năng lực',
+        goal: 'Nói lý do "vì ... nên ..."',
+        shortDesc: 'Nối câu nguyên nhân lịch sự với 〜ますから / 〜ですから.',
+        badge: { kana: '〜から、〜', furi: '〜から、〜', kanji: '〜から、〜' },
+        badgeRomaji: '~kara, ~',
+        meaningExplain: 'Dùng khi muốn giải thích lý do trước rồi nêu kết quả ở vế sau (dạng lịch sự Bài 9).',
+        lego: {
+          root: { kana: 'いそがしいです', furi: '<ruby>忙<rt>いそが</rt></ruby>しいです', kanji: '忙しいです' },
+          change: { kana: 'いそがしいです + <span class="hl">から、</span>', furi: '<ruby>忙<rt>いそが</rt></ruby>しいです + <span class="hl">から、</span>', kanji: '忙しいです + <span class="hl">から、</span>' },
+          result: { kana: '<span class="hl">から、</span>いきません', furi: '<span class="hl">から、</span><ruby>行<rt>い</rt></ruby>きません', kanji: '<span class="hl">から、</span>行きません' }
+        },
+        legoNote: 'Đặt <strong>〜ます / 〜です + から、</strong> trước rồi nêu kết quả',
+        examples: [
+          {
+            parts: [
+              { kana: 'いそがしいです', furi: '<ruby>忙<rt>いそが</rt></ruby>しいです', kanji: '忙しいです', tip: 'いそがしい (isogashii) · Bận' },
+              { kana: '<span class="hl">から、</span>', furi: '<span class="hl">から、</span>', kanji: '<span class="hl">から、</span>', tip: null },
+              { kana: 'いきません。', furi: '<ruby>行<rt>い</rt></ruby>きません。', kanji: '行きません。', tip: 'いきません (ikimasen) · Không đi' }
+            ],
+            plain: 'いそがしいですから、いきません。',
+            romaji: 'Isogashii desu kara, ikimasen.',
+            vi: 'Vì bận nên tôi không đi.'
+          },
+          {
+            parts: [
+              { kana: 'あさごはん を たべます', furi: '<ruby>朝<rt>あさ</rt></ruby>ごはん を <ruby>食<rt>た</rt></ruby>べます', kanji: '朝ごはん を 食べます', tip: 'たべます (tabemasu) · Ăn' },
+              { kana: '<span class="hl">から、</span>', furi: '<span class="hl">から、</span>', kanji: '<span class="hl">から、</span>', tip: null },
+              { kana: 'まちます。', furi: '<ruby>待<rt>ま</rt></ruby>ちます。', kanji: '待ちます。', tip: 'まちます (machimasu) · Đợi' }
+            ],
+            plain: 'あさごはんをたべますから、まちます。',
+            romaji: 'Asagohan o tabemasu kara, machimasu.',
+            vi: 'Vì ăn sáng nên đợi một chút.'
+          }
+        ],
+        warn: 'Trật tự ngược tiếng Việt: luôn nói <strong>Lý do + から</strong> trước.',
+        quizzes: [
+          {
+            before: { kana: 'さむいです ', furi: '<ruby>寒<rt>さむ</rt></ruby>いです ', kanji: '寒いです ' },
+            after: '、まど を しめます。',
+            vi: 'Vì trời lạnh nên tôi đóng cửa sổ.',
+            options: ['から', 'が', 'を'],
+            answer: 'から',
+            romajiAnswer: 'Samui desu kara, mado o shimemasu.',
+            why: 'Nối vế lý do (さむいです) với kết quả bằng から.'
+          },
+          {
+            before: { kana: 'じかん が ありません ', furi: '<ruby>時間<rt>じかん</rt></ruby> が ありません ', kanji: '時間 が ありません ' },
+            after: '、タクシー で いきます。',
+            vi: 'Vì không có thời gian nên tôi đi taxi.',
+            options: ['から', 'に', 'は'],
+            answer: 'から',
+            romajiAnswer: 'Jikan ga arimasen kara, takushii de ikimasu.',
+            why: 'Dùng 〜ませんから để nêu lý do phủ định lịch sự.'
+          }
+        ]
+      }
+    ];
+
+    function createInitialState() {
+      return {
+        dayOffset: 0,
+        scriptMode: 'kana',
+        showRomaji: true,
+        progress: {
+          g8_1: { status: 'due', srsDays: 1, dueDay: 0 },
+          g8_2: { status: 'new', srsDays: 0, dueDay: null },
+          g9_1: { status: 'due', srsDays: 3, dueDay: 0 },
+          g9_2: { status: 'ok', srsDays: 7, dueDay: 5 }
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.progress) return createInitialState();
+        return parsed;
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function advanceSrs(days) {
+      const cur = Number(days) || 1;
+      const idx = SRS_STEPS.indexOf(cur);
+      if (idx === -1) return 1;
+      return SRS_STEPS[Math.min(idx + 1, SRS_STEPS.length - 1)];
+    }
+
+    function demoteSrs(days) {
+      const cur = Number(days) || 1;
+      if (cur <= 3) return 1;
+      if (cur === 7) return 3;
+      if (cur === 14) return 3;
+      if (cur >= 30) return 7;
+      return 1;
+    }
+
+    function isDue(id) {
+      const p = state.progress[id];
+      if (!p || p.status === 'new') return false;
+      return p.status === 'due' || (p.dueDay !== null && p.dueDay <= state.dayOffset);
+    }
+
+    let state = loadState();
+    let currentTab = 'learn';
+    let screen = 'list';
+    let selectedId = null;
+    let session = null;
+
+    function toggleSettings(show) {
+      document.getElementById('settingsModal').classList.toggle('hidden', !show);
+    }
+
+    function simulateNextDay() {
+      state.dayOffset += 1;
+      Object.keys(state.progress).forEach(id => {
+        const p = state.progress[id];
+        if (p.status !== 'new' && p.dueDay !== null && p.dueDay <= state.dayOffset) {
+          p.status = 'due';
+        }
+      });
+      saveState();
+      toggleSettings(false);
+      render();
+    }
+
+    function resetDemoState() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = createInitialState();
+      saveState();
+      toggleSettings(false);
+      backToList();
+    }
+
+    function setScriptMode(mode) {
+      state.scriptMode = mode;
+      saveState();
+      render();
+    }
+
+    function toggleRomaji() {
+      state.showRomaji = !state.showRomaji;
+      saveState();
+      render();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      hidePopover();
+      if (tab === 'learn') {
+        screen = 'list';
+      } else {
+        startReviewSession();
+        return;
+      }
+      render();
+    }
+
+    function speakJp(text) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ja-JP';
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function showPopover(word, tip) {
+      if (!tip) return;
+      document.getElementById('popWord').textContent = word;
+      document.getElementById('popMean').textContent = tip;
+      document.getElementById('wordPopover').classList.remove('hidden');
+    }
+
+    function hidePopover() {
+      document.getElementById('wordPopover').classList.add('hidden');
+    }
+
+    function openDetail(id) {
+      selectedId = id;
+      screen = 'detail';
+      hidePopover();
+      render();
+    }
+
+    function startPracticeFromDetail(id) {
+      const g = GRAMMAR_CONTENT.find(x => x.id === id);
+      if (!g) return;
+      const wasNew = state.progress[id].status === 'new';
+      session = {
+        source: 'detail',
+        targetId: id,
+        wasNew,
+        questions: g.quizzes.map(qz => ({
+          grammarId: id,
+          ...qz,
+          shuffledOptions: shuffle(qz.options)
+        })),
+        idx: 0,
+        answered: false,
+        picked: null,
+        results: []
+      };
+      screen = 'quiz';
+      hidePopover();
+      render();
+    }
+
+    function startReviewSession() {
+      const dueIds = GRAMMAR_CONTENT.filter(g => isDue(g.id)).map(g => g.id).slice(0, 5);
+      const questions = dueIds.map(id => {
+        const g = GRAMMAR_CONTENT.find(x => x.id === id);
+        const qz = g.quizzes[Math.floor(Math.random() * g.quizzes.length)];
+        return {
+          grammarId: id,
+          ...qz,
+          shuffledOptions: shuffle(qz.options)
+        };
+      });
+      session = {
+        source: 'review',
+        targetId: null,
+        wasNew: false,
+        questions,
+        idx: 0,
+        answered: false,
+        picked: null,
+        results: []
+      };
+      screen = 'quiz';
+      render();
+    }
+
+    function answerCloze(opt) {
+      if (!session || session.answered) return;
+      const cur = session.questions[session.idx];
+      session.answered = true;
+      session.picked = opt;
+      session.results.push({ grammarId: cur.grammarId, ok: opt === cur.answer });
+      render();
+    }
+
+    function nextCloze() {
+      if (!session) return;
+      session.answered = false;
+      session.picked = null;
+      if (session.idx + 1 < session.questions.length) {
+        session.idx++;
+      } else {
+        commitSessionResults();
+        screen = 'summary';
+      }
+      render();
+    }
+
+    function commitSessionResults() {
+      if (session.source === 'detail' && session.wasNew) {
+        const p = state.progress[session.targetId];
+        p.srsDays = 1;
+        p.dueDay = state.dayOffset + 1;
+        p.status = 'ok';
+      } else if (session.source === 'review') {
+        const grouped = {};
+        session.results.forEach(r => {
+          grouped[r.grammarId] = (grouped[r.grammarId] === undefined ? true : grouped[r.grammarId]) && r.ok;
+        });
+        Object.keys(grouped).forEach(id => {
+          const p = state.progress[id];
+          const oldD = p.srsDays || 1;
+          if (grouped[id]) {
+            const nextD = advanceSrs(oldD);
+            p.srsDays = nextD;
+            p.dueDay = state.dayOffset + nextD;
+            p.status = nextD >= 30 ? 'mastered' : 'ok';
+          } else {
+            const nextD = demoteSrs(oldD);
+            p.srsDays = nextD;
+            p.dueDay = state.dayOffset;
+            p.status = 'due';
+          }
+        });
+      }
+      saveState();
+    }
+
+    function exitQuiz() {
+      session = null;
+      backToList();
+    }
+
+    function backToList() {
+      currentTab = 'learn';
+      screen = 'list';
+      hidePopover();
+      render();
+    }
+
+    function renderExampleParts(parts) {
+      const m = state.scriptMode;
+      return parts.map(p => {
+        const text = p[m];
+        if (p.tip) {
+          const rawWord = p.kana.replace(/<[^>]+>/g, '');
+          return `<span class="word-tap" onclick="showPopover('${rawWord}', '${p.tip}')">${text}</span>`;
+        }
+        return text;
+      }).join('');
+    }
+
+    function render() {
+      document.getElementById('dayBadge').textContent = `Ngày ${state.dayOffset}`;
+      document.getElementById('btnKana').classList.toggle('active', state.scriptMode === 'kana');
+      document.getElementById('btnFuri').classList.toggle('active', state.scriptMode === 'furi');
+      document.getElementById('btnKanji').classList.toggle('active', state.scriptMode === 'kanji');
+      document.getElementById('tabLearn').classList.toggle('active', currentTab === 'learn');
+      document.getElementById('tabReview').classList.toggle('active', currentTab === 'review');
+
+      const dueCount = GRAMMAR_CONTENT.filter(g => isDue(g.id)).length;
+      const pill = document.getElementById('duePill');
+      pill.textContent = dueCount;
+      pill.style.display = dueCount > 0 ? 'inline-block' : 'none';
+
+      const segBar = document.getElementById('segBar');
+      segBar.classList.toggle('hidden', screen === 'quiz' || screen === 'detail');
+
+      const vp = document.getElementById('viewport');
+      const m = state.scriptMode;
+
+      if (screen === 'list') {
+        const lessons = [...new Set(GRAMMAR_CONTENT.map(g => g.lesson))];
+        vp.innerHTML = lessons.map(ls => `
+          <div class="lesson-header">${ls}</div>
+          ${GRAMMAR_CONTENT.filter(g => g.lesson === ls).map(g => {
+            const p = state.progress[g.id];
+            const due = isDue(g.id);
+            const dotCls = due ? 'st-due' : (p.status === 'mastered' ? 'st-mastered' : (p.status === 'ok' ? 'st-ok' : 'st-new'));
+            const dotTxt = due ? '!' : (p.status === 'mastered' ? '★' : (p.status === 'ok' ? '✓' : ''));
+            return `
+              <div class="goal-card" onclick="openDetail('${g.id}')">
+                <div>
+                  <div class="goal-title">${g.goal}</div>
+                  <div class="goal-desc">${g.shortDesc}</div>
+                  <div class="goal-pattern-row">
+                    <span class="goal-pattern jp">${g.badge[m]}</span>
+                    <span class="goal-romaji">${g.badgeRomaji}</span>
+                  </div>
+                </div>
+                <span class="status-dot ${dotCls}">${dotTxt}</span>
+              </div>
+            `;
+          }).join('')}
+        `).join('');
+        return;
+      }
+
+      if (screen === 'detail') {
+        const g = GRAMMAR_CONTENT.find(x => x.id === selectedId) || GRAMMAR_CONTENT[0];
+        vp.innerHTML = `
+          <div class="nav-row">
+            <button type="button" class="btn-ghost" onclick="backToList()">&larr; Danh sách</button>
+            <button type="button" class="btn-romaji ${state.showRomaji ? 'active' : ''}" onclick="toggleRomaji()">
+              Romaji: ${state.showRomaji ? 'BẬT' : 'TẮT'}
+            </button>
+          </div>
+          <div style="font-size:18px; font-weight:800; margin-bottom:12px;">${g.goal}</div>
+
+          <div class="lego-block">
+            <div class="lego-head">
+              <div class="lego-label">1. Ý nghĩa &amp; 3 khối lắp ghép</div>
+              <span class="goal-romaji">${g.badgeRomaji}</span>
+            </div>
+            <div class="meaning-box">${g.meaningExplain}</div>
+            <div class="lego-steps">
+              <div class="lego-piece">
+                <div class="lego-piece-tag">Gốc</div>
+                <div class="lego-piece-val jp">${g.lego.root[m]}</div>
+              </div>
+              <div class="lego-arrow">&rarr;</div>
+              <div class="lego-piece">
+                <div class="lego-piece-tag">Bỏ/Ghép</div>
+                <div class="lego-piece-val jp">${g.lego.change[m]}</div>
+              </div>
+              <div class="lego-arrow">&rarr;</div>
+              <div class="lego-piece">
+                <div class="lego-piece-tag">Hoàn chỉnh</div>
+                <div class="lego-piece-val jp">${g.lego.result[m]}</div>
+              </div>
+            </div>
+            <div class="note-tiny">${g.legoNote}</div>
+          </div>
+
+          <div class="lego-block">
+            <div class="lego-head">
+              <div class="lego-label">2. Ví dụ thực tế (${g.examples.length} câu)</div>
+              <span style="font-size:11px; color:var(--fg-muted);">Chạm từ gạch chân</span>
+            </div>
+            ${g.examples.map(ex => `
+              <div class="ex-item">
+                <div class="ex-row-top">
+                  <div class="ex-jp jp">${renderExampleParts(ex.parts)}</div>
+                  <button type="button" class="audio-pill" onclick="speakJp('${ex.plain}')">Nghe</button>
+                </div>
+                ${state.showRomaji ? `<div class="ex-romaji">${ex.romaji}</div>` : ''}
+                <div class="ex-vi">${ex.vi}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="lego-block" style="padding:12px;">
+            <div class="lego-label" style="margin-bottom:8px;">3. Lưu ý tránh sai</div>
+            <div class="warn-box">${g.warn}</div>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="startPracticeFromDetail('${g.id}')">
+            Luyện lắp câu (${g.quizzes.length} câu mới) &rarr;
+          </button>
+        `;
+        return;
+      }
+
+      if (screen === 'quiz') {
+        if (!session || session.questions.length === 0) {
+          vp.innerHTML = `
+            <div class="lego-block" style="text-align:center; padding:28px 16px;">
+              <div style="font-size:17px; font-weight:800; margin-bottom:6px;">Hôm nay không có mẫu cần ôn</div>
+              <div style="font-size:13.5px; color:var(--fg-sub); margin-bottom:16px;">Phiên ôn chỉ lấy mẫu đến hạn (tối đa 5 câu).</div>
+              <button type="button" class="btn btn-primary" onclick="backToList()">Về Bài học</button>
+            </div>
+          `;
+          return;
+        }
+        const cur = session.questions[session.idx];
+        const pct = Math.round(((session.idx + (session.answered ? 1 : 0)) / session.questions.length) * 100);
+        const slotCls = session.answered ? (session.picked === cur.answer ? 'ok' : 'err') : '';
+        const slotTxt = session.answered ? session.picked : '___';
+
+        vp.innerHTML = `
+          <div class="nav-row">
+            <button type="button" class="btn-ghost" onclick="exitQuiz()">&times; Thoát (không lưu)</button>
+            <span style="font-size:12.5px; font-weight:700; color:var(--fg-sub);">
+              ${session.source === 'review' ? 'Ôn tập' : 'Luyện tập'} ${session.idx + 1}/${session.questions.length}
+            </span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+          <div class="cloze-card">
+            <div style="font-size:12px; font-weight:700; color:var(--fg-muted); margin-bottom:10px;">Chạm mảnh ghép đúng vào chỗ trống</div>
+            <div class="cloze-sentence jp">
+              ${cur.before[m]}<span class="blank-slot ${slotCls}">${slotTxt}</span>${cur.after}
+            </div>
+            <div class="cloze-vi">${cur.vi}</div>
+          </div>
+
+          <div class="options-grid">
+            ${cur.shuffledOptions.map(opt => {
+              let cls = '';
+              if (session.answered) {
+                if (opt === cur.answer) cls = 'correct';
+                else if (opt === session.picked) cls = 'wrong';
+              }
+              return `<button type="button" class="opt-btn ${cls}" ${session.answered ? 'disabled' : ''} onclick="answerCloze('${opt}')">${opt}</button>`;
+            }).join('')}
+          </div>
+
+          ${session.answered ? `
+            <div class="feedback-bar ${session.picked === cur.answer ? 'ok' : 'err'}">
+              <strong>${session.picked === cur.answer ? '✓ Chính xác!' : `✕ Đáp án đúng là: ${cur.answer}`}</strong><br/>
+              <span style="font-size:12px; opacity:0.85;">${cur.romajiAnswer}</span><br/>
+              ${cur.why}
+            </div>
+            <button type="button" class="btn btn-primary" onclick="nextCloze()">
+              ${session.idx + 1 < session.questions.length ? 'Câu tiếp theo &rarr;' : 'Hoàn thành &amp; Lưu kết quả'}
+            </button>
+          ` : ''}
+        `;
+        return;
+      }
+
+      if (screen === 'summary') {
+        const okCount = session.results.filter(r => r.ok).length;
+        const noteMsg = session.source === 'detail'
+          ? (session.wasNew ? 'Đã lưu mốc khởi đầu 1 ngày vào localStorage.' : 'Luyện thêm mẫu đã học — giữ nguyên lịch SRS hiện tại.')
+          : 'Đã cập nhật bậc SRS 1 lần vào localStorage.';
+        vp.innerHTML = `
+          <div class="lego-block" style="text-align:center; padding:28px 16px;">
+            <div style="font-size:32px; margin-bottom:6px;">✓</div>
+            <div style="font-size:19px; font-weight:800;">Hoàn thành ${okCount}/${session.results.length} câu!</div>
+            <div style="font-size:13.5px; color:var(--fg-sub); margin:8px 0 18px;">${noteMsg}</div>
+            <button type="button" class="btn btn-primary" onclick="backToList()">Quay về danh sách</button>
+          </div>
+        `;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>

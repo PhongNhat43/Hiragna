@@ -10,7 +10,7 @@ Lead cập nhật bảng này theo từng mốc, không đợi đóng ticket m�
 | Lead tự kiểm sản phẩm thật | Antigravity / Gemini 4 Hydrogen (Medium) | 17/12/2026 17:06–17:13 | 5 | `UNVERIFIED` | `UNVERIFIED` | 0 blocker/major; phát hiện 2 lỗi CSS nhỏ (box-sizing mobile 390px + Lego desktop wrap); 10 ảnh evidence + 0 lỗi console |
 | Reviewer độc lập | OpenCode / `opencode-go/glm-5.3` | 17/12/2026 17:06–17:11 | 5 | `UNVERIFIED` | `UNVERIFIED` | `PASS_WITH_NOTES @ acdd87e`; 0 blocker, 0 major, 4 minor không chặn |
 | Sửa sau Lead/Reviewer | OpenCode / `opencode-go/muse-ember-1.1` | 17/12/2026 17:12–17:12 | 1 | `UNVERIFIED` | `UNVERIFIED` | 1 vòng sửa; nguyên nhân `loi-code` (box-sizing `#grammar-shell` + `.grammar-lego-steps` desktop, commit `89b8d2f`) |
-| Chờ Phong nghiệm thu Cổng 2 | Phong | 17/12/2026 17:14– | Không tính active | — | — | Chờ Phong nghiệm thu Cổng 2 trước khi merge `develop` |
+| Chờ Phong nghiệm thu Cổng 2 | Phong | 17/12/2026 17:14–17:21 | Không tính active (7m) | — | — | Nghiệm thu đạt Cổng 2; 0 lỗi lọt tới nghiệm thu (`uat_defect_escape: 0`) |
 
 ## Ghi thêm khi phát sinh
 
