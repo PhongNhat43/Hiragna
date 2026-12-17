@@ -5,7 +5,7 @@
 ## 1. Metadata
 
 - **ID:** `H004`
-- **Trạng thái (`status`):** `ready_to_merge` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
+- **Trạng thái (`status`):** `in_progress` (`todo` | `in_progress` | `in_review` | `ready_to_merge` | `blocked` | `done`)
 - **Mức rủi ro:** `A2` (rộng — chạm UI, luồng học/ôn, SRS & QA trình duyệt thật) | **`cluster_id`:** `H002-H004`
 - **`dependencies`:** `H003` (`done` tại `develop` @ `8a84a40`)
 - **Vai trò:** `Lead`: `Factory-Lead` (`google/gemini-4-hydrogen`) | `Builder`: `OpenCode` (`opencode/mimo-v2.6-flash-free`) | `Reviewer`: `Reviewer độc lập` (phiên riêng, model trả phí)
