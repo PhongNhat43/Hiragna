@@ -2,7 +2,7 @@
 
 ## Trạng thái
 
-- Trạng thái: `gate_1_approved_ready_for_builder`
+- Trạng thái: `in_review` (đã qua Reviewer độc lập `APPROVE` commit `d161d1d`, chờ Phong duyệt Cổng 2)
 - Project: Hiragna
 - Mức rủi ro đề xuất: `A2` (chạm lock/setup/verify/AGENTS; không sửa tính năng)
 - Base branch: `develop`

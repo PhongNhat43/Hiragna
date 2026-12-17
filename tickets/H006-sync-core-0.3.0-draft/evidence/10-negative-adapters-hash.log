@@ -1,0 +1,24 @@
+### NEGATIVE (a): adapters_bundle_sha256 corrupted 1 char -> verify.sh must FAIL
+=== 1. Required factory files exist & non-empty ===
+[OK]   All required factory files exist, are non-empty and scripts are executable.
+=== 2. Validate .factory/lock.json ===
+[FAIL] adapters_bundle_sha256 mismatch: got 'b0e43cd8111def3543483e3b9db2497fd90334fecb137d5f67781325de054ed2'
+[FAIL] .factory/lock.json validation failed.
+=== 3. Run setup-worktree.sh --verify ===
+[FAIL] Runtime adapters_bundle_sha256 mismatch: expected b0e43cd8111def3543483e3b9db2497fd90334fecb137d5f67781325de054ed2, got b0e43cd8111def3543483e3b9db2497fd90334fecb137d5f67781325de054ed1
+[FAIL] setup-worktree.sh --verify FAILED.
+=== 4. No runtime/evidence/env tracked by Git ===
+[OK]   No .factory/runtime/**, .factory/evidence/** or .env* (except .env.example) is tracked by Git.
+=== 5. Check .gitignore factory/runtime/evidence/env rules ===
+[OK]   .gitignore ignores .factory/runtime/.
+[OK]   .gitignore ignores .factory/evidence/.
+[OK]   .gitignore does not ignore .factory/lock.json.
+[OK]   .gitignore ignores .env.
+[OK]   .gitignore keeps .env.example exception.
+=== 6. Check internal markdown links ===
+[OK]   Internal markdown links in factory docs/tickets resolve to existing files.
+=== 7. Validate AGENTS.md Core v0.3 structure ===
+[OK]   AGENTS.md has 6 Core v0.3 sections, <= 80 lines, no exact model ID and points to adapter docs.
+=== Summary ===
+Verify FAILED with 2 error(s).
+EXIT=1
