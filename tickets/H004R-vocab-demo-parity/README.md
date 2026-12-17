@@ -2,12 +2,12 @@
 
 ## Trạng thái
 
-- Trạng thái: `awaiting_phong_approval`
+- Trạng thái: `gate_1_approved_ready_for_builder`
 - Project: Hiragna
 - Base branch dự kiến: `develop`
 - Branch thi công dự kiến: `feature/h004r-vocab-demo-parity`
 - Ticket thay thế phần thi công H004 cũ chưa nghiệm thu Cổng 2. Lưu ý: `feature/h004` đã được merge vào `develop` tại `66cb431` theo lệnh của Phong ngày 17/12/2026 để chốt trạng thái; merge này không phải nghiệm thu sản phẩm. H004R làm lại luồng Học từ vựng theo demo v4 trên nền `develop` hiện tại.
-- Gói này mới được soạn để Phong duyệt ngày 17/12/2026; chưa đặt vào repo Hiragna và chưa gửi Factory-Lead. Sau khi Phong duyệt gói, Lead mới đọc, khảo sát repo, điền `03-implementation-plan.md` và `discussion-log.md`, rồi dừng chờ Phong duyệt Cổng 1 trước khi tạo Builder.
+- Phong đã duyệt Cổng 1 ngày 17/12/2026 theo đề xuất của Lead và các điều kiện bổ sung ghi trong `discussion-log.md`. Lead được tạo worktree/branch `feature/h004r-vocab-demo-parity` từ `develop`, ghi rõ model Builder trong `execution-log.md`, rồi giao Builder thi công trong Allowed files. Chưa được merge `develop`/`main` trước Cổng 2.
 
 ## Mục tiêu một câu
 
