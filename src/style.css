@@ -3550,6 +3550,9 @@ body {
 }
 
 /* ===== H007 — Học ngữ pháp Lego (mọi selector scoped dưới #grammar-shell) ===== */
+#grammar-shell, #grammar-shell *, #grammar-shell *::before, #grammar-shell *::after {
+  box-sizing: border-box;
+}
 #grammar-shell {
   --grammar-primary: #1B6B43;
   --grammar-primary-hover: #145334;
@@ -3889,7 +3892,7 @@ body {
 }
 #grammar-shell .grammar-lego-steps {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.75fr) auto minmax(0, 1.15fr) auto minmax(0, 1.1fr);
   align-items: center;
   gap: 4px;
   background: #F8FAFC;
