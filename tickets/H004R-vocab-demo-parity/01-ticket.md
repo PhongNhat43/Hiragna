@@ -30,13 +30,13 @@ Ticket này không sửa từng lỗi giao diện của H004. Ticket này làm l
 - Năm mục còn lại của Hiragna giữ nguyên trạng thái hiện tại, ngoài phạm vi ticket.
 - Dữ liệu học cũ của web demo không cần migration/backup; được reset sạch nếu cần.
 - Không update Software Factory Core trong ticket này.
-- Không merge H004 cũ.
+- H004 cũ đã merge vào `develop` tại `66cb431` theo lệnh của Phong để chốt trạng thái, không phải nghiệm thu; H004R vẫn làm lại theo demo v4, không sửa vá từng lỗi của H004.
 - Phong giữ Cổng 1, Cổng 2 và quyết định merge.
 
 ## 4. Hiện trạng đầu vào
 
 - H002 và H003 đã merge vào `develop`.
-- H004 cũ nằm trên `feature/h004`, chưa nghiệm thu Cổng 2.
+- H004 cũ chưa nghiệm thu Cổng 2; đã merge vào `develop` tại `66cb431` theo lệnh của Phong ngày 17/12/2026 để chốt trạng thái trước khi mở H004R.
 - Lead chưa tự chạy trình duyệt thật/xem ảnh trước khi trình H004 cũ.
 - Kiểm tra trực quan phát hiện quiz lộ đáp án và nhiều lệch lạc so với kỳ vọng.
 - Phong đã dừng update Core để sửa sản phẩm trước.
