@@ -1,0 +1,7 @@
+=== Project Mode Verify: . ===
+[OK]   ./AGENTS.md line count OK (41 <= 60 lines).
+[OK]   Runtime verified against lock (cba3342db78d307ccceba0cb24ad77ff3089742e, 2 kit(s)).
+[OK]   Project runtime verified via setup-worktree.sh --verify.
+[OK]   Checked 3 ticket folder(s) (errors=0, warnings=0).
+[OK]   Project ticket refs, 4-item close checklist & metrics.json checks PASSED.
+Project Verify PASSED.
