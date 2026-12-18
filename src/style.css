@@ -4634,3 +4634,683 @@ body {
   text-align: center;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
 }
+
+/* ============================== */
+/* H009 Giai đoạn 3 — 3 shell mới: Kana, Luyện tập, Tiến độ */
+/* Layout scope theo ID từng shell; component dùng prefix .h009-. */
+/* ============================== */
+
+#kana-shell,
+#practice-shell,
+#progress-shell {
+  --h009-bg: #0B1220;
+  --h009-surface: #131D31;
+  --h009-border: #26334D;
+  --h009-accent: #22C55E;
+  --h009-text: #E5EDF7;
+  --h009-muted: #94A3B8;
+  background: var(--h009-bg);
+  color: var(--h009-text);
+  max-width: 560px;
+  align-items: stretch;
+  border-radius: 16px;
+}
+
+#kana-shell .h009-shell-topbar,
+#practice-shell .h009-shell-topbar,
+#progress-shell .h009-shell-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 14px;
+}
+#kana-shell .h009-back-btn,
+#practice-shell .h009-back-btn,
+#progress-shell .h009-back-btn {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  color: var(--h009-text);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+#kana-shell .h009-shell-title,
+#practice-shell .h009-shell-title,
+#progress-shell .h009-shell-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  color: #F1F5F9;
+}
+#progress-shell .h009-shell-topbar-spacer {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+}
+#kana-shell .h009-shell-sub,
+#practice-shell .h009-shell-sub {
+  color: var(--h009-muted);
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+/* Bộ chọn chữ あ / 漢+あ / 漢 + segmented + nút bấm dùng chung (prefix .h009-) */
+.h009-script-row {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 2px;
+  background: #131D31;
+  border: 1px solid #26334D;
+  border-radius: 999px;
+  padding: 3px;
+}
+.h009-script-btn {
+  border: none;
+  background: transparent;
+  color: #94A3B8;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.h009-script-btn.is-active {
+  background: #22C55E;
+  color: #052E16;
+}
+.h009-seg {
+  display: flex;
+  gap: 4px;
+  background: #131D31;
+  border: 1px solid #26334D;
+  border-radius: 12px;
+  padding: 4px;
+  box-sizing: border-box;
+}
+.h009-seg-btn {
+  flex: 1 1 0;
+  border: none;
+  background: transparent;
+  color: #94A3B8;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.h009-seg-btn.is-active {
+  background: #22C55E;
+  color: #052E16;
+}
+.h009-btn-primary {
+  background: #22C55E;
+  color: #052E16;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.h009-btn-primary:hover {
+  filter: brightness(1.08);
+}
+.h009-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+}
+.h009-btn-ghost {
+  background: #131D31;
+  color: #E5EDF7;
+  border: 1px solid #26334D;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.h009-btn-ghost:hover {
+  border-color: #22C55E;
+}
+.h009-progress-bar {
+  height: 10px;
+  background: #26334D;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.h009-progress-fill {
+  height: 100%;
+  width: 0;
+  background: #22C55E;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+.h009-sticky-footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 16px 0 4px;
+  background: linear-gradient(to top, #0B1220 55%, rgba(11, 18, 32, 0));
+  width: 100%;
+  box-sizing: border-box;
+}
+.h009-sticky-footer .h009-btn-primary {
+  width: 100%;
+}
+
+/* --- Kana shell --- */
+#kana-shell .kana-progress-card {
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin: 14px 0 4px;
+}
+#kana-shell .kana-progress-text {
+  font-size: 1rem;
+  color: #F1F5F9;
+  margin-bottom: 8px;
+}
+#kana-shell .kana-progress-hint {
+  margin: 10px 0 0;
+  color: var(--h009-muted);
+  font-size: 0.85rem;
+}
+#kana-shell .kana-row-title {
+  margin: 20px 0 8px;
+  font-size: 1rem;
+  color: #F1F5F9;
+}
+#kana-shell .kana-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+#kana-shell .kana-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 2px;
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 12px;
+  color: var(--h009-text);
+  cursor: pointer;
+}
+#kana-shell .kana-cell:hover {
+  border-color: var(--h009-accent);
+}
+#kana-shell .kana-cell-char {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#kana-shell .kana-cell-romaji {
+  font-size: 0.68rem;
+  color: var(--h009-muted);
+}
+#kana-shell .kana-cell.is-learned {
+  border-color: var(--h009-accent);
+  background: rgba(34, 197, 94, 0.16);
+}
+#kana-shell .kana-cell-check {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  color: var(--h009-accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+#kana-shell .kana-quiz-q {
+  text-align: center;
+  color: var(--h009-muted);
+  margin: 4px 0 0;
+}
+#kana-shell .kana-quiz-char {
+  font-size: 4.2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  color: #F1F5F9;
+  margin: 16px 0 22px;
+}
+#kana-shell .kana-quiz-options,
+#practice-shell .practice-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#kana-shell .kana-quiz-option,
+#practice-shell .practice-option {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  padding: 14px 16px;
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 12px;
+  color: var(--h009-text);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+#kana-shell .kana-quiz-actions,
+#practice-shell .practice-run-actions,
+#practice-shell .practice-result-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+#kana-shell .kana-quiz-actions .h009-btn-primary,
+#practice-shell .practice-run-actions .h009-btn-primary {
+  flex: 1 1 auto;
+}
+.quiz-feedback-text.is-correct,
+#kana-shell .kana-quiz-feedback .is-correct,
+#practice-shell .practice-feedback-card.is-correct {
+  color: #4ADE80;
+  font-weight: 800;
+}
+.quiz-feedback-text.is-wrong,
+#kana-shell .kana-quiz-feedback .is-wrong,
+#practice-shell .practice-feedback-card.is-wrong {
+  color: #F87171;
+  font-weight: 800;
+}
+#kana-shell .kana-quiz-option.is-correct,
+#practice-shell .practice-option.is-correct {
+  border-color: #22C55E;
+  background: rgba(34, 197, 94, 0.18);
+}
+#kana-shell .kana-quiz-option.is-wrong,
+#practice-shell .practice-option.is-wrong {
+  border-color: #EF4444;
+  background: rgba(239, 68, 68, 0.15);
+}
+#kana-shell .kana-quiz-option.is-dimmed,
+#practice-shell .practice-option.is-dimmed {
+  opacity: 0.55;
+}
+#practice-shell .practice-option.is-picked {
+  border-color: #60A5FA;
+}
+#kana-shell .kana-quiz-feedback .kana-quiz-example,
+#practice-shell .practice-feedback-card .practice-explain {
+  color: #CBD5E1;
+  line-height: 1.5;
+}
+#practice-shell .practice-feedback-card .practice-romaji {
+  color: var(--h009-muted);
+  margin-top: 4px;
+}
+#practice-shell .practice-feedback-card {
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 14px;
+}
+#practice-shell .practice-review-btn {
+  margin-top: 10px;
+}
+
+/* Bottom Sheet chi tiết chữ (Kana) + cấu hình buổi (Practice) dùng chung slot */
+.h009-sheet-char {
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  color: #F1F5F9;
+  margin: 4px 0 14px;
+}
+.h009-sheet-speak {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.h009-sheet-row {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #26334D;
+  line-height: 1.5;
+}
+.h009-sheet-row-label {
+  flex: 0 0 84px;
+  color: #94A3B8;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.h009-sheet-row-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #E5EDF7;
+}
+.h009-sheet-toggle-btn {
+  width: 100%;
+  margin-top: 14px;
+}
+.h009-config-group {
+  margin-bottom: 16px;
+}
+.h009-config-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #94A3B8;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+/* --- Practice shell --- */
+#practice-shell .practice-lesson-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+#practice-shell .practice-lesson-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: #22C55E;
+  flex: 0 0 auto;
+}
+#practice-shell .practice-lesson-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+#practice-shell .practice-lesson-name {
+  font-weight: 800;
+  color: #F1F5F9;
+}
+#practice-shell .practice-lesson-meta {
+  color: var(--h009-muted);
+  font-size: 0.85rem;
+}
+#practice-shell .practice-config-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  color: #CBD5E1;
+  font-size: 0.88rem;
+  box-sizing: border-box;
+}
+#practice-shell .practice-run-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+  color: #CBD5E1;
+  font-size: 0.9rem;
+}
+#practice-shell .practice-progress-bar {
+  flex: 1 1 100%;
+}
+#practice-shell .practice-lesson-badge {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ADE80;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+#practice-shell .practice-timer {
+  color: var(--h009-muted);
+  font-variant-numeric: tabular-nums;
+}
+#practice-shell .practice-card {
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+#practice-shell .practice-person {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #F1F5F9;
+}
+#practice-shell .practice-situation {
+  margin: 0 0 8px;
+  color: #CBD5E1;
+  line-height: 1.5;
+}
+#practice-shell .practice-goal {
+  margin: 0 0 12px;
+  color: var(--h009-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+#practice-shell .practice-prompt {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.55;
+  color: #F1F5F9;
+}
+#practice-shell .practice-result-score {
+  font-size: 1.7rem;
+  font-weight: 800;
+  text-align: center;
+  color: #F1F5F9;
+  margin: 6px 0 4px;
+}
+#practice-shell .practice-result-time {
+  text-align: center;
+  color: var(--h009-muted);
+  margin: 0 0 18px;
+}
+#practice-shell .practice-result-item {
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+#practice-shell .practice-result-item .is-correct { color: #4ADE80; font-weight: 800; }
+#practice-shell .practice-result-item .is-wrong { color: #F87171; font-weight: 800; }
+#practice-shell .practice-result-q {
+  margin: 6px 0 4px;
+  color: #F1F5F9;
+  font-size: 1.05rem;
+}
+#practice-shell .practice-result-note {
+  margin: 2px 0;
+  color: #CBD5E1;
+  font-size: 0.9rem;
+}
+#practice-shell .practice-result-explain {
+  margin: 6px 0 0;
+  color: var(--h009-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+#practice-shell .practice-result-actions .h009-btn-primary {
+  flex: 1 1 auto;
+}
+
+/* --- Progress shell (3 lớp) --- */
+#progress-shell .progress-layer-title {
+  margin: 24px 0 12px;
+  font-size: 1.05rem;
+  color: #F1F5F9;
+}
+#progress-shell .progress-layer-title:first-child {
+  margin-top: 0;
+}
+#progress-shell .progress-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#progress-shell .progress-stat {
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 14px;
+  padding: 14px;
+  box-sizing: border-box;
+}
+#progress-shell .progress-stat-label {
+  display: block;
+  color: var(--h009-muted);
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+#progress-shell .progress-stat-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #F1F5F9;
+}
+#progress-shell .progress-stat-sub {
+  display: block;
+  color: var(--h009-muted);
+  font-size: 0.78rem;
+  margin-top: 4px;
+}
+#progress-shell .progress-due-line {
+  margin-top: 12px;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid var(--h009-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #CBD5E1;
+  font-size: 0.95rem;
+}
+#progress-shell .progress-strong-card,
+#progress-shell .progress-empty-card {
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  line-height: 1.5;
+}
+#progress-shell .progress-weak-btn {
+  width: 100%;
+  text-align: left;
+  margin-top: 10px;
+  box-sizing: border-box;
+}
+#progress-shell .progress-radar-wrap {
+  display: flex;
+  justify-content: center;
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 16px;
+  padding: 10px 6px;
+}
+#progress-shell .progress-radar-label {
+  fill: #94A3B8;
+  font-size: 10px;
+  font-weight: 700;
+}
+#progress-shell .progress-week {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 4px;
+}
+#progress-shell .progress-week-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--h009-border);
+  background: var(--h009-surface);
+  color: var(--h009-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+#progress-shell .progress-week-dot.is-filled {
+  background: #22C55E;
+  border-color: #22C55E;
+  color: #052E16;
+  font-weight: 800;
+}
+#progress-shell .progress-week-note {
+  color: var(--h009-muted);
+  font-size: 0.88rem;
+  margin: 6px 0 0;
+}
+#progress-shell .progress-lesson-row {
+  width: 100%;
+  box-sizing: border-box;
+  display: block;
+  text-align: left;
+  background: var(--h009-surface);
+  border: 1px solid var(--h009-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  color: var(--h009-text);
+  cursor: pointer;
+}
+#progress-shell .progress-lesson-row:hover {
+  border-color: #22C55E;
+}
+#progress-shell .progress-lesson-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+#progress-shell .progress-lesson-name {
+  font-weight: 800;
+  color: #F1F5F9;
+}
+#progress-shell .progress-lesson-rate {
+  flex: 0 0 auto;
+  color: var(--h009-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+#progress-shell .progress-mini-bar {
+  height: 8px;
+  background: #26334D;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+#progress-shell .progress-mini-fill {
+  height: 100%;
+  background: #22C55E;
+  border-radius: 999px;
+}
+#progress-shell .progress-mini-fill.is-weak {
+  background: #F59E0B;
+}
+#progress-shell .progress-lesson-meta {
+  color: var(--h009-muted);
+  font-size: 0.82rem;
+}
+#progress-shell .progress-filter-row {
+  margin-bottom: 12px;
+}

@@ -445,3 +445,39 @@ test('PROGRESS: UMD-lite nạp được ở môi trường không có module (wi
   assert.equal(typeof sandbox.HiragnaProgressStore.getComputedMetrics, 'function');
   assert.equal(typeof sandbox.HiragnaProgressStore.toggleKanaLearned, 'function');
 });
+
+// ===== H009 GĐ2/GĐ3: khung tĩnh trong index.html + thứ tự nạp script =====
+
+test('GĐ2/GĐ3: index.html có đủ 3 shell mới, slot dùng chung và đúng 5 nút menu', () => {
+  const html = fs.readFileSync(path.join(repoRoot, 'src', 'index.html'), 'utf8');
+  ['kana-shell', 'practice-shell', 'progress-shell', 'h009-sheet-slot', 'h009-toast-slot']
+    .forEach(id => {
+      assert.ok(
+        html.indexOf('id="' + id + '"') >= 0,
+        'thiếu #' + id + ' trong index.html'
+      );
+    });
+  const menus = Array.from(
+    html.matchAll(/<button[^>]*class="main-menu-btn menu-card"[^>]*data-menu="([a-z]+)"/g)
+  ).map(m => m[1]);
+  assert.deepEqual(menus, ['kana', 'vocab', 'grammar', 'practice', 'progress']);
+  // Mục Ôn tập / Tìm kiếm và nút legacy cũ phải đã bị gỡ khỏi Trang chủ.
+  assert.ok(html.indexOf('data-menu="review"') < 0, 'còn data-menu review');
+  assert.ok(html.indexOf('data-menu="search"') < 0, 'còn data-menu search');
+  assert.ok(html.indexOf('id="mode-buttons"') < 0, 'còn cụm nút legacy #mode-buttons');
+});
+
+test('GĐ2/GĐ3: thứ tự script — content/progress trước grammarStudy/vocabStudy, h009App sau cùng', () => {
+  const html = fs.readFileSync(path.join(repoRoot, 'src', 'index.html'), 'utf8');
+  const idx = name => html.indexOf('<script src="' + name + '"></script>');
+  assert.ok(idx('data/contentStore.js') > 0, 'thiếu contentStore.js');
+  assert.ok(idx('data/progressStore.js') > 0, 'thiếu progressStore.js');
+  assert.ok(idx('data/contentStore.js') < idx('grammarStudy.js'), 'contentStore phải trước grammarStudy');
+  assert.ok(idx('data/progressStore.js') < idx('vocabStudy.js'), 'progressStore phải trước vocabStudy');
+  assert.ok(idx('h009App.js') > idx('vocabStudy.js'), 'h009App phải sau vocabStudy');
+  assert.ok(idx('h009App.js') > idx('grammarStudy.js'), 'h009App phải sau grammarStudy');
+  const appSource = fs.readFileSync(path.join(repoRoot, 'src', 'h009App.js'), 'utf8');
+  assert.ok(appSource.indexOf('getComputedMetrics') >= 0, 'h009App phải đọc metrics thật');
+  assert.ok(appSource.indexOf('Đang hoàn thiện ở Giai đoạn 3') < 0,
+    'GĐ3 đã gỡ chặn toast tạm thời cho 3 mục');
+});

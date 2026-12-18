@@ -90,8 +90,6 @@
       </button>
     </nav>
 
-    <div id="h009-sheet-slot"></div>
-    <div id="h009-toast-slot" aria-live="polite"></div>
   </div>
   <div id="progress-screen" class="quiz-container" style="display: none;">
     <h2>Tiến Trình Học</h2>
@@ -440,6 +438,115 @@
 
     <div id="grammar-toast" class="grammar-toast" role="status" aria-live="polite" hidden></div>
   </div>
+
+  <!-- H009 GĐ3: Kana shell — bảng chữ + chi tiết chữ + quiz nhận mặt chữ -->
+  <div id="kana-shell" class="quiz-container" style="display: none;">
+    <header class="h009-shell-topbar">
+      <button id="kana-back-btn" class="h009-back-btn" type="button" aria-label="Về trang chủ">←</button>
+      <h2 class="h009-shell-title">Hiragana &amp; Katakana</h2>
+      <div class="h009-script-row" role="group" aria-label="Chế độ chữ">
+        <button type="button" class="h009-script-btn is-active" data-kana-script="kana" aria-pressed="true">あ</button>
+        <button type="button" class="h009-script-btn" data-kana-script="furi" aria-pressed="false">漢+あ</button>
+        <button type="button" class="h009-script-btn" data-kana-script="kanji" aria-pressed="false">漢</button>
+      </div>
+    </header>
+
+    <div id="kana-view-grid">
+      <div class="h009-seg" role="tablist" aria-label="Chọn bảng chữ">
+        <button id="kana-tab-hiragana" class="h009-seg-btn is-active" type="button" role="tab" aria-selected="true" data-kana-tab="hiragana">Hiragana</button>
+        <button id="kana-tab-katakana" class="h009-seg-btn" type="button" role="tab" aria-selected="false" data-kana-tab="katakana">Katakana</button>
+      </div>
+      <section class="kana-progress-card" aria-label="Tiến độ kana">
+        <div class="kana-progress-text">Đã thuộc <strong id="kana-progress-count">0/98</strong></div>
+        <div class="h009-progress-bar"><div id="kana-progress-fill" class="h009-progress-fill"></div></div>
+        <p class="kana-progress-hint">Chạm vào một chữ để xem chi tiết và đánh dấu đã thuộc.</p>
+      </section>
+      <div id="kana-rows"></div>
+    </div>
+
+    <div id="kana-view-quiz" hidden>
+      <p class="kana-quiz-q">Chữ này đọc là gì?</p>
+      <div id="kana-quiz-char" class="kana-quiz-char jp"></div>
+      <div id="kana-quiz-options" class="kana-quiz-options"></div>
+      <div id="kana-quiz-feedback"></div>
+      <div class="kana-quiz-actions">
+        <button id="kana-quiz-exit-btn" class="h009-btn-ghost" type="button">Thoát</button>
+        <button id="kana-quiz-next-btn" class="h009-btn-primary" type="button" hidden>Câu tiếp theo</button>
+      </div>
+    </div>
+
+    <footer id="kana-footer" class="h009-sticky-footer">
+      <button id="kana-start-quiz-btn" class="h009-btn-primary" type="button">Luyện nhận mặt chữ</button>
+    </footer>
+  </div>
+
+  <!-- H009 GĐ3: Practice shell — Xưởng lắp câu theo tình huống -->
+  <div id="practice-shell" class="quiz-container" style="display: none;">
+    <header class="h009-shell-topbar">
+      <button id="practice-back-btn" class="h009-back-btn" type="button" aria-label="Quay lại">←</button>
+      <h2 id="practice-title" class="h009-shell-title">Luyện tập</h2>
+      <div id="practice-script-row" class="h009-script-row" role="group" aria-label="Chế độ chữ" hidden>
+        <button type="button" class="h009-script-btn is-active" data-practice-script="kana" aria-pressed="true">あ</button>
+        <button type="button" class="h009-script-btn" data-practice-script="furi" aria-pressed="false">漢+あ</button>
+        <button type="button" class="h009-script-btn" data-practice-script="kanji" aria-pressed="false">漢</button>
+      </div>
+    </header>
+
+    <div id="practice-view-select">
+      <p class="h009-shell-sub">Chọn bài để luyện theo tình huống — mỗi câu là một đoạn đối thoại ngắn với mục tiêu rõ ràng.</p>
+      <div id="practice-lessons" role="group" aria-label="Chọn bài luyện tập"></div>
+      <footer class="h009-sticky-footer">
+        <div class="practice-config-bar">
+          <span id="practice-config-text">5 câu · Đáp án ngay · Không tính giờ</span>
+          <button id="practice-config-btn" class="h009-btn-ghost" type="button">Đổi</button>
+        </div>
+        <button id="practice-start-btn" class="h009-btn-primary" type="button">Bắt đầu luyện · 5 câu</button>
+      </footer>
+    </div>
+
+    <div id="practice-view-run" hidden>
+      <div class="practice-run-meta">
+        <div class="h009-progress-bar practice-progress-bar"><div id="practice-progress-fill" class="h009-progress-fill"></div></div>
+        <span id="practice-lesson-badge" class="practice-lesson-badge"></span>
+        <span id="practice-counter">Câu 1/5</span>
+        <span id="practice-timer" class="practice-timer" hidden>0s</span>
+      </div>
+      <section class="practice-card">
+        <h3 id="practice-person" class="practice-person"></h3>
+        <p id="practice-situation" class="practice-situation"></p>
+        <p id="practice-goal" class="practice-goal"></p>
+        <p id="practice-prompt" class="practice-prompt jp"></p>
+      </section>
+      <div id="practice-options" class="practice-options"></div>
+      <div id="practice-feedback"></div>
+      <div class="practice-run-actions">
+        <button id="practice-next-btn" class="h009-btn-primary" type="button" hidden>Câu tiếp theo</button>
+      </div>
+    </div>
+
+    <div id="practice-view-result" hidden>
+      <div id="practice-result-summary"></div>
+      <div id="practice-result-list"></div>
+      <div class="practice-result-actions">
+        <button id="practice-retry-wrong-btn" class="h009-btn-primary" type="button" hidden></button>
+        <button id="practice-other-btn" class="h009-btn-ghost" type="button">Chọn bài khác</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- H009 GĐ3: Progress shell — Theo dõi tiến độ 3 lớp -->
+  <div id="progress-shell" class="quiz-container" style="display: none;">
+    <header class="h009-shell-topbar">
+      <button id="progress-back-btn" class="h009-back-btn" type="button" aria-label="Về trang chủ">←</button>
+      <h2 class="h009-shell-title">Theo dõi tiến độ</h2>
+      <span class="h009-shell-topbar-spacer" aria-hidden="true"></span>
+    </header>
+    <div id="progress-body"></div>
+  </div>
+
+  <!-- H009: slot dùng chung cho Bottom Sheet + Toast ở mọi màn hình -->
+  <div id="h009-sheet-slot"></div>
+  <div id="h009-toast-slot" aria-live="polite"></div>
 
   <div id="placeholder-screen" class="quiz-container" style="display: none;">
     <h2 id="placeholder-title"></h2>
