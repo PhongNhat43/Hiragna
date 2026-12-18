@@ -10,25 +10,88 @@
 </head>
 <body>
   <div id="mode-selection-screen" class="quiz-container" style="display: flex;">
-    <h2>Hiragna — Học tiếng Nhật</h2>
-    <div id="main-menu">
-      <button class="main-menu-btn" data-menu="vocab">1. Học từ vựng</button>
-      <button class="main-menu-btn" data-menu="grammar">2. Học ngữ pháp</button>
-      <button class="main-menu-btn" data-menu="review">3. Ôn tập</button>
-      <button class="main-menu-btn" data-menu="practice">4. Luyện tập</button>
-      <button class="main-menu-btn" data-menu="progress">5. Theo dõi tiến độ</button>
-      <button class="main-menu-btn" data-menu="search">6. Tìm kiếm / tra cứu</button>
+    <div class="h009-topbar">
+      <h1 class="h009-title">Hiragna</h1>
+      <button id="h009-level-btn" class="h009-level-btn" type="button" aria-haspopup="dialog" aria-label="Chọn cấp độ">N4 ▾</button>
     </div>
-    <p class="legacy-label">Chức năng hiện có (phase trước)</p>
-    <div id="mode-buttons">
-      <button class="mode-btn" data-mode="quiz">Chế Độ Quiz</button>
-      <button class="mode-btn" data-mode="flashcard">Chế Độ Flashcard</button>
-      <button id="weak-review-btn">Ôn Điểm Yếu</button>
-      <button id="view-progress-btn">Xem Tiến Trình</button>
-      <button id="pt-btn">Luyện Phát Âm</button>
-      <button id="nt-btn">Luyện Số</button>
-      <button id="daily-btn">Học Theo Bài</button>
-    </div>
+    <p class="h009-subtitle">Mục tiêu JLPT <span id="h009-sub-level">N4</span> · Đang ở Bài <span id="h009-sub-lesson">26</span></p>
+
+    <section class="rm-card" aria-label="Lộ trình học tới JLPT N4">
+      <div class="rm-card-top">
+        <div class="rm-ring-wrap">
+          <svg class="rm-ring" viewBox="0 0 120 120" role="img" aria-label="Tiến độ lộ trình">
+            <circle class="rm-ring-track" cx="60" cy="60" r="52"></circle>
+            <circle class="rm-ring-fill" id="h009-ring-fill" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="rm-ring-center">
+            <span class="rm-ring-current" id="h009-ring-current">Bài 26</span>
+            <span class="rm-ring-total">/ trên <span id="h009-ring-total">50</span> bài tới JLPT <span id="h009-ring-level">N4</span></span>
+          </div>
+        </div>
+        <div class="rm-stages">
+          <div class="rm-stage is-done">
+            <span class="rm-stage-mark" aria-hidden="true">✓</span>
+            <span class="rm-stage-level">N5</span>
+            <span class="rm-stage-note">Đã học xong</span>
+          </div>
+          <div class="rm-stage is-current" aria-current="step">
+            <span class="rm-stage-mark" aria-hidden="true">●</span>
+            <span class="rm-stage-level">N4</span>
+            <span class="rm-stage-note">Đang học</span>
+          </div>
+          <div class="rm-stage is-locked">
+            <span class="rm-stage-mark" aria-hidden="true">×</span>
+            <span class="rm-stage-level">N3</span>
+            <span class="rm-stage-note">Sắp có</span>
+          </div>
+        </div>
+      </div>
+      <div class="rm-next">
+        <span>Tiếp theo: Bài <span id="h009-next-lesson">26</span> · <span id="h009-due-count">0</span> mục tới lượt ôn</span>
+        <button id="h009-next-open" class="rm-open-btn" type="button">Mở ›</button>
+      </div>
+    </section>
+
+    <nav id="main-menu" class="menu-grid" aria-label="Menu chính">
+      <button class="main-menu-btn menu-card" type="button" data-menu="kana">
+        <span class="menu-icon" aria-hidden="true">あ</span>
+        <span class="menu-text">
+          <span class="menu-title">Học Hiragana và Katakana</span>
+          <span class="menu-badge" id="h009-badge-kana">Đã thuộc 76/196 chữ</span>
+        </span>
+      </button>
+      <button class="main-menu-btn menu-card" type="button" data-menu="vocab">
+        <span class="menu-icon" aria-hidden="true">単</span>
+        <span class="menu-text">
+          <span class="menu-title">Học từ vựng</span>
+          <span class="menu-badge" id="h009-badge-vocab">Đã ôn xong</span>
+        </span>
+      </button>
+      <button class="main-menu-btn menu-card" type="button" data-menu="grammar">
+        <span class="menu-icon" aria-hidden="true">文</span>
+        <span class="menu-text">
+          <span class="menu-title">Học ngữ pháp</span>
+          <span class="menu-badge" id="h009-badge-grammar">Đã ôn xong</span>
+        </span>
+      </button>
+      <button class="main-menu-btn menu-card" type="button" data-menu="practice">
+        <span class="menu-icon" aria-hidden="true">練</span>
+        <span class="menu-text">
+          <span class="menu-title">Luyện tập</span>
+          <span class="menu-badge" id="h009-badge-practice">Bài 26 sẵn sàng</span>
+        </span>
+      </button>
+      <button class="main-menu-btn menu-card" type="button" data-menu="progress">
+        <span class="menu-icon" aria-hidden="true">進</span>
+        <span class="menu-text">
+          <span class="menu-title">Theo dõi tiến độ</span>
+          <span class="menu-badge" id="h009-badge-progress">Tuần này học 4 ngày</span>
+        </span>
+      </button>
+    </nav>
+
+    <div id="h009-sheet-slot"></div>
+    <div id="h009-toast-slot" aria-live="polite"></div>
   </div>
   <div id="progress-screen" class="quiz-container" style="display: none;">
     <h2>Tiến Trình Học</h2>
@@ -513,7 +576,10 @@
   <script src="grammarData.js"></script>
   <script src="grammarSrs.js"></script>
   <script src="grammarStorage.js"></script>
+  <script src="data/contentStore.js"></script>
+  <script src="data/progressStore.js"></script>
   <script src="grammarStudy.js"></script>
   <script src="vocabStudy.js"></script>
+  <script src="h009App.js"></script>
 </body>
 </html>
