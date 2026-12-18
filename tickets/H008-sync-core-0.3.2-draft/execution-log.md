@@ -25,3 +25,13 @@
 | Test grammar | `node --test tests/grammar/grammar_srs.test.js` | PASS 24/24 (`grammar-test-output.txt`) |
 
 - Commit thi công: nằm trên `feature/h008-sync-core-0.3.2-draft` (SHA xem `git log` / báo cáo `worker_done`); chưa push, chưa merge `develop` — chờ Reviewer độc lập và Cổng 2 của Phong.
+
+### 3. Lead kiểm tra trước Cổng 2
+- Chạy kiểm chứng độc lập trên worktree `feature/h008-sync-core-0.3.2-draft`:
+  - `./scripts/setup-worktree.sh --verify`: PASSED (`cba3342db78d307ccceba0cb24ad77ff3089742e`, 2 kits).
+  - `./scripts/verify.sh --mode project .`: PASSED (`errors=0, warnings=0`).
+  - `node --test tests/vocab/vocab_srs.test.js`: 39/39 pass.
+  - `node --test tests/grammar/grammar_srs.test.js`: 24/24 pass.
+- Tự thao tác web Hiragna thật qua Chrome headless (desktop 1280x900):
+  - Home (`01-home-desktop.png`), Học từ vựng (`02-vocab-desktop.png`), Học ngữ pháp (`03-grammar-desktop.png`) mở bình thường, không hồi quy, `consoleErrors: []`, `pageErrors: []`.
+- Dừng **Cổng 2** chờ Phong nghiệm thu và cho phép merge vào `develop`.
