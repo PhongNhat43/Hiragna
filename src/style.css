@@ -4726,6 +4726,12 @@ body {
   background: #22C55E;
   color: #052E16;
 }
+/* Thuộc tính hidden phải thắng mọi display đặt qua class (vd .h009-script-row display:flex) */
+#kana-shell [hidden],
+#practice-shell [hidden],
+#progress-shell [hidden] {
+  display: none !important;
+}
 .h009-seg {
   display: flex;
   gap: 4px;

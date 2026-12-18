@@ -476,6 +476,14 @@ test('GĐ2/GĐ3: thứ tự script — content/progress trước grammarStudy/vo
   assert.ok(idx('data/progressStore.js') < idx('vocabStudy.js'), 'progressStore phải trước vocabStudy');
   assert.ok(idx('h009App.js') > idx('vocabStudy.js'), 'h009App phải sau vocabStudy');
   assert.ok(idx('h009App.js') > idx('grammarStudy.js'), 'h009App phải sau grammarStudy');
+  // GĐ3 fix theo nghiệm thu Chrome thật: bỏ nạp 5 script legacy gây lỗi addEventListener.
+  ['progress.js', 'numberData.js', 'quiz.js', 'numberTrainer.js', 'dailyLesson.js'].forEach(name => {
+    assert.ok(html.indexOf('<script src="' + name + '"></script>') < 0,
+      'script legacy ' + name + ' phải đã bị gỡ khỏi index.html');
+  });
+  assert.ok(idx('hiraganaData.js') > 0 && idx('hiraganaData.js') < idx('vocabData.js'),
+    'hiraganaData.js phải nạp trước vocabData.js');
+  assert.ok(idx('lessonsData.js') > 0, 'lessonsData.js được giữ lại');
   const appSource = fs.readFileSync(path.join(repoRoot, 'src', 'h009App.js'), 'utf8');
   assert.ok(appSource.indexOf('getComputedMetrics') >= 0, 'h009App phải đọc metrics thật');
   assert.ok(appSource.indexOf('Đang hoàn thiện ở Giai đoạn 3') < 0,
