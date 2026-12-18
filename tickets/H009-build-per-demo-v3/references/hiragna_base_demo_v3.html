@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Hiragna</title>
+<style>
+  :root {
+    --bg: #0B1120;
+    --surface: #131C31;
+    --surface-2: #1B2740;
+    --border: #26334D;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --accent: #22C55E;
+    --accent-ink: #052E16;
+    --danger: #F87171;
+    --warn: #FBBF24;
+    --lego: #3B82F6;
+    --lego-bg: rgba(59, 130, 246, 0.12);
+
+    /* Scoped Light Theme for Approved Vocab (H004R/v4) & Grammar (H007/Lego v3) */
+    --lt-bg: #F8FAFC;
+    --lt-card: #FFFFFF;
+    --lt-soft: #F1F5F9;
+    --lt-fg: #0F172A;
+    --lt-sub: #475569;
+    --lt-muted: #64748B;
+    --lt-border: #E2E8F0;
+    --lt-primary: #1B6B43;
+    --lt-primary-hover: #145334;
+    --lt-primary-soft: #E6F4EC;
+    --lt-accent: #2563EB;
+    --lt-accent-soft: #EFF6FF;
+    --lt-warn: #D97706;
+    --lt-warn-soft: #FEF3C7;
+    --lt-danger: #DC2626;
+    --lt-danger-soft: #FEE2E2;
+    --lt-hl-bg: #FEF08A;
+    --lt-hl-fg: #854D0E;
+
+    --r-card: 14px;
+    --r-btn: 12px;
+    --r-piece: 10px;
+    --t-22: 22px;
+    --t-16: 16px;
+    --t-14: 14px;
+    --t-12: 12px;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font-ui);
+    background: #060A14;
+    color: var(--text);
+    font-size: var(--t-14);
+    line-height: 1.5;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .jp { font-family: var(--font-jp); }
+
+  .phone {
+    width: 100%;
+    max-width: 412px;
+    height: min(844px, calc(100dvh - 24px));
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 32px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: background .15s ease;
+  }
+
+  .phone.theme-light {
+    background: var(--lt-bg);
+    color: var(--lt-fg);
+    border-color: #334155;
+  }
+
+  @media (max-width: 460px) {
+    body { padding: 0; background: var(--bg); }
+    .phone { max-width: 100%; height: 100dvh; border-radius: 0; border: none; }
+  }
+
+  /* Topbar */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+  .theme-light .topbar {
+    background: var(--lt-card);
+    border-bottom-color: var(--lt-border);
+    color: var(--lt-fg);
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: var(--r-piece);
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    font-size: var(--t-14);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .theme-light .icon-btn {
+    border-color: var(--lt-border);
+    background: var(--lt-soft);
+    color: var(--lt-fg);
+  }
+
+  .top-title {
+    font-size: var(--t-16);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .level-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: var(--t-12);
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .script-seg {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .theme-light .script-seg {
+    background: var(--lt-soft);
+    border-color: var(--lt-border);
+  }
+
+  .script-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: var(--t-12);
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .theme-light .script-btn { color: var(--lt-sub); }
+  .script-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .theme-light .script-btn.active {
+    background: var(--lt-fg);
+    color: #FFFFFF;
+  }
+
+  /* Progress strip */
+  .progress-strip {
+    height: 4px;
+    background: var(--surface-2);
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .theme-light .progress-strip { background: var(--lt-border); }
+  .progress-strip > div {
+    height: 100%;
+    background: var(--accent);
+    transition: width .2s ease-out;
+  }
+  .theme-light .progress-strip > div { background: var(--lt-primary); }
+
+  /* Viewport */
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .viewport.has-footer { padding-bottom: 92px; }
+
+  .h1 { font-size: var(--t-22); font-weight: 700; line-height: 1.3; }
+  .h2 { font-size: var(--t-16); font-weight: 700; line-height: 1.35; }
+  .body-txt { font-size: var(--t-14); color: var(--text); }
+  .theme-light .body-txt { color: var(--lt-fg); }
+  .muted { font-size: var(--t-12); color: var(--muted); }
+  .theme-light .muted { color: var(--lt-muted); }
+  .sub { font-size: var(--t-14); color: var(--muted); }
+  .theme-light .sub { color: var(--lt-sub); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .theme-light .card {
+    background: var(--lt-card);
+    border-color: var(--lt-border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .card-tap { cursor: pointer; }
+  .card-tap:active { background: var(--surface-2); }
+  .theme-light .card-tap:active { background: var(--lt-soft); }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .row-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+  /* Buttons */
+  .btn-primary {
+    width: 100%;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: var(--r-btn);
+    padding: 13px 16px;
+    font-size: var(--t-16);
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .theme-light .btn-primary { background: var(--lt-primary); color: #FFFFFF; }
+  .theme-light .btn-primary:hover { background: var(--lt-primary-hover); }
+  .btn-primary:disabled {
+    background: var(--surface-2);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+  .theme-light .btn-primary:disabled {
+    background: var(--lt-soft);
+    color: var(--lt-muted);
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: var(--r-btn);
+    padding: 11px 14px;
+    font-size: var(--t-14);
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .theme-light .btn-ghost {
+    border-color: var(--lt-border);
+    background: var(--lt-card);
+    color: var(--lt-fg);
+  }
+  .btn-ghost:disabled { opacity: .45; cursor: not-allowed; }
+
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: var(--r-piece);
+    padding: 6px 10px;
+    font-size: var(--t-12);
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .theme-light .btn-sm {
+    border-color: var(--lt-border);
+    background: var(--lt-soft);
+    color: var(--lt-fg);
+  }
+
+  .btn-link {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: var(--t-14);
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .theme-light .btn-link { color: var(--lt-accent); }
+
+  .sticky-footer {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 12;
+  }
+  .theme-light .sticky-footer {
+    background: var(--lt-card);
+    border-top-color: var(--lt-border);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--t-12);
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .theme-light .badge { background: var(--lt-soft); color: var(--lt-sub); }
+  .badge.ok { color: var(--accent); background: rgba(34,197,94,.12); }
+  .theme-light .badge.ok { color: var(--lt-primary); background: var(--lt-primary-soft); }
+  .badge.warn { color: var(--warn); background: rgba(251,191,36,.12); }
+  .theme-light .badge.warn { color: var(--lt-warn); background: var(--lt-warn-soft); }
+  .badge.bad { color: var(--danger); background: rgba(248,113,113,.12); }
+  .theme-light .badge.bad { color: var(--lt-danger); background: var(--lt-danger-soft); }
+
+  /* 5-state status dot (H004R/v4) */
+  .st-dot {
+    width: 24px; height: 24px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .st-new { border: 2px solid #94A3B8; color: #94A3B8; }
+  .st-learning { background: #DBEAFE; color: #1D4ED8; }
+  .st-due { background: var(--lt-warn); color: #FFFFFF; }
+  .st-ok { background: var(--lt-primary); color: #FFFFFF; }
+  .st-mastered { background: #EAB308; color: #FFFFFF; }
+
+  /* Segmented control */
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .theme-light .seg { background: var(--lt-soft); border-color: var(--lt-border); }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: var(--t-14);
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .theme-light .seg-btn { color: var(--lt-sub); }
+  .seg-btn.active { background: var(--surface-2); color: var(--text); }
+  .theme-light .seg-btn.active {
+    background: var(--lt-card);
+    color: var(--lt-fg);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  .pill-due {
+    background: var(--lt-warn);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 99px;
+  }
+
+  /* Filter chips */
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; flex-shrink: 0; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--lt-border);
+    background: var(--lt-card);
+    color: var(--lt-sub);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: var(--t-12);
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .chip.active { background: var(--lt-fg); color: #FFFFFF; border-color: var(--lt-fg); }
+
+  /* Circular Roadmap on Home */
+  .rm-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rm-main {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .rm-ring-wrap {
+    width: 114px;
+    height: 114px;
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rm-ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+  }
+  .rm-ring-title { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.15; }
+  .rm-ring-sub { font-size: 10.5px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+  .rm-stages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .rm-stage {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .rm-stage.active {
+    border-color: var(--accent);
+    background: rgba(34, 197, 94, 0.08);
+  }
+  .rm-stage-left { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+  .rm-stage-desc { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .rm-next {
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  /* Progress metric grid */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-piece);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stat-num { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .stat-lbl { font-size: 12px; color: var(--muted); }
+  .stat-sub { font-size: 11.5px; color: var(--accent); font-weight: 700; margin-top: 2px; }
+
+  .sw-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-piece);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pbar { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .pbar > div { height: 100%; background: var(--accent); border-radius: 999px; }
+
+  .menu-grid { display: flex; flex-direction: column; gap: 10px; }
+  .menu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    color: var(--text);
+  }
+  .menu-card:active { background: var(--surface-2); }
+  .menu-icon {
+    width: 44px; height: 44px;
+    border-radius: var(--r-piece);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--t-16);
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* Kana table */
+  .kana-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .kana-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-piece);
+    padding: 10px 4px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--text);
+  }
+  .kana-cell.learned { border-color: rgba(34,197,94,.5); background: rgba(34,197,94,.08); }
+  .kana-char { font-size: var(--t-22); font-weight: 700; line-height: 1.2; }
+
+  /* Ruby */
+  ruby { ruby-position: over; }
+  rt { font-size: 0.56em; color: var(--muted); font-weight: 500; }
+  .theme-light rt { color: var(--lt-muted); }
+
+  /* Grammar Lego v3 */
+  .lego-steps {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: center;
+    gap: 4px;
+    background: var(--lt-bg);
+    padding: 10px 8px;
+    border-radius: var(--r-piece);
+  }
+  .lego-piece {
+    background: var(--lt-card);
+    border: 1px solid var(--lt-border);
+    border-radius: 8px;
+    padding: 7px 5px;
+    text-align: center;
+  }
+  .lego-tag { font-size: 9.5px; font-weight: 700; color: var(--lt-muted); text-transform: uppercase; margin-bottom: 2px; }
+  .lego-val { font-size: 14px; font-weight: 700; line-height: 1.45; }
+  .lego-arrow { font-size: 14px; font-weight: 800; color: var(--lt-muted); }
+  .strike { text-decoration: line-through; color: var(--lt-danger); opacity: .85; }
+  .hl { background: var(--lt-hl-bg); color: var(--lt-hl-fg); padding: 1px 4px; border-radius: 5px; font-weight: 800; }
+  .warn-box { background: var(--lt-warn-soft); border-left: 4px solid var(--lt-warn); padding: 10px 12px; border-radius: 8px; font-size: 13.5px; color: #78350F; }
+  .word-tap { border-bottom: 1.5px dashed #94A3B8; cursor: pointer; }
+
+  /* Flashcard */
+  .flashcard {
+    background: var(--lt-card);
+    border: 1px solid var(--lt-border);
+    border-radius: var(--r-card);
+    padding: 32px 16px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  /* Quiz options */
+  .opt-col { display: flex; flex-direction: column; gap: 8px; }
+  .opt-row {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: var(--r-btn);
+    padding: 13px 16px;
+    font-size: var(--t-16);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .theme-light .opt-row { border-color: var(--lt-border); background: var(--lt-card); color: var(--lt-fg); }
+  .opt-row.lego-opt { border-style: dashed; border-color: var(--lego); background: var(--lego-bg); }
+  .theme-light .opt-row.lego-opt { border-style: solid; border-color: var(--lt-border); background: var(--lt-card); text-align: center; }
+  .opt-row.correct { border-style: solid; border-color: var(--accent); background: rgba(34,197,94,.14); color: var(--accent); font-weight: 700; }
+  .theme-light .opt-row.correct { border-color: var(--lt-primary); background: var(--lt-primary-soft); color: var(--lt-primary); }
+  .opt-row.wrong { border-style: solid; border-color: var(--danger); background: rgba(248,113,113,.14); color: var(--danger); font-weight: 700; }
+  .theme-light .opt-row.wrong { border-color: var(--lt-danger); background: var(--lt-danger-soft); color: var(--lt-danger); }
+  .opt-row:disabled { cursor: default; }
+
+  .feedback { border-radius: var(--r-card); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .feedback.ok { background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.4); }
+  .theme-light .feedback.ok { background: var(--lt-primary-soft); border-color: #BBF7D0; color: #14532D; }
+  .feedback.bad { background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.4); }
+  .theme-light .feedback.bad { background: var(--lt-danger-soft); border-color: #FECACA; color: #7F1D1D; }
+
+  /* Practice checklist */
+  .check-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    color: var(--text);
+  }
+  .check-row.selected { border-color: var(--accent); background: rgba(34,197,94,.06); }
+  .check-box {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--t-12);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .check-row.selected .check-box { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  .summary-bar {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-btn);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  /* Bottom Sheet */
+  .sheet-bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: flex-end;
+    z-index: 30;
+  }
+  .sheet-panel {
+    width: 100%;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 14px 16px 24px;
+    max-height: 82%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--text);
+  }
+  .theme-light .sheet-panel { background: var(--lt-card); border-top-color: var(--lt-border); color: var(--lt-fg); }
+  .sheet-opt {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: var(--r-btn);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+  }
+  .sheet-opt.active { border-color: var(--accent); }
+  .sheet-opt.locked { opacity: .6; }
+
+  .toast {
+    position: absolute;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0F172A;
+    color: #FFFFFF;
+    font-size: var(--t-12);
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 999px;
+    z-index: 50;
+    max-width: 90%;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,.25);
+  }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div id="topbar"></div>
+  <div id="pstrip"></div>
+  <div id="viewport" class="viewport"></div>
+  <div id="footerSlot"></div>
+  <div id="sheetSlot"></div>
+  <div id="toastSlot"></div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const LEARNER = {
+    currentLesson: 26,
+    completedLessons: 25, // N5 Bài 1-25 completed; currently studying N4 Bài 26
+    totalGoalLessons: 50, // JLPT N4 goal (Bài 1-50)
+    goalLabel: "JLPT N4",
+    daysThisWeek: 4
+  };
+
+  const SRS_STEPS = [1, 3, 7, 14, 30];
+  function nextSrs(d) {
+    const i = SRS_STEPS.indexOf(d);
+    return i === -1 ? 1 : SRS_STEPS[Math.min(i + 1, SRS_STEPS.length - 1)];
+  }
+  function dropSrs(d) {
+    if (d >= 30) return 7;
+    if (d >= 14) return 3;
+    if (d >= 7) return 3;
+    return 1;
+  }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // ====== SINGLE SOURCE OF TRUTH DATA (One learner at Bài 26 N4, finished N5 Bài 1-25) ======
+  const KANA_DATA = {
+    hiragana: [
+      { row: "Nguyên âm", chars: [
+        { ch: "あ", ro: "a", ex: "あさ", exVi: "buổi sáng", learned: true },
+        { ch: "い", ro: "i", ex: "いえ", exVi: "ngôi nhà", learned: true },
+        { ch: "う", ro: "u", ex: "うみ", exVi: "biển", learned: true },
+        { ch: "え", ro: "e", ex: "えき", exVi: "nhà ga", learned: true },
+        { ch: "お", ro: "o", ex: "おちゃ", exVi: "trà", learned: true }
+      ]},
+      { row: "Hàng K", chars: [
+        { ch: "か", ro: "ka", ex: "かさ", exVi: "cái ô", learned: true },
+        { ch: "き", ro: "ki", ex: "きた", exVi: "phía bắc", learned: true },
+        { ch: "く", ro: "ku", ex: "くつ", exVi: "giày", learned: true },
+        { ch: "け", ro: "ke", ex: "いけ", exVi: "cái ao", learned: true },
+        { ch: "こ", ro: "ko", ex: "ここ", exVi: "ở đây", learned: true }
+      ]}
+    ],
+    katakana: [
+      { row: "Nguyên âm", chars: [
+        { ch: "ア", ro: "a", ex: "アイス", exVi: "kem", learned: true },
+        { ch: "イ", ro: "i", ex: "イン", exVi: "vào", learned: true },
+        { ch: "ウ", ro: "u", ex: "ウール", exVi: "len", learned: true },
+        { ch: "エ", ro: "e", ex: "エア", exVi: "không khí", learned: true },
+        { ch: "オ", ro: "o", ex: "オン", exVi: "bật", learned: false }
+      ]},
+      { row: "Hàng K", chars: [
+        { ch: "カ", ro: "ka", ex: "カメラ", exVi: "máy ảnh", learned: true },
+        { ch: "キ", ro: "ki", ex: "キー", exVi: "chìa khóa", learned: true },
+        { ch: "ク", ro: "ku", ex: "クラス", exVi: "lớp học", learned: false },
+        { ch: "ケ", ro: "ke", ex: "ケーキ", exVi: "bánh kem", learned: false },
+        { ch: "コ", ro: "ko", ex: "コーヒー", exVi: "cà phê", learned: true }
+      ]}
+    ]
+  };
+
+  // Every vocab item carries its own attempts/correct & status -> ALL metrics compute dynamically from VOCAB
+  const VOCAB = [
+    { id: "v1", level: "N5", lesson: "Bài 8 · Tính từ", kanji: "高い", kana: "たかい", furi: '<ruby>高<rt>たか</rt></ruby>い', romaji: "takai", hanViet: "CAO", meaning: "Đắt, cao", pos: "Tính từ -i", usage: "Dùng với giá tiền hoặc độ cao.", kanjiInfo: { ch: "高", hv: "CAO", strokes: 10, rad: "高", words: ["高校 (こうこう · THPT)", "最高 (さいこう · Tuyệt nhất)"] }, ex: { kanji: "この本は高いです。", kana: "このほんはたかいです。", furi: 'この<ruby>本<rt>ほん</rt></ruby>は<ruby>高<rt>たか</rt></ruby>いです。', romaji: "kono hon wa takai desu", vi: "Quyển sách này đắt." }, status: "mastered", srsDays: 30, attempts: 6, correct: 6 },
+    { id: "v2", level: "N5", lesson: "Bài 8 · Tính từ", kanji: "静か", kana: "しずか", furi: '<ruby>静<rt>しず</rt></ruby>か', romaji: "shizuka", hanViet: "TĨNH", meaning: "Yên tĩnh", pos: "Tính từ -na", usage: "Đi với な trước danh từ (静かな部屋).", kanjiInfo: { ch: "静", hv: "TĨNH", strokes: 14, rad: "青", words: ["安静 (あんせい · Yên nghỉ)"] }, ex: { kanji: "この部屋は静かです。", kana: "このへやはしずかです。", furi: 'この<ruby>部屋<rt>へや</rt></ruby>は<ruby>静<rt>しず</rt></ruby>かです。', romaji: "kono heya wa shizuka desu", vi: "Căn phòng này yên tĩnh." }, status: "ok", srsDays: 14, attempts: 5, correct: 4 },
+    { id: "v3", level: "N5", lesson: "Bài 9 · Sở thích", kanji: "料理", kana: "りょうり", furi: '<ruby>料理<rt>りょうり</rt></ruby>', romaji: "ryouri", hanViet: "LIỆU LÝ", meaning: "Món ăn, nấu ăn", pos: "Danh từ", usage: "Thường đi với が (料理が好き).", kanjiInfo: { ch: "料", hv: "LIỆU", strokes: 10, rad: "斗", words: ["無料 (むりょう · Miễn phí)"] }, ex: { kanji: "日本料理が好きです。", kana: "にほんりょうりがすきです。", furi: '<ruby>日本料理<rt>にほんりょうり</rt></ruby>が<ruby>好<rt>す</rt></ruby>きです。', romaji: "nihon ryouri ga suki desu", vi: "Tôi thích món ăn Nhật." }, status: "due", srsDays: 3, attempts: 6, correct: 2 },
+    { id: "v4", level: "N5", lesson: "Bài 9 · Sở thích", kanji: "テレビ", kana: "テレビ", furi: "テレビ", romaji: "terebi", hanViet: "", meaning: "Tivi", pos: "Danh từ", usage: "Dùng với を 見ます (xem tivi).", kanjiInfo: null, ex: { kanji: "夜テレビを見ます。", kana: "よるテレビをみます。", furi: '<ruby>夜<rt>よる</rt></ruby>テレビを<ruby>見<rt>み</rt></ruby>ます。', romaji: "yoru terebi o mimasu", vi: "Buổi tối tôi xem tivi." }, status: "mastered", srsDays: 30, attempts: 4, correct: 4 },
+    { id: "v5", level: "N4", lesson: "Bài 26 · Giải thích lý do", kanji: "説明", kana: "せつめい", furi: '<ruby>説明<rt>せつめい</rt></ruby>', romaji: "setsumei", hanViet: "THUYẾT MINH", meaning: "Giải thích", pos: "Danh từ", usage: "Thường đi với します.", kanjiInfo: { ch: "説", hv: "THUYẾT", strokes: 14, rad: "言", words: ["小説 (しょうせつ · Tiểu thuyết)"] }, ex: { kanji: "もう一度説明してください。", kana: "もういちどせつめいしてください。", furi: 'もう<ruby>一度<rt>いちど</rt></ruby><ruby>説明<rt>せつめい</rt></ruby>してください。', romaji: "mou ichido setsumei shite kudasai", vi: "Xin hãy giải thích lại một lần nữa." }, status: "due", srsDays: 1, attempts: 4, correct: 2 },
+    { id: "v6", level: "N4", lesson: "Bài 26 · Giải thích lý do", kanji: "準備", kana: "じゅんび", furi: '<ruby>準備<rt>じゅんび</rt></ruby>', romaji: "junbi", hanViet: "CHUẨN BỊ", meaning: "Chuẩn bị", pos: "Danh từ", usage: "Dùng với の + 準備 (chuyến đi, bài kiểm tra).", kanjiInfo: { ch: "準", hv: "CHUẨN", strokes: 13, rad: "水", words: ["基準 (きじゅん · Tiêu chuẩn)"] }, ex: { kanji: "明日の準備をします。", kana: "あしたのじゅんびをします。", furi: '<ruby>明日<rt>あした</rt></ruby>の<ruby>準備<rt>じゅんび</rt></ruby>をします。', romaji: "ashita no junbi o shimasu", vi: "Tôi chuẩn bị cho ngày mai." }, status: "learning", srsDays: 1, attempts: 2, correct: 1 },
+    { id: "v7", level: "N4", lesson: "Bài 26 · Giải thích lý do", kanji: "予約", kana: "よやく", furi: '<ruby>予約<rt>よやく</rt></ruby>', romaji: "yoyaku", hanViet: "DỰ ƯỚC", meaning: "Đặt trước", pos: "Danh từ", usage: "Đặt bàn, phòng hoặc lịch hẹn.", kanjiInfo: { ch: "約", hv: "ƯỚC", strokes: 9, rad: "糸", words: ["約束 (やくそく · Lời hứa)"] }, ex: { kanji: "病院を予約しました。", kana: "びょういんをよやくしました。", furi: '<ruby>病院<rt>びょういん</rt></ruby>を<ruby>予約<rt>よやく</rt></ruby>しました。', romaji: "byouin o yoyaku shimashita", vi: "Tôi đã đặt lịch bệnh viện." }, status: "new", srsDays: 0, attempts: 0, correct: 0 }
+  ];
+
+  // Every grammar item carries its own attempts/correct & status -> ALL metrics compute dynamically from GRAMMAR
+  const GRAMMAR = [
+    { id: "g1", level: "N5", lesson: "Bài 8 · Tính từ", purpose: 'Nói "không ..." với tính từ đuôi い', shortDesc: "Phủ định tính chất như đắt, nóng, lạnh, thú vị.", pattern: "〜くないです", badgeRomaji: "~kunai desu",
+      meaningExplain: "Dùng khi muốn phủ định một tính chất với tính từ kết thúc bằng い.",
+      lego: {
+        root: { kanji: "高い", kana: "たかい", furi: '<ruby>高<rt>たか</rt></ruby>い' },
+        change: { kanji: '高<span class="strike">い</span> + <span class="hl">くない</span>', kana: 'たか<span class="strike">い</span> + <span class="hl">くない</span>', furi: '<ruby>高<rt>たか</rt></ruby><span class="strike">い</span> + <span class="hl">くない</span>' },
+        done: { kanji: '高<span class="hl">くないです</span>', kana: 'たか<span class="hl">くないです</span>', furi: '<ruby>高<rt>たか</rt></ruby><span class="hl">くないです</span>' }
+      },
+      legoNote: "Bỏ <strong>い</strong>, gắn <strong>くないです</strong> (quá khứ: くなかったです)",
+      examples: [
+        { parts: [{ kanji: "この ", kana: "この ", furi: "この " }, { kanji: "本", kana: "ほん", furi: '<ruby>本<rt>ほん</rt></ruby>', tip: "ほん (hon) · Sách" }, { kanji: ' は 高<span class="hl">くないです</span>。', kana: ' は たか<span class="hl">くないです</span>。', furi: ' は <ruby>高<rt>たか</rt></ruby><span class="hl">くないです</span>。' }], plain: "このほんはたかくないです。", romaji: "Kono hon wa takakunai desu.", vi: "Quyển sách này không đắt." }
+      ],
+      warn: 'Ngoại lệ hay sai: ❌ いくないです → ✅ <strong>よくないです</strong> (riêng いい - tốt/hay).',
+      cloze: { before: { kanji: "この 映画 は ", kana: "この えいが は ", furi: 'この <ruby>映画<rt>えいが</rt></ruby> は ' }, after: "。", vi: "Bộ phim này không hay (dùng いい).", options: ["よくないです", "いくないです", "いいじゃありません"], answer: "よくないです", romaji: "Kono eiga wa yokunai desu.", why: "Ngoại lệ: いい luôn đổi thành よくないです." },
+      status: "mastered", srsDays: 30, attempts: 5, correct: 5 },
+    { id: "g2", level: "N5", lesson: "Bài 9 · Sở thích", purpose: 'Nói "thích / giỏi / hiểu cái gì"', shortDesc: "Chọn đúng trợ từ が cho đối tượng yêu thích hoặc năng lực.", pattern: "N が 好きです", badgeRomaji: "N ga suki desu",
+      meaningExplain: "Diễn đạt sở thích (すき), khả năng giỏi (じょうず) hoặc sự hiểu biết (わかります).",
+      lego: {
+        root: { kanji: "料理", kana: "りょうり", furi: '<ruby>料理<rt>りょうり</rt></ruby>' },
+        change: { kanji: '料理 + <span class="hl">が</span>', kana: 'りょうり + <span class="hl">が</span>', furi: '<ruby>料理<rt>りょうり</rt></ruby> + <span class="hl">が</span>' },
+        done: { kanji: '<span class="hl">が</span> 好きです', kana: '<span class="hl">が</span> すきです', furi: '<span class="hl">が</span> <ruby>好<rt>す</rt></ruby>きです' }
+      },
+      legoNote: "Đối tượng trước すき / じょうず luôn đi với <strong>が</strong>",
+      examples: [
+        { parts: [{ kanji: "私は ", kana: "わたしは ", furi: '<ruby>私<rt>わたし</rt></ruby>は ' }, { kanji: "日本料理", kana: "にほんりょうり", furi: '<ruby>日本料理<rt>にほんりょうり</rt></ruby>', tip: "にほんりょうり · Món ăn Nhật" }, { kanji: ' <span class="hl">が</span> 好きです。', kana: ' <span class="hl">が</span> すきです。', furi: ' <span class="hl">が</span> <ruby>好<rt>す</rt></ruby>きです。' }], plain: "わたしはにほんりょうりがすきです。", romaji: "Watashi wa nihon ryouri ga suki desu.", vi: "Tôi thích món ăn Nhật." }
+      ],
+      warn: 'Lỗi hay gặp nhất: dùng ❌ を thay vì ✅ <strong>が</strong> cho đối tượng thích/giỏi/hiểu.',
+      cloze: { before: { kanji: "私は 歌 ", kana: "わたしは うた ", furi: '<ruby>私<rt>わたし</rt></ruby>は <ruby>歌<rt>うた</rt></ruby> ' }, after: " 上手です。", vi: "Tôi hát giỏi.", options: ["が", "を", "に"], answer: "が", romaji: "Watashi wa uta ga jouzu desu.", why: "じょうず (giỏi) đi với trợ từ が, không dùng を." },
+      status: "due", srsDays: 3, attempts: 6, correct: 2 },
+    { id: "g3", level: "N4", lesson: "Bài 26 · Giải thích lý do", purpose: "Giải thích lý do lịch sự với ～んです", shortDesc: "Nói lý do hoặc hỏi hoàn cảnh tự nhiên.", pattern: "〜んです", badgeRomaji: "~n desu",
+      meaningExplain: "Đặt んです sau thể thường để giải thích lý do hoặc nhấn mạnh hoàn cảnh.",
+      lego: {
+        root: { kanji: "遅れた", kana: "おくれた", furi: '<ruby>遅<rt>おく</rt></ruby>れた' },
+        change: { kanji: '遅れた + <span class="hl">んです</span>', kana: 'おくれた + <span class="hl">んです</span>', furi: '<ruby>遅<rt>おく</rt></ruby>れた + <span class="hl">んです</span>' },
+        done: { kanji: '遅れた<span class="hl">んです</span>', kana: 'おくれた<span class="hl">んです</span>', furi: '<ruby>遅<rt>おく</rt></ruby>れた<span class="hl">んです</span>' }
+      },
+      legoNote: "Trước <strong>んです</strong> dùng thể thường",
+      examples: [
+        { parts: [{ kanji: "バスが 遅れた", kana: "バスが おくれた", furi: 'バスが <ruby>遅<rt>おく</rt></ruby>れた' }, { kanji: '<span class="hl">んです</span>。', kana: '<span class="hl">んです</span>。', furi: '<span class="hl">んです</span>。' }], plain: "バスがおくれたんです。", romaji: "Basu ga okureta n desu.", vi: "Tại vì xe buýt bị trễ." }
+      ],
+      warn: "Đừng quên đưa động từ về thể thường trước んです.",
+      cloze: { before: { kanji: "頭が 痛い ", kana: "あたまが いたい ", furi: '<ruby>頭<rt>あたま</rt></ruby>が <ruby>痛<rt>いた</rt></ruby>い ' }, after: "。", vi: "Vì tôi đang bị đau đầu.", options: ["んです", "でした", "ます"], answer: "んです", romaji: "Atama ga itai n desu.", why: "Thể thường いたい + んです để giải thích lý do." },
+      status: "due", srsDays: 1, attempts: 4, correct: 2 }
+  ];
+
+  // Practice Workshop (derived from same lessons)
+  const PRACTICE_LESSONS = [
+    { id: "Bài 8 · Tính từ", title: "Bài 8 · Tính từ", desc: "Phủ định & miêu tả", count: 2 },
+    { id: "Bài 9 · Sở thích", title: "Bài 9 · Sở thích", desc: "Trợ từ が, 好き, 上手", count: 2 },
+    { id: "Bài 26 · Giải thích lý do", title: "Bài 26 · Giải thích lý do", desc: "Nói lý do với ～んです", count: 2 }
+  ];
+
+  const SCENARIOS = [
+    { id: "p1", lesson: "Bài 8 · Tính từ", skill: "grammar", person: "Bạn cùng lớp", situation: "Bạn vừa xem xong một bộ phim và thấy không hay.", goal: "Nói phủ định với いい", prompt: { kanji: "この映画は（　）です。", kana: "このえいがは（　）です。", furi: 'この<ruby>映画<rt>えいが</rt></ruby>は（　）です。' }, options: ["よくない", "いくない", "よいじゃない", "くない"], answer: "よくない", romaji: "kono eiga wa yokunai desu", explain: "いい là ngoại lệ, khi phủ định phải dùng よくない.", backGrammarId: "g1" },
+    { id: "p2", lesson: "Bài 8 · Tính từ", skill: "vocab", person: "Nhân viên cửa hàng", situation: "Bạn cầm một chiếc cặp lên và thấy giá khá cao.", goal: "Nhận diện từ chỉ giá đắt", prompt: { kanji: "高い", kana: "たかい", furi: '<ruby>高<rt>たか</rt></ruby>い' }, options: ["Đắt, cao", "Yên tĩnh", "Chuẩn bị", "Món ăn"], answer: "Đắt, cao", romaji: "takai", explain: "高い dùng để nói về giá đắt hoặc độ cao.", backVocabId: "v1" },
+    { id: "p3", lesson: "Bài 9 · Sở thích", skill: "assembly", person: "Đồng nghiệp Nhật", situation: "Bạn muốn khen cô ấy hát rất hay.", goal: "Chọn đúng trợ từ sau 歌", prompt: { kanji: "姉は歌（　）上手です。", kana: "あねはうた（　）じょうずです。", furi: '<ruby>姉<rt>あね</rt></ruby>は<ruby>歌<rt>うた</rt></ruby>（　）<ruby>上手<rt>じょうず</rt></ruby>です。' }, options: ["が", "を", "に", "で"], answer: "が", romaji: "ane wa uta ga jouzu desu", explain: "Trước 上手 (giỏi) và 好き (thích) dùng trợ từ が.", backGrammarId: "g2" },
+    { id: "p4", lesson: "Bài 9 · Sở thích", skill: "vocab", person: "Bạn bè", situation: "Bạn muốn kể về món ăn yêu thích.", goal: "Chọn đúng nghĩa của 料理", prompt: { kanji: "料理", kana: "りょうり", furi: '<ruby>料理<rt>りょうり</rt></ruby>' }, options: ["Món ăn, nấu ăn", "Giải thích", "Tivi", "Yên tĩnh"], answer: "Món ăn, nấu ăn", romaji: "ryouri", explain: "料理 nghĩa là món ăn hoặc việc nấu ăn.", backVocabId: "v3" },
+    { id: "p5", lesson: "Bài 26 · Giải thích lý do", skill: "assembly", person: "Quản lý", situation: "Bạn đến muộn và muốn giải thích vì xe buýt tới trễ.", goal: "Ghép đuôi giải thích lý do", prompt: { kanji: "バスが遅れた（　）。", kana: "バスがおくれた（　）。", furi: 'バスが<ruby>遅<rt>おく</rt></ruby>れた（　）。' }, options: ["んです", "でした", "ます", "からに"], answer: "んです", romaji: "basu ga okureta n desu", explain: "Dùng thể thường + んです để giải thích lý do tự nhiên.", backGrammarId: "g3" },
+    { id: "p6", lesson: "Bài 26 · Giải thích lý do", skill: "vocab", person: "Giáo viên", situation: "Bạn chưa nghe rõ lời giảng và muốn nhờ nói lại.", goal: "Chọn đúng nghĩa của 説明", prompt: { kanji: "説明", kana: "せつめい", furi: '<ruby>説明<rt>せつめい</rt></ruby>' }, options: ["Giải thích", "Chuẩn bị", "Đắt, cao", "Món ăn"], answer: "Giải thích", romaji: "setsumei", explain: "説明 có nghĩa là giải thích.", backVocabId: "v5" }
+  ];
+
+  // Dynamic counters for kana & assembly practice (linked to VOCAB/GRAMMAR for single source of truth)
+  const extraStats = {
+    kana: { attempts: 12, correct: 10 },
+    assembly: { attempts: 8, correct: 4 }
+  };
+
+  function getComputedMetrics() {
+    const allKana = [...KANA_DATA.hiragana, ...KANA_DATA.katakana].flatMap(r => r.chars);
+    const kanaDone = allKana.filter(c => c.learned).length;
+    const kanaTotal = allKana.length;
+
+    const vLearned = VOCAB.filter(v => v.status !== "new").length;
+    const vMastered = VOCAB.filter(v => v.status === "mastered").length;
+    const vDue = VOCAB.filter(v => v.status === "due").length;
+    const vAtt = VOCAB.reduce((s, x) => s + x.attempts, 0);
+    const vOk = VOCAB.reduce((s, x) => s + x.correct, 0);
+
+    const gLearned = GRAMMAR.filter(g => g.status !== "new").length;
+    const gMastered = GRAMMAR.filter(g => g.status === "mastered").length;
+    const gDue = GRAMMAR.filter(g => g.status === "due").length;
+    const gAtt = GRAMMAR.reduce((s, x) => s + x.attempts, 0);
+    const gOk = GRAMMAR.reduce((s, x) => s + x.correct, 0);
+
+    const lessonNames = PRACTICE_LESSONS.map(l => l.id);
+    const byLesson = lessonNames.map(name => {
+      const items = [...VOCAB.filter(v => v.lesson === name), ...GRAMMAR.filter(g => g.lesson === name)];
+      const attempts = items.reduce((s, x) => s + x.attempts, 0);
+      const correct = items.reduce((s, x) => s + x.correct, 0);
+      const rate = pct(correct, attempts);
+      const covered = items.filter(x => x.status !== "new").length;
+      return { name, total: items.length, covered, attempts, correct, rate, isWeak: rate < 65 };
+    });
+
+    const skills = {
+      vocab: { label: "Từ vựng", val: pct(vOk, vAtt), attempts: vAtt },
+      grammar: { label: "Ngữ pháp", val: pct(gOk, gAtt), attempts: gAtt },
+      assembly: { label: "Ghép câu", val: pct(extraStats.assembly.correct, extraStats.assembly.attempts), attempts: extraStats.assembly.attempts },
+      kana: { label: "Chữ cái", val: pct(extraStats.kana.correct, extraStats.kana.attempts), attempts: extraStats.kana.attempts }
+    };
+
+    return {
+      kanaDone, kanaTotal,
+      vTotal: VOCAB.length, vLearned, vMastered, vDue,
+      gTotal: GRAMMAR.length, gLearned, gMastered, gDue,
+      totalDue: vDue + gDue,
+      byLesson, skills
+    };
+  }
+
+  // ====== STATE ======
+  const state = {
+    screen: "home",
+    level: "N4",
+    scriptMode: "furi",
+    kanaTab: "hiragana",
+    kanaQuiz: null,
+    vocabTab: "learn",
+    vocabFilter: "all",
+    selectedVocabId: null,
+    vocabStudy: null,
+    vocabReview: null,
+    grammarTab: "learn",
+    selectedGrammarId: null,
+    grammarShowRomaji: true,
+    grammarReview: null,
+    practiceSelected: [],
+    practiceCfg: { count: 5, feedback: "instant", timer: false },
+    practiceSession: null,
+    progressFilter: "all",
+    sheet: null,
+    selectedKana: null,
+    wordTip: null,
+    toast: null,
+    toastTimer: null
+  };
+
+  function isLightScreen() {
+    return ["vocab", "vocabDetail", "vocabStudy", "vocabReview", "grammar", "grammarDetail", "grammarReview"].includes(state.screen);
+  }
+
+  function shouldShowScriptToggle() {
+    return ["kana", "vocab", "vocabDetail", "vocabStudy", "vocabReview", "grammar", "grammarDetail", "grammarReview", "practiceRun"].includes(state.screen);
+  }
+
+  function showToast(msg) {
+    state.toast = msg;
+    renderToast();
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => { state.toast = null; renderToast(); }, 2200);
+  }
+
+  function speakJp(text) {
+    try {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ja-JP"; u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      } else {
+        showToast("Trình duyệt chưa hỗ trợ đọc tự động");
+      }
+    } catch (e) {
+      showToast("Không phát được âm thanh lúc này");
+    }
+  }
+
+  function renderJp(obj) {
+    if (!obj) return "";
+    if (state.scriptMode === "kana") return obj.kana || obj.kanji || "";
+    if (state.scriptMode === "kanji") return obj.kanji || obj.kana || "";
+    return obj.furi || obj.kanji || obj.kana || "";
+  }
+
+  function go(scr) { state.sheet = null; state.screen = scr; render(); }
+  function pct(c, a) { return a ? Math.round((c / a) * 100) : 0; }
+
+  function statusDot(st) {
+    const map = { new: ['st-new', ''], learning: ['st-learning', '◐'], due: ['st-due', '!'], ok: ['st-ok', '✓'], mastered: ['st-mastered', '★'] };
+    const [cls, txt] = map[st] || map.new;
+    return `<span class="st-dot ${cls}">${txt}</span>`;
+  }
+
+  // ====== TOPBAR ======
+  function renderTopBar() {
+    const isHome = state.screen === "home";
+    const titles = {
+      home: "Hiragna", kana: "Hiragana & Katakana", vocab: "Học từ vựng",
+      vocabDetail: "Chi tiết từ vựng", vocabStudy: "Flashcard & Kiểm tra",
+      vocabReview: "Ôn tập từ vựng", grammar: "Học ngữ pháp",
+      grammarDetail: "Chi tiết ngữ pháp", grammarReview: "Ôn tập ngữ pháp",
+      practice: "Luyện tập",
+      practiceRun: state.practiceSession ? state.practiceSession.queue[state.practiceSession.idx].lesson : "Luyện tập",
+      practiceResult: "Kết quả luyện tập", progress: "Theo dõi tiến độ"
+    };
+    const rightHtml = isHome
+      ? `<button type="button" class="level-btn" id="btnLevel">${state.level} ▾</button>`
+      : (shouldShowScriptToggle() ? `<div class="script-seg" aria-label="Chế độ chữ"><button type="button" class="script-btn ${state.scriptMode==='kana'?'active':''}" data-script="kana">あ</button><button type="button" class="script-btn ${state.scriptMode==='furi'?'active':''}" data-script="furi">漢+あ</button><button type="button" class="script-btn ${state.scriptMode==='kanji'?'active':''}" data-script="kanji">漢</button></div>` : "");
+    return `<header class="topbar"><div class="topbar-left">${!isHome ? `<button type="button" class="icon-btn" id="btnBack">←</button>` : ""}<div class="top-title">${titles[state.screen] || "Hiragna"}</div></div>${rightHtml}</header>`;
+  }
+
+  function renderProgressStrip() {
+    if (state.screen === "vocabReview" && state.vocabReview) {
+      const p = Math.round(((state.vocabReview.idx + (state.vocabReview.picked ? 1 : 0)) / state.vocabReview.queue.length) * 100);
+      return `<div class="progress-strip"><div style="width:${p}%"></div></div>`;
+    }
+    if (state.screen === "grammarReview" && state.grammarReview) {
+      const p = Math.round(((state.grammarReview.idx + (state.grammarReview.picked ? 1 : 0)) / state.grammarReview.queue.length) * 100);
+      return `<div class="progress-strip"><div style="width:${p}%"></div></div>`;
+    }
+    if (state.screen === "practiceRun" && state.practiceSession) {
+      const p = Math.round(((state.practiceSession.idx + (state.practiceSession.picked ? 1 : 0)) / state.practiceSession.queue.length) * 100);
+      return `<div class="progress-strip"><div style="width:${p}%"></div></div>`;
+    }
+    return "";
+  }
+
+  // ====== HOME (CIRCULAR ROADMAP + 5 MENU ITEMS) ======
+  function screenHome() {
+    const m = getComputedMetrics();
+    const ratio = LEARNER.currentLesson / LEARNER.totalGoalLessons;
+    const r = 48;
+    const circ = 2 * Math.PI * r;
+    const offset = circ * (1 - ratio);
+
+    return {
+      footer: "",
+      html: `
+        <div class="col" style="gap:2px">
+          <div class="h1">Hiragna</div>
+          <div class="sub">Mục tiêu ${LEARNER.goalLabel} · Đang ở Bài ${LEARNER.currentLesson}</div>
+        </div>
+
+        <div class="rm-card">
+          <div class="rm-main">
+            <div class="rm-ring-wrap">
+              <svg width="114" height="114" viewBox="0 0 114 114" style="transform:rotate(-90deg)">
+                <circle cx="57" cy="57" r="${r}" fill="none" stroke="#1B2740" stroke-width="10"/>
+                <circle cx="57" cy="57" r="${r}" fill="none" stroke="#22C55E" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/>
+              </svg>
+              <div class="rm-ring-center">
+                <div class="rm-ring-title">Bài ${LEARNER.currentLesson}</div>
+                <div class="rm-ring-sub">trên ${LEARNER.totalGoalLessons} bài tới ${LEARNER.goalLabel}</div>
+              </div>
+            </div>
+
+            <div class="rm-stages">
+              <div class="rm-stage">
+                <span class="rm-stage-left"><span style="color:var(--accent)">✓</span> N5</span>
+                <span class="rm-stage-desc">Đã học xong</span>
+              </div>
+              <div class="rm-stage active">
+                <span class="rm-stage-left" style="color:var(--accent)">N4</span>
+                <span class="rm-stage-desc" style="color:var(--text)">Đang học</span>
+              </div>
+              <div class="rm-stage">
+                <span class="rm-stage-left" style="color:var(--muted)">N3</span>
+                <span class="rm-stage-desc">Sắp có</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rm-next">
+            <span class="muted">Tiếp theo: <strong style="color:var(--text)">Bài 26 · ${m.totalDue} mục tới lượt ôn</strong></span>
+            <button type="button" class="btn-link" data-go="vocab" style="font-size:12px;padding:0">Mở ›</button>
+          </div>
+        </div>
+
+        <div class="menu-grid">
+          <button type="button" class="menu-card" data-go="kana">
+            <div class="row-wrap" style="flex-wrap:nowrap">
+              <div class="menu-icon">あ</div>
+              <div class="col"><div class="h2">Học Hiragana và Katakana</div><div class="muted">Bảng chữ, cách đọc, nghe và nhận mặt chữ</div><div class="badge ok" style="width:fit-content">Đã thuộc ${m.kanaDone}/${m.kanaTotal} chữ</div></div>
+            </div><span>›</span>
+          </button>
+          <button type="button" class="menu-card" data-go="vocab">
+            <div class="row-wrap" style="flex-wrap:nowrap">
+              <div class="menu-icon">語</div>
+              <div class="col"><div class="h2">Học từ vựng</div><div class="muted">Theo bài, Hán Việt, nghe và lật thẻ</div><div class="badge ${m.vDue?'warn':'ok'}" style="width:fit-content">${m.vDue?`Còn ${m.vDue} từ tới lượt ôn`:'Đã ôn xong'}</div></div>
+            </div><span>›</span>
+          </button>
+          <button type="button" class="menu-card" data-go="grammar">
+            <div class="row-wrap" style="flex-wrap:nowrap">
+              <div class="menu-icon">組</div>
+              <div class="col"><div class="h2">Học ngữ pháp</div><div class="muted">Ghép câu Lego theo mục đích giao tiếp</div><div class="badge ${m.gDue?'warn':'ok'}" style="width:fit-content">${m.gDue?`Còn ${m.gDue} mẫu tới lượt ôn`:'Đã ôn xong'}</div></div>
+            </div><span>›</span>
+          </button>
+          <button type="button" class="menu-card" data-go="practice">
+            <div class="row-wrap" style="flex-wrap:nowrap">
+              <div class="menu-icon">✎</div>
+              <div class="col"><div class="h2">Luyện tập</div><div class="muted">Xưởng lắp câu theo tình huống</div><div class="badge ok" style="width:fit-content">Bài 26 sẵn sàng</div></div>
+            </div><span>›</span>
+          </button>
+          <button type="button" class="menu-card" data-go="progress">
+            <div class="row-wrap" style="flex-wrap:nowrap">
+              <div class="menu-icon">◎</div>
+              <div class="col"><div class="h2">Theo dõi tiến độ</div><div class="muted">Đã học gì, mạnh yếu ở đâu và chi tiết</div><div class="badge ok" style="width:fit-content">Tuần này học ${LEARNER.daysThisWeek} ngày</div></div>
+            </div><span>›</span>
+          </button>
+        </div>
+      `
+    };
+  }
+
+  function screenKana() {
+    const rows = KANA_DATA[state.kanaTab];
+    const allChars = rows.flatMap(r => r.chars);
+    const done = allChars.filter(c => c.learned).length;
+    if (state.kanaQuiz) {
+      const q = state.kanaQuiz;
+      const answered = q.picked !== null;
+      const isOk = q.picked === q.answer;
+      return {
+        footer: "",
+        html: `<div class="row"><div class="h2">Luyện nhận mặt chữ</div><button type="button" class="btn-sm" id="btnExitKanaQuiz">Thoát</button></div><div class="card" style="text-align:center;padding:24px 16px"><div class="jp" style="font-size:48px;font-weight:700">${q.ch}</div><div class="sub">Chữ này đọc là gì?</div></div><div class="opt-col">${q.options.map(opt => { let cls = "opt-row"; if (answered) { if (opt === q.answer) cls += " correct"; else if (opt === q.picked) cls += " wrong"; } return `<button type="button" class="${cls}" data-kq="${opt}" ${answered?'disabled':''}>${opt}</button>`; }).join("")}</div>${answered ? `<div class="feedback ${isOk?'ok':'bad'}"><strong>${isOk?'Đúng rồi!':'Chưa đúng — đáp án là '+q.answer}</strong><div class="muted">Ví dụ: ${q.ex} (${q.exVi})</div></div><button type="button" class="btn-primary" id="btnNextKanaQuiz">Câu tiếp theo</button>` : ""}`
+      };
+    }
+    return {
+      footer: `<div class="sticky-footer"><button type="button" class="btn-primary" id="btnStartKanaQuiz">Luyện nhận mặt chữ</button></div>`,
+      html: `<div class="seg"><button type="button" class="seg-btn ${state.kanaTab==='hiragana'?'active':''}" data-kanatab="hiragana">Hiragana</button><button type="button" class="seg-btn ${state.kanaTab==='katakana'?'active':''}" data-kanatab="katakana">Katakana</button></div><div class="card"><div class="row"><div class="h2">${state.kanaTab==='hiragana'?'Hiragana':'Katakana'}</div><span class="badge ok">Đã thuộc ${done}/${allChars.length}</span></div><div class="pbar"><div style="width:${pct(done, allChars.length)}%"></div></div></div>${rows.map(r => `<div class="col" style="gap:8px"><div class="h2">${r.row}</div><div class="kana-grid">${r.chars.map(c => `<button type="button" class="kana-cell ${c.learned?'learned':''}" data-kana-ch="${c.ch}"><span class="kana-char jp">${c.ch}</span><span class="muted">${c.ro}</span></button>`).join("")}</div></div>`).join("")}`
+    };
+  }
+
+  // ====== H004R VOCAB (LIGHT THEME, BOTTOM SHEET -> DETAIL) ======
+  function screenVocab() {
+    const dueList = VOCAB.filter(v => v.status === "due");
+    const seg = `<div class="seg"><button type="button" class="seg-btn ${state.vocabTab==='learn'?'active':''}" data-vtab="learn">Bài học</button><button type="button" class="seg-btn ${state.vocabTab==='review'?'active':''}" data-vtab="review">Ôn tập ${dueList.length?`<span class="pill-due">${dueList.length}</span>`:''}</button></div>`;
+    if (state.vocabTab === "review") {
+      return { footer: "", html: `${seg}<div class="card">${dueList.length?`<div class="h2">Còn ${dueList.length} từ tới lượt ôn lại</div><div class="sub">Mỗi lượt tối đa 5 từ tới lượt, không bù từ chưa tới hạn.</div><button type="button" class="btn-primary" id="btnStartVocabReview">Bắt đầu ôn</button>`:`<div class="h2">Hôm nay bạn đã ôn xong từ vựng</div><div class="sub">Chưa có từ nào tới lượt ôn lại.</div>`}</div>` };
+    }
+    const counts = { all: VOCAB.length, new: 0, learning: 0, due: 0, ok: 0, mastered: 0 };
+    VOCAB.forEach(v => { counts[v.status] = (counts[v.status] || 0) + 1; });
+    const chipLabels = [["all","Tất cả"],["new","Chưa học"],["learning","Đang học"],["due","Hôm nay"],["ok","Đã nhớ"],["mastered","Đã vững"]].filter(([k]) => k === "all" || counts[k] > 0);
+    const list = state.vocabFilter === "all" ? VOCAB : VOCAB.filter(v => v.status === state.vocabFilter);
+    const lessons = [...new Set(list.map(v => v.lesson))];
+    return {
+      footer: "",
+      html: `${seg}<div class="chip-row">${chipLabels.map(([k, lbl]) => `<button type="button" class="chip ${state.vocabFilter===k?'active':''}" data-vfilter="${k}">${lbl} (${counts[k]})</button>`).join("")}</div>${lessons.map(ls => `<div class="col" style="gap:8px"><div class="muted" style="font-weight:700;text-transform:uppercase">${ls}</div>${list.filter(v => v.lesson === ls).map(v => `<div class="card card-tap" data-quick-vocab="${v.id}" style="padding:12px 14px"><div class="row"><div class="col"><div class="jp h2">${renderJp(v)}</div><div class="sub">${v.meaning}${v.hanViet ? ` · ${v.hanViet}` : ""}</div><div class="muted">${v.kana} · ${v.romaji}</div></div><div class="row-wrap"><button type="button" class="btn-sm" data-speak="${v.kana}">🔊</button>${statusDot(v.status)}</div></div></div>`).join("")}</div>`).join("")}`
+    };
+  }
+
+  function screenVocabDetail() {
+    const v = VOCAB.find(x => x.id === state.selectedVocabId) || VOCAB[0];
+    const isLearned = v.status !== "new";
+    return {
+      footer: `<div class="sticky-footer"><div class="row" style="gap:8px"><button type="button" class="btn-primary" id="btnStudyVocab" style="flex:1.4">Xem lại Flashcard</button><button type="button" class="btn-ghost" id="btnEarlyVocab" style="flex:1" ${isLearned?'':'disabled'}>Cần ôn sớm</button></div>${!isLearned ? `<div class="muted" style="text-align:center">Nút Cần ôn sớm chỉ dùng cho từ đã học.</div>` : ""}</div>`,
+      html: `<div class="card"><div class="row"><div class="jp h1">${renderJp(v)}</div><button type="button" class="btn-sm" data-speak="${v.kana}">🔊 Nghe</button></div><div class="h2">${v.meaning}</div><div class="muted">${v.kana} · ${v.romaji}</div><div class="row-wrap"><span class="badge">${v.pos}</span>${v.hanViet ? `<span class="badge ok">Hán Việt: ${v.hanViet}</span>` : ""}</div></div><div class="card"><div class="row"><div class="h2">Ví dụ & cách dùng</div><button type="button" class="btn-sm" data-speak="${v.ex.kana}">🔊 Nghe</button></div><div class="jp h2">${renderJp(v.ex)}</div><div class="muted">${v.ex.romaji}</div><div class="sub">${v.ex.vi}</div><div class="muted" style="border-top:1px dashed var(--lt-border);padding-top:8px">${v.usage}</div></div>${v.kanjiInfo ? `<div class="card"><div class="h2">Phân tích Kanji</div><div class="row"><div class="jp" style="font-size:32px;font-weight:700">${v.kanjiInfo.ch}</div><div class="col" style="flex:1"><div class="body-txt"><strong>${v.kanjiInfo.hv}</strong> · ${v.kanjiInfo.strokes} nét · Bộ ${v.kanjiInfo.rad}</div><div class="muted">${v.kanjiInfo.words.join(" · ")}</div></div></div></div>` : ""}`
+    };
+  }
+
+  function screenVocabStudy() {
+    const s = state.vocabStudy; const v = VOCAB.find(x => x.id === s.id);
+    if (s.phase === "card") {
+      return { footer: "", html: `<div class="row"><span class="badge">${v.lesson}</span><button type="button" class="btn-sm" data-speak="${v.kana}">🔊 Nghe</button></div><div class="flashcard" id="flashcardBox"><div class="jp" style="font-size:34px;font-weight:700">${renderJp(v)}</div>${s.flipped ? `<div class="h2" style="color:var(--lt-primary)">${v.meaning}</div><div class="muted">${v.kana} · ${v.romaji}</div>${v.hanViet ? `<span class="badge ok">Hán Việt: ${v.hanViet}</span>` : ""}<div class="sub">${v.ex.vi}</div>` : `<div class="sub">Chạm vào thẻ để lật xem nghĩa</div>`}</div>${s.flipped ? `<button type="button" class="btn-primary" id="btnToVocabQuiz">Kiểm tra nghĩa</button>` : `<button type="button" class="btn-primary" id="btnFlipCard">Lật thẻ</button>`}` };
+    }
+    const answered = s.picked !== null; const isOk = s.picked === s.answer;
+    return { footer: "", html: `<div class="row"><span class="badge">${v.lesson}</span><button type="button" class="btn-sm" data-speak="${v.kana}">🔊 Nghe</button></div><div class="card" style="text-align:center"><div class="jp h1">${renderJp(v)}</div><div class="sub">Chọn nghĩa đúng</div></div><div class="opt-col">${s.options.map(opt => { let cls = "opt-row"; if (answered) { if (opt === s.answer) cls += " correct"; else if (opt === s.picked) cls += " wrong"; } return `<button type="button" class="${cls}" data-vq="${opt}" ${answered?'disabled':''}>${opt}</button>`; }).join("")}</div>${answered ? `<div class="feedback ${isOk?'ok':'bad'}"><strong>${isOk?'Đúng rồi!':'Chưa đúng — đáp án là '+s.answer}</strong><div class="muted">${v.kana} · ${v.romaji}</div></div><button type="button" class="btn-primary" id="btnDoneVocabStudy">Xong</button>` : ""}` };
+  }
+
+  function screenVocabReview() {
+    const r = state.vocabReview;
+    if (r.idx >= r.queue.length) return { footer: "", html: `<div class="card" style="text-align:center;padding:24px 16px"><div class="h1">Xong lượt ôn từ vựng</div><div class="sub">Đúng ${r.ok}/${r.queue.length} câu.</div><button type="button" class="btn-primary" data-go="vocab">Quay lại Học từ vựng</button></div>` };
+    const q = r.queue[r.idx]; const answered = r.picked !== null; const isOk = r.picked === q.answer;
+    return { footer: "", html: `<div class="row"><span class="badge">${q.lesson}</span><button type="button" class="btn-sm" data-speak="${q.kana}">🔊 Nghe</button></div><div class="card" style="text-align:center"><div class="jp h1">${renderJp(q)}</div><div class="sub">Câu ${r.idx+1}/${r.queue.length}</div></div><div class="opt-col">${q.options.map(opt => { let cls = "opt-row"; if (answered) { if (opt === q.answer) cls += " correct"; else if (opt === r.picked) cls += " wrong"; } return `<button type="button" class="${cls}" data-vrq="${opt}" ${answered?'disabled':''}>${opt}</button>`; }).join("")}</div>${answered ? `<div class="feedback ${isOk?'ok':'bad'}"><strong>${isOk?'Đúng rồi!':'Chưa đúng — đáp án là '+q.answer}</strong><div class="muted">${q.kana} · ${q.romaji}</div></div><button type="button" class="btn-primary" id="btnNextVocabReview">${r.idx+1<r.queue.length?'Câu tiếp theo':'Xem kết quả'}</button>` : ""}` };
+  }
+
+  // ====== H007 LEGO V3 GRAMMAR (LIGHT THEME) ======
+  function screenGrammar() {
+    const dueList = GRAMMAR.filter(g => g.status === "due");
+    const seg = `<div class="seg"><button type="button" class="seg-btn ${state.grammarTab==='learn'?'active':''}" data-gtab="learn">Bài học</button><button type="button" class="seg-btn ${state.grammarTab==='review'?'active':''}" data-gtab="review">Ôn tập ${dueList.length?`<span class="pill-due">${dueList.length}</span>`:''}</button></div>`;
+    if (state.grammarTab === "review") return { footer: "", html: `${seg}<div class="card">${dueList.length?`<div class="h2">Còn ${dueList.length} mẫu câu tới lượt ôn lại</div><div class="sub">Làm bằng câu đục lỗ chọn mảnh ghép.</div><button type="button" class="btn-primary" id="btnStartGrammarReview">Bắt đầu ôn</button>`:`<div class="h2">Hôm nay bạn đã ôn xong ngữ pháp</div><div class="sub">Chưa có mẫu câu nào tới lượt.</div>`}</div>` };
+    const lessons = [...new Set(GRAMMAR.map(g => g.lesson))];
+    return { footer: "", html: `${seg}${lessons.map(ls => `<div class="col" style="gap:8px"><div class="muted" style="font-weight:700;text-transform:uppercase">${ls}</div>${GRAMMAR.filter(g => g.lesson === ls).map(g => `<div class="card card-tap" data-open-grammar="${g.id}"><div class="row"><div class="col"><div class="h2">${g.purpose}</div><div class="sub">${g.shortDesc}</div><div class="row-wrap"><span class="badge ok jp">${g.pattern}</span><span class="muted">${g.badgeRomaji}</span></div></div>${statusDot(g.status)}</div></div>`).join("")}</div>`).join("")}` };
+  }
+
+  function screenGrammarDetail() {
+    const g = GRAMMAR.find(x => x.id === state.selectedGrammarId) || GRAMMAR[0];
+    return {
+      footer: `<div class="sticky-footer"><button type="button" class="btn-primary" id="btnPracticeThisGrammar">Luyện lắp câu (đục lỗ) →</button></div>`,
+      html: `<div class="card"><div class="muted">${g.lesson}</div><div class="h1">${g.purpose}</div><div class="sub">${g.meaningExplain}</div></div><div class="card"><div class="row"><div class="h2">1. Ý nghĩa & 3 khối lắp ghép</div><span class="muted">${g.badgeRomaji}</span></div><div class="lego-steps"><div class="lego-piece"><div class="lego-tag">Gốc</div><div class="lego-val jp">${renderJp(g.lego.root)}</div></div><div class="lego-arrow">→</div><div class="lego-piece"><div class="lego-tag">Bỏ/Ghép</div><div class="lego-val jp">${renderJp(g.lego.change)}</div></div><div class="lego-arrow">→</div><div class="lego-piece"><div class="lego-tag">Hoàn chỉnh</div><div class="lego-val jp">${renderJp(g.lego.done)}</div></div></div><div class="muted" style="text-align:center">${g.legoNote}</div></div><div class="card"><div class="row"><div class="h2">2. Ví dụ thực tế</div><button type="button" class="btn-sm" id="btnToggleGRomaji">Romaji: ${state.grammarShowRomaji?'BẬT':'TẮT'}</button></div>${g.examples.map(ex => `<div class="col" style="gap:4px"><div class="row"><div class="jp h2">${ex.parts.map(p => p.tip ? `<span class="word-tap" data-word-tip="${p.tip}">${renderJp(p)}</span>` : renderJp(p)).join("")}</div><button type="button" class="btn-sm" data-speak="${ex.plain}">🔊 Nghe</button></div>${state.grammarShowRomaji ? `<div class="muted" style="color:var(--lt-accent)">${ex.romaji}</div>` : ""}<div class="sub">${ex.vi}</div></div>`).join("")}</div><div class="card"><div class="h2">3. Lưu ý tránh sai</div><div class="warn-box">${g.warn}</div></div>`
+    };
+  }
+
+  function screenGrammarReview() {
+    const r = state.grammarReview;
+    if (r.idx >= r.queue.length) return { footer: "", html: `<div class="card" style="text-align:center;padding:24px 16px"><div class="h1">Xong lượt ôn ngữ pháp</div><div class="sub">Đúng ${r.ok}/${r.queue.length} câu.</div><button type="button" class="btn-primary" data-go="grammar">Quay lại Học ngữ pháp</button></div>` };
+    const q = r.queue[r.idx]; const answered = r.picked !== null; const isOk = r.picked === q.cloze.answer;
+    return { footer: "", html: `<div class="row"><span class="badge">${q.lesson}</span><span class="muted">Câu ${r.idx+1}/${r.queue.length}</span></div><div class="card" style="text-align:center"><div class="muted">Chạm mảnh ghép đúng vào chỗ trống</div><div class="jp h2">${renderJp(q.cloze.before)}<span class="badge ok">${answered ? q.cloze.answer : "___"}</span>${q.cloze.after}</div><div class="sub">${q.cloze.vi}</div></div><div class="opt-col">${q.shuffledOptions.map(opt => { let cls = "opt-row lego-opt"; if (answered) { if (opt === q.cloze.answer) cls += " correct"; else if (opt === r.picked) cls += " wrong"; } return `<button type="button" class="${cls}" data-grq="${opt}" ${answered?'disabled':''}>${opt}</button>`; }).join("")}</div>${answered ? `<div class="feedback ${isOk?'ok':'bad'}"><strong>${isOk?'Đúng rồi!':'Chưa đúng — đáp án là '+q.cloze.answer}</strong><div>${q.cloze.why}</div><div class="muted">${q.cloze.romaji}</div></div><button type="button" class="btn-primary" id="btnNextGrammarReview">${r.idx+1<r.queue.length?'Câu tiếp theo':'Xem kết quả'}</button>` : ""}` };
+  }
+
+  // ====== PRACTICE ======
+  function screenPractice() {
+    const sel = state.practiceSelected; const canStart = sel.length > 0;
+    const avail = SCENARIOS.filter(s => sel.includes(s.lesson)).length;
+    const runCount = Math.min(state.practiceCfg.count, avail || state.practiceCfg.count);
+    return {
+      footer: `<div class="sticky-footer"><div class="summary-bar" id="btnOpenPracticeCfg"><span class="muted">${state.practiceCfg.count} câu · ${state.practiceCfg.feedback==='instant'?'Đáp án ngay':'Cuối buổi'} · ${state.practiceCfg.timer?'Có tính giờ':'Không tính giờ'}</span><span style="color:var(--accent);font-size:12px;font-weight:700">Đổi</span></div><button type="button" class="btn-primary" id="btnStartPractice" ${canStart?'':'disabled'}>${canStart?`Bắt đầu luyện · ${runCount} câu`:'Chọn ít nhất 1 bài'}</button></div>`,
+      html: `<div class="col" style="gap:4px"><div class="h1">Xưởng lắp câu</div><div class="sub">Chọn 1 hoặc nhiều bài để luyện theo tình huống. Không ghi lịch ôn.</div></div><div class="col" style="gap:8px">${PRACTICE_LESSONS.map(ls => { const on = sel.includes(ls.id); return `<button type="button" class="check-row ${on?'selected':''}" data-toggle-lesson="${ls.id}"><div class="check-box">${on?'✓':''}</div><div class="col"><div class="h2">${ls.title}</div><div class="muted">${ls.desc} · ${ls.count} tình huống</div></div></button>`; }).join("")}</div>`
+    };
+  }
+
+  function screenPracticeRun() {
+    const p = state.practiceSession; const cur = p.queue[p.idx]; const answered = p.picked !== null; const isOk = p.picked === cur.answer;
+    return {
+      footer: "",
+      html: `<div class="row"><span class="badge">${cur.lesson}</span><span class="muted">Câu ${p.idx+1}/${p.queue.length}${state.practiceCfg.timer?' · ⏱':''}</span></div><div class="card"><div class="muted">Đối thoại: ${cur.person} · ${cur.goal}</div><div class="body-txt">${cur.situation}</div><div class="jp h2">${renderJp(cur.prompt)}</div></div><div class="opt-col">${cur.shuffledOptions.map(opt => { let cls = "opt-row lego-opt"; if (answered) { if (opt === cur.answer) cls += " correct"; else if (opt === p.picked) cls += " wrong"; } return `<button type="button" class="${cls}" data-pq="${opt}" ${answered?'disabled':''}>${opt}</button>`; }).join("")}</div>${answered && state.practiceCfg.feedback === "instant" ? `<div class="feedback ${isOk?'ok':'bad'}"><strong>${isOk?'Đúng rồi!':'Chưa đúng — đáp án là '+cur.answer}</strong><div>${cur.explain}</div><div class="muted">${cur.romaji}</div>${!isOk && (cur.backGrammarId || cur.backVocabId) ? `<button type="button" class="btn-link" id="btnBackLesson" style="text-align:left;padding-left:0">Xem lại khối bài học →</button>` : ""}</div><button type="button" class="btn-primary" id="btnNextPractice">${p.idx+1<p.queue.length?'Câu tiếp theo':'Xem kết quả'}</button>` : (answered ? `<button type="button" class="btn-primary" id="btnNextPractice">${p.idx+1<p.queue.length?'Câu tiếp theo':'Xem kết quả'}</button>` : "")}`
+    };
+  }
+
+  function screenPracticeResult() {
+    const p = state.practiceSession; const elapsed = Math.max(1, Math.round((Date.now() - p.startedAt) / 1000));
+    const wrongItems = p.results.filter(r => !r.ok).map(r => r.item);
+    return {
+      footer: "",
+      html: `<div class="card" style="text-align:center;padding:20px 16px"><div class="h1">Đúng ${p.ok}/${p.queue.length}</div><div class="sub">Thời gian: ${elapsed} giây · Không ghi lịch ôn.</div></div><div class="card"><div class="h2">Xem lại từng câu</div>${p.results.map(r => `<div class="row" style="border-top:1px solid var(--border);padding-top:8px"><div class="col"><div class="body-txt">${r.item.goal}</div><div class="muted">Đáp án: ${r.item.answer}</div></div><span class="badge ${r.ok?'ok':'bad'}">${r.ok?'Đúng':'Sai'}</span></div>`).join("")}</div>${wrongItems.length ? `<button type="button" class="btn-primary" id="btnRetryWrong">Luyện lại câu vừa sai (${wrongItems.length})</button>` : `<button type="button" class="btn-primary" data-go="practice">Chọn bài khác</button>`}`
+    };
+  }
+
+  // ====== PROGRESS (3 LAYERS: ĐÃ HỌC GÌ / MẠNH YẾU / RADAR & PHÂN RÃ) ======
+  function buildRadarSvg(axes) {
+    const cx = 130, cy = 115, r = 72, n = axes.length;
+    const pts = s => axes.map((a, i) => { const ang = -Math.PI/2 + (i*2*Math.PI)/n; return `${(cx+r*s*Math.cos(ang)).toFixed(1)},${(cy+r*s*Math.sin(ang)).toFixed(1)}`; }).join(" ");
+    const dataPts = axes.map((a, i) => { const ang = -Math.PI/2 + (i*2*Math.PI)/n; const rr = r*(a.val/100); return `${(cx+rr*Math.cos(ang)).toFixed(1)},${(cy+rr*Math.sin(ang)).toFixed(1)}`; }).join(" ");
+    const labels = axes.map((a, i) => { const ang = -Math.PI/2 + (i*2*Math.PI)/n; return `<text x="${(cx+(r+22)*Math.cos(ang)).toFixed(1)}" y="${(cy+(r+18)*Math.sin(ang)).toFixed(1)}" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="700">${a.label} (${a.val}%)</text>`; }).join("");
+    return `<svg viewBox="0 0 260 225" width="100%" style="max-width:260px;margin:0 auto;display:block"><polygon points="${pts(1)}" fill="none" stroke="#26334D"/><polygon points="${pts(0.66)}" fill="none" stroke="#26334D"/><polygon points="${pts(0.33)}" fill="none" stroke="#26334D"/><polygon points="${dataPts}" fill="rgba(34,197,94,0.22)" stroke="#22C55E" stroke-width="2"/>${labels}</svg>`;
+  }
+
+  function screenProgress() {
+    const m = getComputedMetrics();
+    const axes = [m.skills.vocab, m.skills.grammar, m.skills.assembly, m.skills.kana].filter(a => a.attempts > 0);
+    const strongLesson = m.byLesson.slice().sort((a,b) => b.rate - a.rate)[0];
+    const weakLessons = m.byLesson.filter(l => l.isWeak).sort((a,b) => a.rate - b.rate);
+    const shown = state.progressFilter === "weak" ? m.byLesson.filter(x => x.isWeak) : m.byLesson;
+
+    return {
+      footer: "",
+      html: `
+        <!-- LAYER 1: ĐÃ HỌC ĐƯỢC NHỮNG GÌ -->
+        <div class="card">
+          <div class="row"><div class="h2">Đã học được những gì</div><span class="badge warn">${m.totalDue} mục chờ ôn</span></div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-num">${LEARNER.completedLessons}/${LEARNER.totalGoalLessons}</div>
+              <div class="stat-lbl">Bài đã học xong</div>
+              <div class="stat-sub">Đang ở Bài ${LEARNER.currentLesson}</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">${m.kanaDone}/${m.kanaTotal}</div>
+              <div class="stat-lbl">Chữ Kana đã thuộc</div>
+              <div class="stat-sub">Hiragana & Katakana</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">${m.vLearned}/${m.vTotal}</div>
+              <div class="stat-lbl">Từ vựng đã học</div>
+              <div class="stat-sub">${m.vMastered} từ nhớ bền</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">${m.gLearned}/${m.gTotal}</div>
+              <div class="stat-lbl">Mẫu ngữ pháp đã học</div>
+              <div class="stat-sub">${m.gMastered} mẫu nhớ bền</div>
+            </div>
+          </div>
+          <div class="muted">Hiện có ${m.vDue} từ và ${m.gDue} mẫu câu tới lượt ôn lại.</div>
+        </div>
+
+        <!-- LAYER 2: MẠNH Ở ĐÂU, YẾU Ở ĐÂU -->
+        <div class="card">
+          <div class="h2">Mạnh ở đâu, yếu ở đâu</div>
+          ${strongLesson ? `
+            <div class="sw-item">
+              <div class="row"><span class="badge ok">Mạnh</span><strong class="body-txt">${strongLesson.rate}% đúng</strong></div>
+              <div class="body-txt"><strong>${strongLesson.name}</strong> — Đã làm ${strongLesson.attempts} câu, nắm chắc từ vựng và phủ định.</div>
+            </div>
+          ` : ""}
+          ${weakLessons.map(w => `
+            <div class="sw-item">
+              <div class="row"><span class="badge bad">Yếu</span><strong class="body-txt">${w.rate}% đúng</strong></div>
+              <div class="body-txt"><strong>${w.name}</strong> — Sai nhiều ở ${w.name.includes("Bài 9") ? "trợ từ が và từ vựng sở thích" : "cách ghép đuôi câu giải thích lý do"} (${w.correct}/${w.attempts} câu đúng).</div>
+              <button type="button" class="btn-primary" data-jump-lesson="${w.name}" style="padding:10px 12px;font-size:14px">Vá điểm yếu · Luyện ${w.name}</button>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- LAYER 3: RADAR, NHỊP TUẦN & PHÂN RÃ THEO BÀI -->
+        <div class="card">
+          <div class="row"><div class="h2">Biểu đồ kỹ năng</div><span class="badge ok">Tuần này ${LEARNER.daysThisWeek} ngày</span></div>
+          ${buildRadarSvg(axes)}
+          <div class="muted" style="text-align:center">Tính trực tiếp từ các câu bạn đã làm.</div>
+        </div>
+
+        <div class="seg"><button type="button" class="seg-btn ${state.progressFilter==='all'?'active':''}" data-pfilter="all">Tất cả bài</button><button type="button" class="seg-btn ${state.progressFilter==='weak'?'active':''}" data-pfilter="weak">Điểm yếu</button></div>
+        <div class="col" style="gap:8px">
+          ${shown.length ? shown.map(row => `
+            <div class="card card-tap" data-jump-lesson="${row.name}" style="padding:12px 16px">
+              <div class="row">
+                <div class="col">
+                  <div class="h2">${row.name}</div>
+                  <div class="muted">Phủ ${row.covered}/${row.total} mục · ${row.attempts} câu đã làm · Đúng ${row.rate}%</div>
+                </div>
+                <span class="badge ${row.isWeak?'bad':'ok'}">${row.isWeak?'Cần luyện':'Ổn'}</span>
+              </div>
+            </div>
+          `).join("") : `<div class="card"><div class="sub">Chưa có bài nào dưới ngưỡng cần luyện thêm.</div></div>`}
+        </div>
+      `
+    };
+  }
+
+  // ====== SHEETS ======
+  function renderSheet() {
+    if (!state.sheet) return "";
+    if (state.sheet === "level") {
+      return `<div class="sheet-bg" id="sheetBg"><div class="sheet-panel"><div class="h2">Chọn cấp độ</div><button type="button" class="sheet-opt ${state.level==='N5'?'active':''}" data-set-level="N5"><div><div class="h2">N5</div><div class="muted">Bài 1–25 · Đã học xong</div></div>${state.level==='N5'?'<span class="badge ok">Đang xem</span>':''}</button><button type="button" class="sheet-opt ${state.level==='N4'?'active':''}" data-set-level="N4"><div><div class="h2">N4</div><div class="muted">Bài 26–50 · Đang học</div></div>${state.level==='N4'?'<span class="badge ok">Đang xem</span>':''}</button><button type="button" class="sheet-opt locked" id="btnN3Lock"><div><div class="h2">N3</div><div class="muted">Sắp có</div></div><span class="badge">Khóa</span></button></div></div>`;
+    }
+    if (state.sheet === "vocabQuick" && state.selectedVocabId) {
+      const v = VOCAB.find(x => x.id === state.selectedVocabId);
+      return `<div class="sheet-bg" id="sheetBg"><div class="sheet-panel"><div class="row"><div class="jp h1">${renderJp(v)}</div><button type="button" class="btn-sm" data-speak="${v.kana}">🔊 Nghe</button></div><div class="muted">${v.kana} · ${v.romaji}</div><div class="h2">${v.meaning}</div><div class="muted">${v.pos}${v.hanViet ? ` · Hán Việt: ${v.hanViet}` : ""}</div><div style="background:var(--lt-soft);border-radius:10px;padding:10px 12px"><div class="jp body-txt">${renderJp(v.ex)}</div><div class="sub">${v.ex.vi}</div></div><button type="button" class="btn-primary" id="btnGoVocabDetail">Xem chi tiết</button></div></div>`;
+    }
+    if (state.sheet === "wordTip" && state.wordTip) return `<div class="sheet-bg" id="sheetBg"><div class="sheet-panel"><div class="h2">Nghĩa từ</div><div class="body-txt">${state.wordTip}</div><button type="button" class="btn-primary" id="btnCloseSheet">Đóng</button></div></div>`;
+    if (state.sheet === "kanaChar" && state.selectedKana) { const c = state.selectedKana; return `<div class="sheet-bg" id="sheetBg"><div class="sheet-panel"><div class="row"><div class="jp" style="font-size:40px;font-weight:700">${c.ch}</div><button type="button" class="btn-sm" data-speak="${c.ch}">🔊 Nghe</button></div><div class="h2">Cách đọc: ${c.ro}</div><div class="sub">Ví dụ: <strong class="jp">${c.ex}</strong> — ${c.exVi}</div><button type="button" class="btn-primary" id="btnCloseSheet">Đóng</button></div></div>`; }
+    if (state.sheet === "practiceCfg") {
+      return `<div class="sheet-bg" id="sheetBg"><div class="sheet-panel"><div class="h2">Thiết lập buổi luyện</div><div class="row"><span class="sub">Số câu</span><div class="row-wrap">${[5,10,20].map(n => `<button type="button" class="btn-sm" data-pcnt="${n}" style="${state.practiceCfg.count===n?'border-color:var(--accent);color:var(--accent)':''}">${n}</button>`).join("")}</div></div><div class="row"><span class="sub">Hiện đáp án</span><div class="row-wrap"><button type="button" class="btn-sm" data-pfb="instant" style="${state.practiceCfg.feedback==='instant'?'border-color:var(--accent);color:var(--accent)':''}">Ngay</button><button type="button" class="btn-sm" data-pfb="end" style="${state.practiceCfg.feedback==='end'?'border-color:var(--accent);color:var(--accent)':''}">Cuối buổi</button></div></div><div class="row"><span class="sub">Tính giờ</span><div class="row-wrap"><button type="button" class="btn-sm" data-ptim="0" style="${!state.practiceCfg.timer?'border-color:var(--accent);color:var(--accent)':''}">Không</button><button type="button" class="btn-sm" data-ptim="1" style="${state.practiceCfg.timer?'border-color:var(--accent);color:var(--accent)':''}">Có</button></div></div><div class="row"><span class="sub">Chế độ chữ</span><div class="row-wrap"><button type="button" class="btn-sm" data-script="kana" style="${state.scriptMode==='kana'?'border-color:var(--accent);color:var(--accent)':''}">あ</button><button type="button" class="btn-sm" data-script="furi" style="${state.scriptMode==='furi'?'border-color:var(--accent);color:var(--accent)':''}">漢+あ</button><button type="button" class="btn-sm" data-script="kanji" style="${state.scriptMode==='kanji'?'border-color:var(--accent);color:var(--accent)':''}">漢</button></div></div><button type="button" class="btn-primary" id="btnCloseSheet">Xong</button></div></div>`;
+    }
+    return "";
+  }
+
+  function renderToast() { document.getElementById("toastSlot").innerHTML = state.toast ? `<div class="toast">${state.toast}</div>` : ""; }
+
+  function bindEvents() {
+    const byId = id => document.getElementById(id);
+    const qa = s => document.querySelectorAll(s);
+
+    if (byId("btnBack")) byId("btnBack").onclick = () => {
+      if (state.screen === "vocabDetail" || state.screen === "vocabStudy" || state.screen === "vocabReview") return go("vocab");
+      if (state.screen === "grammarDetail" || state.screen === "grammarReview") return go("grammar");
+      if (state.screen === "practiceRun" || state.screen === "practiceResult") return go("practice");
+      go("home");
+    };
+    if (byId("btnLevel")) byId("btnLevel").onclick = () => { state.sheet = "level"; render(); };
+    qa("[data-script]").forEach(b => b.onclick = () => { state.scriptMode = b.dataset.script; render(); });
+    qa("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+    qa("[data-speak]").forEach(b => b.onclick = (e) => { e.stopPropagation(); speakJp(b.dataset.speak); });
+
+    // Kana
+    qa("[data-kanatab]").forEach(b => b.onclick = () => { state.kanaTab = b.dataset.kanatab; render(); });
+    qa("[data-kana-ch]").forEach(b => b.onclick = () => { const f = KANA_DATA[state.kanaTab].flatMap(r => r.chars).find(c => c.ch === b.dataset.kanaCh); if (f) { state.selectedKana = f; state.sheet = "kanaChar"; render(); } });
+    if (byId("btnStartKanaQuiz")) byId("btnStartKanaQuiz").onclick = () => { const pool = KANA_DATA[state.kanaTab].flatMap(r => r.chars); const t = pool[Math.floor(Math.random()*pool.length)]; state.kanaQuiz = { ch: t.ch, answer: t.ro, ex: t.ex, exVi: t.exVi, options: shuffle([t.ro, ...shuffle(pool.filter(c=>c.ch!==t.ch)).slice(0,3).map(c=>c.ro)]), picked: null }; render(); };
+    if (byId("btnExitKanaQuiz")) byId("btnExitKanaQuiz").onclick = () => { state.kanaQuiz = null; render(); };
+    qa("[data-kq]").forEach(b => b.onclick = () => { state.kanaQuiz.picked = b.dataset.kq; extraStats.kana.attempts++; if (state.kanaQuiz.picked === state.kanaQuiz.answer) extraStats.kana.correct++; render(); });
+    if (byId("btnNextKanaQuiz")) byId("btnNextKanaQuiz").onclick = () => { const pool = KANA_DATA[state.kanaTab].flatMap(r => r.chars); const t = pool[Math.floor(Math.random()*pool.length)]; state.kanaQuiz = { ch: t.ch, answer: t.ro, ex: t.ex, exVi: t.exVi, options: shuffle([t.ro, ...shuffle(pool.filter(c=>c.ch!==t.ch)).slice(0,3).map(c=>c.ro)]), picked: null }; render(); };
+
+    // Vocab
+    qa("[data-vtab]").forEach(b => b.onclick = () => { state.vocabTab = b.dataset.vtab; render(); });
+    qa("[data-vfilter]").forEach(b => b.onclick = () => { state.vocabFilter = b.dataset.vfilter; render(); });
+    qa("[data-quick-vocab]").forEach(b => b.onclick = () => { state.selectedVocabId = b.dataset.quickVocab; state.sheet = "vocabQuick"; render(); });
+    if (byId("btnGoVocabDetail")) byId("btnGoVocabDetail").onclick = () => { state.sheet = null; go("vocabDetail"); };
+    if (byId("btnEarlyVocab")) byId("btnEarlyVocab").onclick = () => { const v = VOCAB.find(x => x.id === state.selectedVocabId); v.status = "due"; showToast("Đã đưa vào Ôn tập hôm nay"); render(); };
+    if (byId("btnStudyVocab")) byId("btnStudyVocab").onclick = () => { const v = VOCAB.find(x => x.id === state.selectedVocabId); state.vocabStudy = { id: v.id, phase: "card", flipped: false, picked: null, answer: v.meaning, options: shuffle([v.meaning, ...shuffle(VOCAB.filter(x=>x.id!==v.id).map(x=>x.meaning)).slice(0,3)]) }; go("vocabStudy"); };
+    if (byId("flashcardBox")) byId("flashcardBox").onclick = () => { state.vocabStudy.flipped = !state.vocabStudy.flipped; render(); };
+    if (byId("btnFlipCard")) byId("btnFlipCard").onclick = () => { state.vocabStudy.flipped = true; render(); };
+    if (byId("btnToVocabQuiz")) byId("btnToVocabQuiz").onclick = () => { state.vocabStudy.phase = "quiz"; render(); };
+    qa("[data-vq]").forEach(b => b.onclick = () => { state.vocabStudy.picked = b.dataset.vq; render(); });
+    if (byId("btnDoneVocabStudy")) byId("btnDoneVocabStudy").onclick = () => go("vocabDetail");
+    if (byId("btnStartVocabReview")) byId("btnStartVocabReview").onclick = () => { const due = VOCAB.filter(x => x.status === "due").slice(0, 5).map(v => ({ ...v, answer: v.meaning, options: shuffle([v.meaning, ...shuffle(VOCAB.filter(x=>x.id!==v.id).map(x=>x.meaning)).slice(0,3)]) })); state.vocabReview = { queue: due, idx: 0, ok: 0, picked: null }; go("vocabReview"); };
+    qa("[data-vrq]").forEach(b => b.onclick = () => { const r = state.vocabReview; r.picked = b.dataset.vrq; const cur = r.queue[r.idx]; const ok = r.picked === cur.answer; if (ok) r.ok++; const t = VOCAB.find(x => x.id === cur.id); if (t) { t.attempts++; if (ok) { t.correct++; t.srsDays = nextSrs(t.srsDays); t.status = t.srsDays>=30?'mastered':'ok'; } else { t.srsDays = dropSrs(t.srsDays); t.status = "due"; } } render(); });
+    if (byId("btnNextVocabReview")) byId("btnNextVocabReview").onclick = () => { state.vocabReview.idx++; state.vocabReview.picked = null; render(); };
+
+    // Grammar
+    qa("[data-gtab]").forEach(b => b.onclick = () => { state.grammarTab = b.dataset.gtab; render(); });
+    qa("[data-open-grammar]").forEach(b => b.onclick = () => { state.selectedGrammarId = b.dataset.openGrammar; go("grammarDetail"); });
+    if (byId("btnToggleGRomaji")) byId("btnToggleGRomaji").onclick = () => { state.grammarShowRomaji = !state.grammarShowRomaji; render(); };
+    qa("[data-word-tip]").forEach(b => b.onclick = () => { state.wordTip = b.dataset.wordTip; state.sheet = "wordTip"; render(); });
+    if (byId("btnPracticeThisGrammar")) byId("btnPracticeThisGrammar").onclick = () => { const g = GRAMMAR.find(x => x.id === state.selectedGrammarId); state.grammarReview = { queue: [{ ...g, shuffledOptions: shuffle(g.cloze.options) }], idx: 0, ok: 0, picked: null }; go("grammarReview"); };
+    if (byId("btnStartGrammarReview")) byId("btnStartGrammarReview").onclick = () => { const due = GRAMMAR.filter(x => x.status === "due").slice(0, 5).map(g => ({ ...g, shuffledOptions: shuffle(g.cloze.options) })); state.grammarReview = { queue: due, idx: 0, ok: 0, picked: null }; go("grammarReview"); };
+    qa("[data-grq]").forEach(b => b.onclick = () => { const r = state.grammarReview; r.picked = b.dataset.grq; const cur = r.queue[r.idx]; const ok = r.picked === cur.cloze.answer; if (ok) r.ok++; const t = GRAMMAR.find(x => x.id === cur.id); if (t) { t.attempts++; if (ok) { t.correct++; t.srsDays = nextSrs(t.srsDays); t.status = t.srsDays>=30?'mastered':'ok'; } else { t.srsDays = dropSrs(t.srsDays); t.status = "due"; } } render(); });
+    if (byId("btnNextGrammarReview")) byId("btnNextGrammarReview").onclick = () => { state.grammarReview.idx++; state.grammarReview.picked = null; render(); };
+
+    // Practice
+    qa("[data-toggle-lesson]").forEach(b => b.onclick = () => { const id = b.dataset.toggleLesson; state.practiceSelected = state.practiceSelected.includes(id) ? state.practiceSelected.filter(x => x !== id) : [...state.practiceSelected, id]; render(); });
+    if (byId("btnOpenPracticeCfg")) byId("btnOpenPracticeCfg").onclick = () => { state.sheet = "practiceCfg"; render(); };
+    if (byId("btnStartPractice")) byId("btnStartPractice").onclick = () => { const pool = SCENARIOS.filter(s => state.practiceSelected.includes(s.lesson)); const q = shuffle(pool).slice(0, state.practiceCfg.count).map(item => ({ ...item, shuffledOptions: shuffle(item.options) })); state.practiceSession = { queue: q, idx: 0, ok: 0, picked: null, results: [], startedAt: Date.now() }; go("practiceRun"); };
+    qa("[data-pq]").forEach(b => b.onclick = () => {
+      const p = state.practiceSession; p.picked = b.dataset.pq;
+      const cur = p.queue[p.idx]; const ok = p.picked === cur.answer;
+      if (ok) p.ok++; p.results.push({ item: cur, ok });
+      if (cur.skill === "assembly") { extraStats.assembly.attempts++; if (ok) extraStats.assembly.correct++; }
+      else if (cur.backVocabId) { const v = VOCAB.find(x => x.id === cur.backVocabId); if (v) { v.attempts++; if (ok) v.correct++; } }
+      else if (cur.backGrammarId) { const g = GRAMMAR.find(x => x.id === cur.backGrammarId); if (g) { g.attempts++; if (ok) g.correct++; } }
+      render();
+    });
+    if (byId("btnNextPractice")) byId("btnNextPractice").onclick = () => { const p = state.practiceSession; p.idx++; p.picked = null; if (p.idx >= p.queue.length) go("practiceResult"); else render(); };
+    if (byId("btnBackLesson")) byId("btnBackLesson").onclick = () => { const cur = state.practiceSession.queue[state.practiceSession.idx]; if (cur.backGrammarId) { state.selectedGrammarId = cur.backGrammarId; go("grammarDetail"); } else if (cur.backVocabId) { state.selectedVocabId = cur.backVocabId; go("vocabDetail"); } };
+    if (byId("btnRetryWrong")) byId("btnRetryWrong").onclick = () => { const w = state.practiceSession.results.filter(r => !r.ok).map(r => ({ ...r.item, shuffledOptions: shuffle(r.item.options) })); state.practiceSession = { queue: w, idx: 0, ok: 0, picked: null, results: [], startedAt: Date.now() }; go("practiceRun"); };
+
+    // Progress
+    qa("[data-pfilter]").forEach(b => b.onclick = () => { state.progressFilter = b.dataset.pfilter; render(); });
+    qa("[data-jump-lesson]").forEach(b => b.onclick = () => { state.practiceSelected = [b.dataset.jumpLesson]; go("practice"); });
+
+    // Sheets
+    if (byId("sheetBg")) byId("sheetBg").onclick = (e) => { if (e.target.id === "sheetBg") { state.sheet = null; render(); } };
+    if (byId("btnCloseSheet")) byId("btnCloseSheet").onclick = () => { state.sheet = null; render(); };
+    qa("[data-set-level]").forEach(b => b.onclick = () => { state.level = b.dataset.setLevel; state.sheet = null; render(); });
+    if (byId("btnN3Lock")) byId("btnN3Lock").onclick = () => showToast("N3 đang biên soạn, sắp có");
+    qa("[data-pcnt]").forEach(b => b.onclick = () => { state.practiceCfg.count = Number(b.dataset.pcnt); render(); });
+    qa("[data-pfb]").forEach(b => b.onclick = () => { state.practiceCfg.feedback = b.dataset.pfb; render(); });
+    qa("[data-ptim]").forEach(b => b.onclick = () => { state.practiceCfg.timer = b.dataset.ptim === "1"; render(); });
+  }
+
+  function render() {
+    document.getElementById("phone").className = "phone" + (isLightScreen() ? " theme-light" : "");
+    document.getElementById("topbar").innerHTML = renderTopBar();
+    document.getElementById("pstrip").innerHTML = renderProgressStrip();
+    const map = { home: screenHome, kana: screenKana, vocab: screenVocab, vocabDetail: screenVocabDetail, vocabStudy: screenVocabStudy, vocabReview: screenVocabReview, grammar: screenGrammar, grammarDetail: screenGrammarDetail, grammarReview: screenGrammarReview, practice: screenPractice, practiceRun: screenPracticeRun, practiceResult: screenPracticeResult, progress: screenProgress };
+    const out = (map[state.screen] || screenHome)();
+    const vp = document.getElementById("viewport");
+    vp.className = "viewport" + (out.footer ? " has-footer" : "");
+    vp.innerHTML = out.html;
+    document.getElementById("footerSlot").innerHTML = out.footer || "";
+    document.getElementById("sheetSlot").innerHTML = renderSheet();
+    renderToast();
+    bindEvents();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
