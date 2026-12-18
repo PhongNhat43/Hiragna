@@ -28,5 +28,8 @@ Phong duyệt lại phạm vi ngày 16/12/2026: H002–H004 hoàn thiện **tín
      3. *(Minor 3)* Đồng bộ văn bản `spec.md` mục 2.4 (đang ghi `escapeHtml`) với cách render hiện tại dùng DOM API `createElement`/`textContent` an toàn.
      4. *(Minor 4)* Trong `src/grammarStorage.js`, chuẩn hóa từng entry của `items` ngay trong `_normalizeLoaded` thay vì chỉ chuẩn hóa khi đọc/ghi qua `normalizeProgress`.
      5. *(Nợ kỹ thuật Cổng 1)* Tách bộ định tuyến menu chính (`data-menu`) ra khỏi `src/vocabStudy.js` thành `menuRouter.js` dùng chung khi mở rộng thêm mục mới, thay cho cơ chế `stopImmediatePropagation()` hiện tại trong `src/grammarStudy.js`.
+9. **H008 — Đồng bộ Core 0.3.2-draft vào Hiragna** *(done, đã merge `develop` tại `92307c232ee5684141ee47b1434495235a084383`)*
+   - Pin `.factory/lock.json` tại `0.3.2-draft` (`cba3342db78d307ccceba0cb24ad77ff3089742e` theo `decision-no-remote-tag.md`); cập nhật `scripts/verify.sh` và `.factory/runtime/`.
+   - `setup-worktree.sh --verify`, `verify.sh --mode project .` (0 error, 0 warning), `vocab` 39/39, `grammar` 24/24 và kiểm tra web thật đều đạt.
 
 Một Spec cấp tính năng bao phủ H002–H004. Mỗi chặng dùng worktree/nhánh riêng, merge tuần tự vào `develop` sau verify/review kỹ thuật. Phong giữ Cổng 1 duyệt Spec và Cổng 2 nghiệm thu cuối; Lead không xin duyệt từng đầu việc nhỏ trong Spec đã chốt.

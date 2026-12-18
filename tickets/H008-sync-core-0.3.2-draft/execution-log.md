@@ -35,3 +35,9 @@
 - Tự thao tác web Hiragna thật qua Chrome headless (desktop 1280x900):
   - Home (`01-home-desktop.png`), Học từ vựng (`02-vocab-desktop.png`), Học ngữ pháp (`03-grammar-desktop.png`) mở bình thường, không hồi quy, `consoleErrors: []`, `pageErrors: []`.
 - Dừng **Cổng 2** chờ Phong nghiệm thu và cho phép merge vào `develop`.
+
+### 4. Nghiệm thu Cổng 2, Merge & Đóng Ticket
+- Phong duyệt Cổng 2 trên Orca item `8`: `"Duyệt Cổng 2, merge và đóng ticket"`.
+- Tắt server nghiệm thu và merge `feature/h008-sync-core-0.3.2-draft` vào `develop` tại commit `92307c232ee5684141ee47b1434495235a084383` (không tự push).
+- Chạy `./scripts/setup-worktree.sh` + `./scripts/setup-worktree.sh --verify` trên `develop` để đồng bộ runtime `0.3.2-draft`.
+- Hoàn tất checklist đóng 4 việc: `README.md` (`done`), `execution-log.md`, `metrics.json` (schema `1.1` qua `snapshot_metrics.py`), `docs/03_backlog/BACKLOG.md`.
