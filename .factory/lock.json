@@ -1,0 +1,21 @@
+{
+  "factory_repo": "git@github.com:PhongNhat43/software-factory.git",
+  "factory_version": "0.3.2-draft",
+  "factory_commit": "cba3342db78d307ccceba0cb24ad77ff3089742e",
+  "core_bundle_sha256": "bb5f877a794722d167aa9899c6e372459d06b0fa4f99c3d4e207f823a1983f82",
+  "adapters_bundle_sha256": "383a09b24d860d87c5471f012d6e024f95cd1cb7956229d3f6e0fb0e82cee3f2",
+  "kits": [
+    {
+      "name": "web-frontend",
+      "version": "0.3.2-draft",
+      "bundle_sha256": "db5e6f1cffc199c2a810d04f7063fed902db3b9f854f716e356ca5c94eb6b83d"
+    },
+    {
+      "name": "japanese-learning",
+      "version": "0.1.0-draft",
+      "bundle_sha256": "0aecf3e0978e9fe974bd994df30fff2d578d065eb7fbb7d32e407b38af27fead"
+    }
+  ],
+  "synced_at": "2026-12-18T16:41:09+07:00",
+  "synced_by": "OpenCode / H008"
+}

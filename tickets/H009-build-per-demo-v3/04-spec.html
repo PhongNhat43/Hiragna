@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spec H009 — Dựng Hiragna theo demo base v3</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #ffffff);
+    color: var(--foreground, #0f172a);
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .spec-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .spec-head {
+    background: var(--card, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .spec-title {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .spec-sub {
+    margin: 0;
+    color: var(--muted-foreground, #475569);
+    font-size: 13px;
+  }
+  .spec-rule {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .section-card {
+    background: var(--card, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--secondary, #e2e8f0);
+    color: var(--secondary-foreground, #1e293b);
+  }
+  .pill-keep {
+    background: rgba(34, 197, 94, 0.15);
+    color: #15803d;
+  }
+  .pill-new {
+    background: rgba(59, 130, 246, 0.15);
+    color: #1d4ed8;
+  }
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+  }
+  .node-box {
+    background: var(--background, #ffffff);
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .node-box.keep {
+    border-color: rgba(34, 197, 94, 0.5);
+  }
+  .node-box.new {
+    border-color: rgba(59, 130, 246, 0.45);
+  }
+  .node-head {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .node-desc {
+    font-size: 12px;
+    color: var(--muted-foreground, #475569);
+  }
+  .flow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .flow-step {
+    background: var(--background, #ffffff);
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    min-width: 120px;
+    flex: 1 1 140px;
+  }
+  .flow-step strong {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 2px;
+  }
+  .flow-arrow {
+    font-weight: 800;
+    color: var(--muted-foreground, #64748b);
+    font-size: 14px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    vertical-align: top;
+  }
+  th {
+    font-weight: 700;
+    color: var(--muted-foreground, #475569);
+  }
+  code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11.5px;
+    background: var(--secondary, #f1f5f9);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="spec-wrap">
+  <div class="spec-head">
+    <h1 class="spec-title">Spec H009 — Dựng Hiragna theo demo base v3</h1>
+    <p class="spec-sub">Chuẩn tham chiếu: <code>references/hiragna_base_demo_v3.html</code> · Người học mẫu: Bài 26 N4 (đã xong N5 Bài 1–25)</p>
+    <div class="spec-rule">Nguyên tắc bất biến: Không sửa code/giao diện hai luồng đã nghiệm thu (Học từ vựng H004R &amp; Học ngữ pháp H007), chỉ nối điều hướng và đồng bộ dữ liệu.</div>
+  </div>
+
+  <div class="section-card">
+    <h2 class="section-title">1. Kiến trúc tổng thể &amp; 5 mục menu <span class="pill">Không Ôn tập ngoài · Không Tìm kiếm</span></h2>
+    <div class="node-box">
+      <div class="node-head">Trang chủ (<code>#mode-selection-screen</code>)</div>
+      <div class="node-desc">Lộ trình vòng tròn Bài 26/50 tới JLPT N4 · 3 chặng (✓ N5 · N4 đang học · N3 sắp có) · 1 dòng Việc tiếp theo · Chọn cấp độ <code>N4 ▾</code> · Bộ chọn chữ <code>あ / 漢+あ / 漢</code> ẩn ở Home &amp; Tiến độ.</div>
+    </div>
+    <div class="arch-grid">
+      <div class="node-box new">
+        <div class="node-head">1. Học Hiragana &amp; Katakana <span class="pill pill-new">Mới</span></div>
+        <div class="node-desc"><code>#kana-shell</code> · Tab Hira/Kata, bảng 5 cột, sheet nghe + ví dụ, luyện nhận mặt chữ.</div>
+      </div>
+      <div class="node-box keep">
+        <div class="node-head">2. Học từ vựng <span class="pill pill-keep">Giữ nguyên H004R</span></div>
+        <div class="node-desc"><code>#vocab-shell</code> · Nối qua <code>data-menu="vocab"</code>, giữ theme sáng gốc &amp; đầy đủ tính năng.</div>
+      </div>
+      <div class="node-box keep">
+        <div class="node-head">3. Học ngữ pháp <span class="pill pill-keep">Giữ nguyên H007</span></div>
+        <div class="node-desc"><code>#grammar-shell</code> · Nối qua <code>data-menu="grammar"</code>, giữ Lego v3 &amp; theme sáng gốc.</div>
+      </div>
+      <div class="node-box new">
+        <div class="node-head">4. Luyện tập <span class="pill pill-new">Mới</span></div>
+        <div class="node-desc"><code>#practice-shell</code> · Xưởng lắp câu theo tình huống, không ghi lịch ôn SRS.</div>
+      </div>
+      <div class="node-box new">
+        <div class="node-head">5. Theo dõi tiến độ <span class="pill pill-new">Mới</span></div>
+        <div class="node-desc"><code>#progress-shell</code> · 3 lớp: Đã học gì / Mạnh-Yếu / Radar + Nhịp tuần + Phân rã bài.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h2 class="section-title">2. Sơ đồ từng luồng</h2>
+
+    <div class="node-head">Luồng 1 — Trang chủ &amp; Lộ trình vòng tròn</div>
+    <div class="flow-row">
+      <div class="flow-step"><strong>Mở app / ← Menu</strong>Đọc <code>progressStore</code> (Bài 26/50, số mục tới hạn)</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Lộ trình vòng tròn</strong>Vòng tiến độ trái + 3 chặng N5/N4/N3 phải</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Chạm N4 ▾</strong>Sheet chọn cấp độ (N5 xong / N4 đang học / N3 khóa)</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Chạm Mở ›</strong>Mở thẳng <code>#vocab-shell</code></div>
+    </div>
+
+    <div class="node-head">Luồng 2 — Học Hiragana &amp; Katakana</div>
+    <div class="flow-row">
+      <div class="flow-step"><strong>Tab Hira | Kata</strong>Thanh tiến độ <code>Đã thuộc X/Y</code> + lưới 5 cột theo hàng</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Chạm 1 chữ</strong>Bottom Sheet: chữ lớn, Romaji, ví dụ, 🔊 Nghe, đánh dấu thuộc</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Luyện nhận mặt chữ</strong>Quiz 4 lựa chọn Romaji → Phản hồi Đúng/Sai + Ví dụ</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Ghi nhận</strong>Cập nhật <code>kana_progress</code> &amp; <code>study_sessions</code></div>
+    </div>
+
+    <div class="node-head">Luồng 3 &amp; 4 — Học từ vựng (H004R) &amp; Học ngữ pháp (H007)</div>
+    <div class="flow-row">
+      <div class="flow-step"><strong>Menu Trang chủ</strong>Click <code>Học từ vựng</code> / <code>Học ngữ pháp</code></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Shell gốc nguyên bản</strong>Mở <code>#vocab-shell</code> hoặc <code>#grammar-shell</code> (theme sáng)</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Học &amp; Ôn nội bộ</strong>Tối đa 5 mục đến hạn, không bù chưa đến hạn</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Bấm ← Menu</strong>Về Home và tự làm mới số liệu badge</div>
+    </div>
+
+    <div class="node-head">Luồng 5 — Luyện tập (Xưởng lắp câu theo tình huống)</div>
+    <div class="flow-row">
+      <div class="flow-step"><strong>Chọn bài &amp; Thiết lập</strong>Checklist nhiều bài + Sheet cấu hình (5/10/20 câu, ngay/cuối, giờ, chữ)</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Câu hỏi tình huống</strong>Đối thoại + hoàn cảnh + câu đục lỗ + đáp án cột dọc</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Phản hồi</strong>Giải thích + Romaji; nếu sai có nút <code>Xem lại khối bài học →</code></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Tổng kết</strong>Điểm + thời gian + <code>Luyện lại câu vừa sai</code> (không ghi SRS)</div>
+    </div>
+
+    <div class="node-head">Luồng 6 — Theo dõi tiến độ 3 lớp</div>
+    <div class="flow-row">
+      <div class="flow-step"><strong>Lớp 1: Đã học gì</strong>Bài (25/50), Kana, Từ vựng, Ngữ pháp, mục chờ ôn</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Lớp 2: Mạnh / Yếu</strong>Bài mạnh nhất &amp; bài &lt;65% kèm nút <code>Vá điểm yếu</code></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Lớp 3: Radar &amp; Bài</strong>Radar 4 kỹ năng + Nhịp tuần + Lọc Tất cả / Điểm yếu</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>Chạm bài / Vá yếu</strong>Mở Luyện tập với bài đó được chọn sẵn</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h2 class="section-title">3. Tách lớp dữ liệu chuẩn bị cho Supabase (H010)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Nhóm bảng</th>
+          <th>File local (H009)</th>
+          <th>Vai trò &amp; Điểm nối Supabase (H010)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Content</strong> (chỉ đọc)</td>
+          <td><code>src/data/contentStore.js</code></td>
+          <td>Gói <code>lessons</code>, <code>vocabulary</code>, <code>grammar_patterns</code>, <code>kana</code>, <code>practice_scenarios</code>; H010 chỉ thay nguồn đọc bằng Supabase <code>select()</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Progress</strong> (đọc/ghi)</td>
+          <td><code>src/data/progressStore.js</code></td>
+          <td>Quản lý <code>profiles</code>, <code>word_progress</code>, <code>pattern_progress</code>, <code>kana_progress</code>, <code>study_sessions</code>; nạp seed Bài 26 N4 đúng schema hiện tại khi trống; H010 thay bằng Supabase <code>upsert()</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

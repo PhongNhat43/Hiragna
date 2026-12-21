@@ -1,0 +1,3058 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hiragna — Demo Học Từ Vựng Phase 1 (v4)</title>
+  <style>
+    :root {
+      --bg-canvas: #E8ECF1;
+      --bg-app: #F7F8FA;
+      --bg-card: #FFFFFF;
+      --bg-soft: #EEF1F6;
+      --fg-main: #16191D;
+      --fg-sub: #525E6C;
+      --fg-muted: #84909E;
+      --border: #E2E7EE;
+      --primary: #1B6B43;
+      --primary-hover: #145334;
+      --primary-soft: #E6F4EC;
+
+      /* 5 Visual Status Colors */
+      --st-unlearned: #94A3B8;
+      --st-learning: #3B82F6;
+      --st-learning-soft: #DBEAFE;
+      --st-due: #F97316;
+      --st-due-soft: #FFEDD5;
+      --st-remembered: #10B981;
+      --st-remembered-soft: #D1FAE5;
+      --st-mastered: #EAB308;
+      --st-mastered-soft: #FEF9C3;
+
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-sheet: 0 -10px 30px rgba(15, 23, 42, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--fg-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .jp { font-family: var(--font-jp); }
+
+    .romaji-inline {
+      font-size: 0.76em;
+      font-weight: 500;
+      color: var(--fg-muted);
+      margin-left: 5px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Mobile Phone Shell */
+    .phone-frame {
+      width: 100%;
+      max-width: 412px;
+      height: 824px;
+      max-height: 95vh;
+      background: var(--bg-app);
+      border-radius: 42px;
+      border: 10px solid #1B2026;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 0; background: var(--bg-app); }
+      .phone-frame {
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+      .notch { display: none; }
+    }
+
+    .status-bar {
+      height: 36px;
+      background: var(--bg-card);
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg-main);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 10;
+    }
+
+    .notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 20px;
+      background: #1B2026;
+      border-radius: 0 0 14px 14px;
+    }
+
+    /* Top App Header + Segmented Control (No Bottom Tab Bar) */
+    .top-shell {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px 12px;
+      flex-shrink: 0;
+      z-index: 9;
+    }
+    .top-shell.hidden { display: none; }
+
+    .app-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .app-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-soft);
+      padding: 3px;
+      border-radius: 11px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--fg-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--fg-main);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .seg-pill {
+      background: var(--st-due);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      line-height: 1.3;
+    }
+
+    /* Main Scrollable Viewport */
+    .viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 16px 26px;
+      position: relative;
+    }
+    .viewport::-webkit-scrollbar { width: 4px; }
+    .viewport::-webkit-scrollbar-thumb { background: #CBD3DE; border-radius: 99px; }
+
+    /* Buttons & Controls */
+    .btn-ghost {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--fg-main);
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-ghost:active { background: var(--bg-soft); }
+    .btn-ghost.circle {
+      width: 34px;
+      padding: 0;
+      border-radius: 99px;
+      font-size: 15px;
+      color: var(--fg-sub);
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.08s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; width: 100%; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-outline { background: #FFFFFF; color: var(--fg-main); border: 1px solid var(--border); }
+    .btn-soft { background: var(--bg-soft); color: var(--fg-main); }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+    .btn-success-soft { background: var(--primary-soft); color: var(--primary); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; flex-shrink: 0; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 12px;
+    }
+
+    /* Continue Hero Card */
+    .hero-card {
+      background: linear-gradient(135deg, #1B6B43 0%, #248453 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(27, 107, 67, 0.2);
+    }
+    .hero-title { font-size: 17px; font-weight: 800; }
+    .hero-sub { font-size: 12.5px; opacity: 0.92; margin: 3px 0 11px; }
+    .hero-track {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .hero-fill { height: 100%; background: #FFFFFF; border-radius: 99px; }
+    .btn-white {
+      width: 100%;
+      background: #FFFFFF;
+      color: var(--primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Lesson Cards */
+    .section-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--fg-sub);
+      margin: 4px 0 9px;
+    }
+    .lesson-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .lesson-card:hover { border-color: var(--primary); }
+    .lesson-card.current { border: 1.5px solid var(--primary); }
+    .lesson-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lesson-name { font-size: 15px; font-weight: 700; }
+    .lesson-count { font-size: 12px; font-weight: 700; color: var(--fg-sub); white-space: nowrap; }
+    .lesson-desc { font-size: 12.5px; color: var(--fg-sub); margin-top: 3px; }
+    .lesson-bar {
+      height: 5px;
+      background: var(--bg-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .lesson-bar-fill { height: 100%; background: var(--primary); border-radius: 99px; }
+
+    /* 5 Visual Status Icons */
+    .st-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .st-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+    .st-icon.sm svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .st-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .st-pill.unlearned { background: #F1F5F9; color: #475569; }
+    .st-pill.learning { background: var(--st-learning-soft); color: #1D4ED8; }
+    .st-pill.due { background: var(--st-due-soft); color: #C2410C; }
+    .st-pill.remembered { background: var(--st-remembered-soft); color: #047857; }
+    .st-pill.mastered { background: var(--st-mastered-soft); color: #A16207; }
+
+    /* Horizontal Single-Row Status Filter Bar */
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 2px 0 10px;
+      margin-bottom: 6px;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--fg-sub);
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+    .filter-chip.active {
+      background: var(--fg-main);
+      border-color: var(--fg-main);
+      color: #FFFFFF;
+    }
+    .filter-clear {
+      background: var(--danger-soft);
+      border: 1px solid #FECACA;
+      color: var(--danger);
+      padding: 6px 10px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Word List Rows */
+    .word-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .word-row:active { background: #FAFBFC; border-color: var(--primary); }
+    .word-top-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .word-main { font-size: 18.5px; font-weight: 700; }
+    .word-kana { font-size: 12.5px; color: var(--fg-sub); }
+    .word-meaning { font-size: 13px; color: var(--fg-main); margin-top: 2px; font-weight: 500; }
+    .word-meaning.masked {
+      color: var(--fg-muted);
+      font-size: 11.5px;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    /* Audio Play Button (Silent Visual Wave Fallback, Never Leaks Answer) */
+    .audio-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #C5E6D4;
+      border-radius: 99px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .audio-btn.playing {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    .wave-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 12px;
+    }
+    .wave-bars i {
+      display: block;
+      width: 2.5px;
+      height: 5px;
+      background: currentColor;
+      border-radius: 2px;
+    }
+    .audio-btn.playing .wave-bars i:nth-child(1) { animation: pulseWave 0.55s infinite ease-in-out; }
+    .audio-btn.playing .wave-bars i:nth-child(2) { animation: pulseWave 0.55s infinite ease-in-out 0.15s; }
+    .audio-btn.playing .wave-bars i:nth-child(3) { animation: pulseWave 0.55s infinite ease-in-out 0.3s; }
+    @keyframes pulseWave {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    /* Quick Preview Bottom Sheet (No Drag Handle, No Secondary Buttons) */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      display: flex;
+      align-items: flex-end;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      width: 100%;
+      background: var(--bg-card);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px 24px;
+      box-shadow: var(--shadow-sheet);
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: pan-y;
+    }
+    .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
+    .sheet-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sheet-word { font-size: 28px; font-weight: 800; line-height: 1.2; }
+    .sheet-kana { font-size: 14px; color: var(--fg-sub); margin-top: 2px; }
+    .btn-x {
+      background: var(--bg-soft);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 99px;
+      font-size: 15px;
+      color: var(--fg-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sheet-meaning { font-size: 17px; font-weight: 700; margin: 10px 0 3px; }
+    .sheet-meta { font-size: 12.5px; color: var(--fg-sub); margin-bottom: 12px; }
+    .sheet-example {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .sheet-ex-jp { font-size: 14.5px; font-weight: 600; color: var(--fg-main); }
+    .sheet-ex-vi { font-size: 12.5px; color: var(--fg-sub); margin-top: 2px; }
+
+    /* Full Vocabulary Detail Page */
+    .detail-page { padding-bottom: 92px; }
+    .detail-hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .detail-word { font-size: 32px; font-weight: 800; line-height: 1.2; }
+    .block-heading {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg-sub);
+      margin-bottom: 8px;
+    }
+    .ex-row {
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .ex-row:first-child { padding-top: 0; }
+    .ex-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .kanji-item-card {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .kanji-item-card:hover { border-color: var(--primary); }
+    .kanji-item-card:last-child { margin-bottom: 0; }
+    .kanji-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .kanji-left { display: flex; align-items: center; gap: 11px; }
+    .kanji-glyph-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 28px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stroke-trigger {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #FFFFFF;
+      border: 1px solid #C5E6D4;
+      padding: 5px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Sticky Bottom Action Bar on Detail Page */
+    .detail-sticky-footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .detail-sticky-footer.visible { display: flex; }
+    .detail-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .helper-caption {
+      font-size: 11px;
+      color: var(--fg-muted);
+      text-align: center;
+    }
+
+    /* Flashcards & Quiz Focus Mode */
+    .header-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-height: 34px;
+    }
+    .progress-bar {
+      height: 6px;
+      background: var(--bg-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+
+    .flashcard-box {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      min-height: 310px;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+    .fc-word { font-size: 40px; font-weight: 800; margin-bottom: 12px; }
+    .fc-hint { font-size: 12px; color: var(--fg-muted); margin-top: 20px; }
+    .fc-back {
+      width: 100%;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      text-align: left;
+    }
+    .fc-reading { font-size: 16px; font-weight: 700; color: var(--primary); text-align: center; }
+    .fc-meaning { font-size: 18px; font-weight: 800; text-align: center; margin: 4px 0 10px; }
+    .fc-ex {
+      background: var(--bg-app);
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .quiz-pill {
+      display: inline-block;
+      background: var(--bg-soft);
+      color: var(--fg-sub);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+    .quiz-prompt { font-size: 26px; font-weight: 800; margin: 4px 0; }
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .choice-option {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg-main);
+      cursor: pointer;
+    }
+    .choice-option:hover:not(:disabled) { border-color: var(--primary); }
+    .choice-option.correct { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .choice-option.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .choice-option:disabled { cursor: default; }
+
+    .feedback-banner {
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+    .feedback-banner.ok { background: var(--primary-soft); color: #14532D; }
+    .feedback-banner.err { background: var(--danger-soft); color: #991B1B; }
+
+    /* Review Scope Cards */
+    .scope-option {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .scope-option.selected {
+      border-color: var(--primary);
+      background: #F6FBF8;
+    }
+
+    /* Modal (Kanji Stroke Viewer, Single Flashcard, Phase 1 Settings) */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: var(--bg-card);
+      width: 100%;
+      max-height: 90%;
+      overflow-y: auto;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.24);
+    }
+
+    /* Kanji Stroke Order Canvas Box */
+    .stroke-stage {
+      width: 210px;
+      height: 210px;
+      margin: 10px auto 12px;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stroke-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .kanjivg-note {
+      font-size: 10.5px;
+      color: var(--fg-muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 44px;
+      left: 16px;
+      right: 16px;
+      background: #1B2026;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      text-align: center;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="phone-frame" role="application" aria-label="Hiragna Học Từ Vựng Phase 1 v4">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span>09:41</span>
+      <span>Hiragna</span>
+      <span>100%</span>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Top Header + Segmented Control (No Bottom Tab Bar) -->
+    <header id="top-shell" class="top-shell">
+      <div class="app-title-bar">
+        <div class="app-title">Học từ vựng</div>
+        <button type="button" class="btn-ghost circle" title="Ghi chú Phase 1 & Giả lập" aria-label="Ghi chú Phase 1" onclick="openPhase1UtilityModal()">⚙️</button>
+      </div>
+      <div class="seg-control" role="tablist" aria-label="Chế độ Học từ vựng">
+        <button type="button" class="seg-btn active" id="seg-lessons" role="tab" onclick="switchTopTab('lessons')">
+          <span>Bài học</span>
+        </button>
+        <button type="button" class="seg-btn" id="seg-review" role="tab" onclick="switchTopTab('review')">
+          <span>Ôn tập</span>
+          <span class="seg-pill" id="seg-due-pill" style="display:none;">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="viewport" class="viewport"></main>
+
+    <!-- Sticky Bottom Action Bar on Vocabulary Detail Page -->
+    <div id="detail-sticky-footer" class="detail-sticky-footer"></div>
+
+    <!-- Quick Preview Bottom Sheet (No drag handle, No secondary buttons) -->
+    <div id="quick-sheet" class="sheet-backdrop" onclick="if (event.target === this) closeQuickSheet()">
+      <div id="quick-sheet-panel" class="sheet-panel"></div>
+    </div>
+
+    <!-- Universal Modal (Kanji Stroke Viewer, Single Flashcard, Phase 1 Notes) -->
+    <div id="modal-backdrop" class="modal-backdrop" onclick="if (event.target === this) closeModal()">
+      <div id="modal-panel" class="modal-panel"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. KANJIVG-INSPIRED VECTOR STROKE DATA (109x109 VIEWBOX)
+       ========================================================================= */
+    const KANJI_STROKES = {
+      "私": {
+        strokes: [
+          { d: "M 42,16 C 35,21 25,26 17,29", sx: 42, sy: 16 },
+          { d: "M 13,46 L 47,46", sx: 13, sy: 46 },
+          { d: "M 32,24 L 32,91", sx: 32, sy: 24 },
+          { d: "M 32,47 C 26,60 19,71 12,79", sx: 32, sy: 47 },
+          { d: "M 34,53 C 40,58 45,63 48,68", sx: 34, sy: 53 },
+          { d: "M 74,24 C 67,44 59,64 52,81 L 91,76", sx: 74, sy: 24 },
+          { d: "M 81,58 C 87,67 92,77 95,86", sx: 81, sy: 58 }
+        ]
+      },
+      "先": {
+        strokes: [
+          { d: "M 36,20 C 33,29 29,37 24,44", sx: 36, sy: 20 },
+          { d: "M 33,34 L 78,34", sx: 33, sy: 34 },
+          { d: "M 54,14 L 54,53", sx: 54, sy: 14 },
+          { d: "M 18,54 L 90,54", sx: 18, sy: 54 },
+          { d: "M 43,55 C 40,72 31,85 16,93", sx: 43, sy: 55 },
+          { d: "M 61,55 L 61,82 C 61,89 65,91 77,91 C 88,91 90,88 91,78", sx: 61, sy: 55 }
+        ]
+      },
+      "生": {
+        strokes: [
+          { d: "M 33,22 C 30,32 25,42 19,50", sx: 33, sy: 22 },
+          { d: "M 29,38 L 81,38", sx: 29, sy: 38 },
+          { d: "M 54,15 L 54,87", sx: 54, sy: 15 },
+          { d: "M 26,62 L 79,62", sx: 26, sy: 62 },
+          { d: "M 15,88 L 93,88", sx: 15, sy: 88 }
+        ]
+      },
+      "学": {
+        strokes: [
+          { d: "M 27,16 C 31,21 34,26 36,31", sx: 27, sy: 16 },
+          { d: "M 49,13 C 52,18 55,24 56,29", sx: 49, sy: 13 },
+          { d: "M 79,14 C 75,21 71,27 67,32", sx: 79, sy: 14 },
+          { d: "M 19,36 L 19,51", sx: 19, sy: 36 },
+          { d: "M 20,37 L 89,37 L 84,50", sx: 20, sy: 37 },
+          { d: "M 33,49 L 72,49 L 55,61", sx: 33, sy: 49 },
+          { d: "M 54,61 C 57,72 57,83 53,91 C 50,95 45,93 41,89", sx: 54, sy: 61 },
+          { d: "M 16,69 L 92,69", sx: 16, sy: 69 }
+        ]
+      },
+      "食": {
+        strokes: [
+          { d: "M 53,11 C 42,24 27,37 14,44", sx: 53, sy: 11 },
+          { d: "M 54,14 C 66,24 81,35 94,41", sx: 54, sy: 14 },
+          { d: "M 53,27 L 53,37", sx: 53, sy: 27 },
+          { d: "M 36,38 L 72,38 L 72,61 L 36,61", sx: 36, sy: 38 },
+          { d: "M 37,49 L 71,49", sx: 37, sy: 49 },
+          { d: "M 36,38 L 36,92 L 55,83", sx: 36, sy: 38 },
+          { d: "M 76,63 C 70,68 64,72 58,75", sx: 76, sy: 63 },
+          { d: "M 49,64 C 59,75 73,85 88,92", sx: 49, sy: 64 }
+        ]
+      },
+      "飲": {
+        strokes: [
+          { d: "M 31,13 C 24,25 16,36 9,43", sx: 31, sy: 13 },
+          { d: "M 32,17 C 39,22 45,28 49,33", sx: 32, sy: 17 },
+          { d: "M 31,28 L 31,37", sx: 31, sy: 28 },
+          { d: "M 19,38 L 43,38 L 43,60 L 19,60", sx: 19, sy: 38 },
+          { d: "M 20,49 L 42,49", sx: 20, sy: 49 },
+          { d: "M 19,38 L 19,90 L 34,82", sx: 19, sy: 38 },
+          { d: "M 38,74 C 42,79 45,84 47,89", sx: 38, sy: 74 },
+          { d: "M 65,15 C 61,28 56,40 50,49", sx: 65, sy: 15 },
+          { d: "M 61,35 L 91,35 L 84,48", sx: 61, sy: 35 },
+          { d: "M 68,47 C 66,67 58,82 46,92", sx: 68, sy: 47 },
+          { d: "M 68,61 C 75,74 84,84 95,91", sx: 68, sy: 61 }
+        ]
+      },
+      "行": {
+        strokes: [
+          { d: "M 41,16 C 34,25 25,34 16,40", sx: 41, sy: 16 },
+          { d: "M 43,36 C 35,47 24,58 14,65", sx: 43, sy: 36 },
+          { d: "M 31,52 L 31,92", sx: 31, sy: 52 },
+          { d: "M 53,22 L 88,22", sx: 53, sy: 22 },
+          { d: "M 48,44 L 94,44", sx: 48, sy: 44 },
+          { d: "M 73,45 L 73,86 C 73,92 69,94 61,88", sx: 73, sy: 45 }
+        ]
+      },
+      "見": {
+        strokes: [
+          { d: "M 32,16 L 32,63", sx: 32, sy: 16 },
+          { d: "M 33,17 L 75,17 L 75,62", sx: 33, sy: 17 },
+          { d: "M 33,32 L 74,32", sx: 33, sy: 32 },
+          { d: "M 33,47 L 74,47", sx: 33, sy: 47 },
+          { d: "M 33,61 L 74,61", sx: 33, sy: 61 },
+          { d: "M 44,64 C 41,78 31,88 16,94", sx: 44, sy: 64 },
+          { d: "M 60,63 L 60,84 C 60,90 64,92 77,92 C 89,92 91,89 92,79", sx: 60, sy: 63 }
+        ]
+      },
+      "買": {
+        strokes: [
+          { d: "M 22,15 L 25,31", sx: 22, sy: 15 },
+          { d: "M 23,16 L 86,16 L 83,31", sx: 23, sy: 16 },
+          { d: "M 43,17 L 43,30", sx: 43, sy: 17 },
+          { d: "M 64,17 L 64,30", sx: 64, sy: 17 },
+          { d: "M 26,31 L 82,31", sx: 26, sy: 31 },
+          { d: "M 33,40 L 33,76", sx: 33, sy: 40 },
+          { d: "M 34,41 L 75,41 L 75,76", sx: 34, sy: 41 },
+          { d: "M 34,52 L 74,52", sx: 34, sy: 52 },
+          { d: "M 34,63 L 74,63", sx: 34, sy: 63 },
+          { d: "M 34,75 L 74,75", sx: 34, sy: 75 },
+          { d: "M 42,81 C 35,86 26,91 18,94", sx: 42, sy: 81 },
+          { d: "M 65,81 C 74,85 83,90 89,94", sx: 65, sy: 81 }
+        ]
+      },
+      "校": {
+        strokes: [
+          { d: "M 12,38 L 43,38", sx: 12, sy: 38 },
+          { d: "M 29,15 L 29,93", sx: 29, sy: 15 },
+          { d: "M 28,39 C 23,53 16,66 10,74", sx: 28, sy: 39 },
+          { d: "M 31,46 C 36,51 40,56 42,61", sx: 31, sy: 46 },
+          { d: "M 67,14 L 67,29", sx: 67, sy: 14 },
+          { d: "M 47,30 L 92,30", sx: 47, sy: 30 },
+          { d: "M 58,38 C 54,46 49,53 44,58", sx: 58, sy: 38 },
+          { d: "M 77,38 C 83,43 89,49 93,55", sx: 77, sy: 38 },
+          { d: "M 79,53 C 71,70 58,83 43,92", sx: 79, sy: 53 },
+          { d: "M 54,55 C 64,70 77,83 93,92", sx: 54, sy: 55 }
+        ]
+      },
+      "駅": {
+        strokes: [
+          { d: "M 16,18 L 16,61", sx: 16, sy: 18 },
+          { d: "M 17,19 L 44,19", sx: 17, sy: 19 },
+          { d: "M 30,20 L 30,59", sx: 30, sy: 20 },
+          { d: "M 17,33 L 41,33", sx: 17, sy: 33 },
+          { d: "M 17,46 L 41,46", sx: 17, sy: 46 },
+          { d: "M 17,60 L 45,60 L 42,88 C 41,93 37,93 32,88", sx: 17, sy: 60 },
+          { d: "M 54,20 L 88,20 L 88,48 L 54,48", sx: 54, sy: 20 },
+          { d: "M 54,20 L 54,92", sx: 54, sy: 20 },
+          { d: "M 67,49 C 72,68 81,82 94,91", sx: 67, sy: 49 }
+        ]
+      },
+      "電": {
+        strokes: [
+          { d: "M 26,15 L 82,15", sx: 26, sy: 15 },
+          { d: "M 18,26 L 18,41", sx: 18, sy: 26 },
+          { d: "M 19,27 L 90,27 L 86,40", sx: 19, sy: 27 },
+          { d: "M 53,16 L 53,48", sx: 53, sy: 16 },
+          { d: "M 27,36 L 43,36", sx: 27, sy: 36 },
+          { d: "M 25,44 L 43,44", sx: 25, sy: 44 },
+          { d: "M 64,36 L 81,36", sx: 64, sy: 36 },
+          { d: "M 64,44 L 82,44", sx: 64, sy: 44 },
+          { d: "M 26,55 L 26,81", sx: 26, sy: 55 },
+          { d: "M 27,56 L 80,56 L 80,80", sx: 27, sy: 56 },
+          { d: "M 27,67 L 79,67", sx: 27, sy: 67 },
+          { d: "M 27,79 L 79,79", sx: 27, sy: 79 },
+          { d: "M 52,57 L 52,87 C 52,92 56,94 74,94 C 89,94 91,91 92,83", sx: 52, sy: 57 }
+        ]
+      },
+      "車": {
+        strokes: [
+          { d: "M 23,23 L 85,23", sx: 23, sy: 23 },
+          { d: "M 27,36 L 27,63", sx: 27, sy: 36 },
+          { d: "M 28,37 L 80,37 L 80,63", sx: 28, sy: 37 },
+          { d: "M 28,49 L 79,49", sx: 28, sy: 49 },
+          { d: "M 28,62 L 79,62", sx: 28, sy: 62 },
+          { d: "M 16,76 L 92,76", sx: 16, sy: 76 },
+          { d: "M 53,12 L 53,95", sx: 53, sy: 12 }
+        ]
+      },
+      "本": {
+        strokes: [
+          { d: "M 18,35 L 90,35", sx: 18, sy: 35 },
+          { d: "M 53,13 L 53,94", sx: 53, sy: 13 },
+          { d: "M 52,36 C 41,54 26,70 13,80", sx: 52, sy: 36 },
+          { d: "M 55,36 C 67,54 81,69 94,78", sx: 55, sy: 36 },
+          { d: "M 32,71 L 76,71", sx: 32, sy: 71 }
+        ]
+      },
+      "語": {
+        strokes: [
+          { d: "M 22,15 C 26,19 30,24 32,28", sx: 22, sy: 15 },
+          { d: "M 11,35 L 42,35", sx: 11, sy: 35 },
+          { d: "M 17,48 L 36,48", sx: 17, sy: 48 },
+          { d: "M 17,60 L 36,60", sx: 17, sy: 60 },
+          { d: "M 16,72 L 16,90", sx: 16, sy: 72 },
+          { d: "M 17,73 L 37,73 L 37,88", sx: 17, sy: 73 },
+          { d: "M 17,88 L 37,88", sx: 17, sy: 88 },
+          { d: "M 51,19 L 87,19", sx: 51, sy: 19 },
+          { d: "M 67,20 L 61,52", sx: 67, sy: 20 },
+          { d: "M 50,36 L 83,36 L 80,52", sx: 50, sy: 36 },
+          { d: "M 45,53 L 93,53", sx: 45, sy: 53 },
+          { d: "M 51,66 L 51,91", sx: 51, sy: 66 },
+          { d: "M 52,67 L 85,67 L 85,89", sx: 52, sy: 67 },
+          { d: "M 52,89 L 85,89", sx: 52, sy: 89 }
+        ]
+      },
+      "店": {
+        strokes: [
+          { d: "M 53,12 L 53,24", sx: 53, sy: 12 },
+          { d: "M 21,25 L 88,25", sx: 21, sy: 25 },
+          { d: "M 23,26 C 23,54 20,75 12,90", sx: 23, sy: 26 },
+          { d: "M 56,31 L 56,63", sx: 56, sy: 31 },
+          { d: "M 57,46 L 84,46", sx: 57, sy: 46 },
+          { d: "M 36,64 L 36,92", sx: 36, sy: 64 },
+          { d: "M 37,65 L 81,65 L 81,90", sx: 37, sy: 65 },
+          { d: "M 37,89 L 81,89", sx: 37, sy: 89 }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       2. DATASET: 3 LESSONS, 24 WORDS (KANJI + PURE KANA/KATAKANA)
+       ========================================================================= */
+    const STORAGE_KEY = "hiragna_vocab_phase1_v4_state";
+    const SRS_STEPS = [1, 3, 7, 14, 30];
+
+    const LESSONS = [
+      {
+        id: 1,
+        title: "Bài 1: Chào hỏi & Đại từ",
+        desc: "Cách xưng hô, giới thiệu bản thân và câu chào cơ bản"
+      },
+      {
+        id: 2,
+        title: "Bài 2: Hoạt động hàng ngày",
+        desc: "Động từ sinh hoạt, ăn uống và đồ dùng quen thuộc"
+      },
+      {
+        id: 3,
+        title: "Bài 3: Địa điểm & Mua sắm",
+        desc: "Phương tiện, nhà ga, cửa hàng và hỏi giá tiền"
+      }
+    ];
+
+    // Status enum: 'unlearned' | 'learning' | 'due' | 'remembered' | 'mastered'
+    const VOCAB_ITEMS = [
+      // ==================== BÀI 1 (8 từ — có sẵn đủ 5 trạng thái để test lọc ngay) ====================
+      {
+        id: "v101", lessonId: 1, word: "私", kana: "わたし", romaji: "watashi",
+        meaning: "Tôi", pos: "Đại từ", hanViet: "TƯ",
+        examples: [
+          { jp: "私は学生です。", kana: "わたしはがくせいです。", romaji: "watashi wa gakusei desu.", vi: "Tôi là học sinh." },
+          { jp: "私の名前はナムです。", kana: "わたしのなまえはナムです。", romaji: "watashi no namae wa Namu desu.", vi: "Tên tôi là Nam." }
+        ],
+        usage: "Dùng để tự xưng lịch sự trong hầu hết tình huống giao tiếp.",
+        kanjis: [
+          {
+            char: "私", hanViet: "TƯ", strokes: 7, radical: "禾 (Hòa)",
+            compounds: [
+              { word: "私立", kana: "しりつ", romaji: "shiritsu", vi: "Tư lập" },
+              { word: "私生活", kana: "しせいかつ", romaji: "shiseikatsu", vi: "Đời sống riêng" }
+            ]
+          }
+        ],
+        init: { status: "mastered", srsDays: 30, dueInDays: 20, mistakes: 0 }
+      },
+      {
+        id: "v102", lessonId: 1, word: "先生", kana: "せんせい", romaji: "sensei",
+        meaning: "Giáo viên", pos: "Danh từ", hanViet: "TIÊN SINH",
+        examples: [
+          { jp: "田中さんは先生です。", kana: "たなかさんはせんせいです。", romaji: "Tanaka-san wa sensei desu.", vi: "Anh Tanaka là giáo viên." },
+          { jp: "先生に質問します。", kana: "せんせいにしつもんします。", romaji: "sensei ni shitsumon shimasu.", vi: "Tôi hỏi giáo viên." }
+        ],
+        usage: "Dùng để gọi giáo viên, bác sĩ hoặc người có chuyên môn.",
+        kanjis: [
+          {
+            char: "先", hanViet: "TIÊN", strokes: 6, radical: "儿 (Nhân đi)",
+            compounds: [
+              { word: "先週", kana: "せんしゅう", romaji: "senshuu", vi: "Tuần trước" },
+              { word: "先月", kana: "せんげつ", romaji: "sengetsu", vi: "Tháng trước" }
+            ]
+          },
+          {
+            char: "生", hanViet: "SINH", strokes: 5, radical: "生 (Sinh)",
+            compounds: [
+              { word: "学生", kana: "がくせい", romaji: "gakusei", vi: "Học sinh" },
+              { word: "生活", kana: "せいかつ", romaji: "seikatsu", vi: "Sinh hoạt" }
+            ]
+          }
+        ],
+        init: { status: "due", srsDays: 7, dueInDays: 0, mistakes: 1 }
+      },
+      {
+        id: "v103", lessonId: 1, word: "学生", kana: "がくせい", romaji: "gakusei",
+        meaning: "Học sinh / Sinh viên", pos: "Danh từ", hanViet: "HỌC SINH",
+        examples: [
+          { jp: "私は大学の学生です。", kana: "わたしはだいがくのがくせいです。", romaji: "watashi wa daigaku no gakusei desu.", vi: "Tôi là sinh viên đại học." }
+        ],
+        usage: "Chỉ người đang theo học ở trường học hoặc đại học.",
+        kanjis: [
+          {
+            char: "学", hanViet: "HỌC", strokes: 8, radical: "子 (Tử)",
+            compounds: [
+              { word: "学校", kana: "がっこう", romaji: "gakkou", vi: "Trường học" },
+              { word: "大学", kana: "だいがく", romaji: "daigaku", vi: "Đại học" }
+            ]
+          },
+          {
+            char: "生", hanViet: "SINH", strokes: 5, radical: "生 (Sinh)",
+            compounds: [
+              { word: "先生", kana: "せんせい", romaji: "sensei", vi: "Giáo viên" },
+              { word: "誕生日", kana: "たんじょうび", romaji: "tanjoubi", vi: "Ngày sinh nhật" }
+            ]
+          }
+        ],
+        init: { status: "remembered", srsDays: 14, dueInDays: 6, mistakes: 0 }
+      },
+      {
+        id: "v104", lessonId: 1, word: "ありがとう", kana: "ありがとう", romaji: "arigatou",
+        meaning: "Cảm ơn", pos: "Thán từ", hanViet: null,
+        examples: [
+          { jp: "手伝ってくれてありがとう。", kana: "てつだってくれてありがとう。", romaji: "tetsudatte kurete arigatou.", vi: "Cảm ơn vì đã giúp mình." },
+          { jp: "ありがとうございます。", kana: "ありがとうございます。", romaji: "arigatou gozaimasu.", vi: "Xin chân thành cảm ơn." }
+        ],
+        usage: "Thêm ございます phía sau để nói lịch sự với người lớn hoặc người lạ.",
+        kanjis: [],
+        init: { status: "remembered", srsDays: 7, dueInDays: 3, mistakes: 0 }
+      },
+      {
+        id: "v105", lessonId: 1, word: "はい", kana: "はい", romaji: "hai",
+        meaning: "Vâng / Đúng vậy", pos: "Thán từ", hanViet: null,
+        examples: [
+          { jp: "はい、そうです。", kana: "はい、そうです。", romaji: "hai, sou desu.", vi: "Vâng, đúng vậy ạ." }
+        ],
+        usage: "Dùng để đồng ý, xác nhận hoặc đáp lời khi được gọi.",
+        kanjis: [],
+        init: { status: "due", srsDays: 3, dueInDays: -1, mistakes: 1 }
+      },
+      {
+        id: "v106", lessonId: 1, word: "いいえ", kana: "いいえ", romaji: "iie",
+        meaning: "Không / Không phải", pos: "Thán từ", hanViet: null,
+        examples: [
+          { jp: "いいえ、違います。", kana: "いいえ、ちがいます。", romaji: "iie, chigaimasu.", vi: "Không, không phải đâu." }
+        ],
+        usage: "Dùng để phủ nhận nhẹ nhàng hoặc khiêm tốn từ chối.",
+        kanjis: [],
+        init: { status: "learning", srsDays: 1, dueInDays: 1, mistakes: 2 }
+      },
+      {
+        id: "v107", lessonId: 1, word: "日本語", kana: "にほんご", romaji: "nihongo",
+        meaning: "Tiếng Nhật", pos: "Danh từ", hanViet: "NHẬT BẢN NGỮ",
+        examples: [
+          { jp: "日本語を勉強します。", kana: "にほんごをべんきょうします。", romaji: "nihongo o benkyou shimasu.", vi: "Tôi học tiếng Nhật." }
+        ],
+        usage: "Ghép tên quốc gia + 語 để chỉ ngôn ngữ của nước đó.",
+        kanjis: [
+          {
+            char: "本", hanViet: "BẢN", strokes: 5, radical: "木 (Mộc)",
+            compounds: [
+              { word: "日本", kana: "にほん", romaji: "nihon", vi: "Nhật Bản" },
+              { word: "本屋", kana: "ほんや", romaji: "hon'ya", vi: "Hiệu sách" }
+            ]
+          },
+          {
+            char: "語", hanViet: "NGỮ", strokes: 14, radical: "言 (Ngôn)",
+            compounds: [
+              { word: "英語", kana: "えいご", romaji: "eigo", vi: "Tiếng Anh" },
+              { word: "単語", kana: "たんご", romaji: "tango", vi: "Từ vựng" }
+            ]
+          }
+        ],
+        init: { status: "due", srsDays: 3, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v108", lessonId: 1, word: "本", kana: "ほん", romaji: "hon",
+        meaning: "Sách", pos: "Danh từ", hanViet: "BẢN",
+        examples: [
+          { jp: "毎日、本を読みます。", kana: "まいにち、ほんをよみます。", romaji: "mainichi, hon o yomimasu.", vi: "Mỗi ngày tôi đều đọc sách." }
+        ],
+        usage: "Danh từ chỉ sách nói chung.",
+        kanjis: [
+          {
+            char: "本", hanViet: "BẢN", strokes: 5, radical: "木 (Mộc)",
+            compounds: [
+              { word: "日本", kana: "にほん", romaji: "nihon", vi: "Nhật Bản" },
+              { word: "本当", kana: "ほんとう", romaji: "hontou", vi: "Sự thật" }
+            ]
+          }
+        ],
+        init: { status: "remembered", srsDays: 3, dueInDays: 2, mistakes: 0 }
+      },
+
+      // ==================== BÀI 2 (9 từ — bài đang học dở, 2 từ đã học + 7 từ mới) ====================
+      {
+        id: "v201", lessonId: 2, word: "食べる", kana: "たべる", romaji: "taberu",
+        meaning: "Ăn", pos: "Động từ nhóm 2", hanViet: "THỰC",
+        examples: [
+          { jp: "朝ごはんを食べます。", kana: "あさごはんをたべます。", romaji: "asagohan o tabemasu.", vi: "Tôi ăn bữa sáng." },
+          { jp: "野菜を食べます。", kana: "やさいをたべます。", romaji: "yasai o tabemasu.", vi: "Tôi ăn rau." }
+        ],
+        usage: "Đi với trợ từ を để chỉ món ăn (〜を食べる).",
+        kanjis: [
+          {
+            char: "食", hanViet: "THỰC", strokes: 9, radical: "食 (Thực)",
+            compounds: [
+              { word: "食事", kana: "しょくじ", romaji: "shokuji", vi: "Bữa ăn" },
+              { word: "食堂", kana: "しょくどう", romaji: "shokudou", vi: "Nhà ăn" }
+            ]
+          }
+        ],
+        init: { status: "remembered", srsDays: 7, dueInDays: 4, mistakes: 0 }
+      },
+      {
+        id: "v202", lessonId: 2, word: "飲む", kana: "のむ", romaji: "nomu",
+        meaning: "Uống", pos: "Động từ nhóm 1", hanViet: "ẨM",
+        examples: [
+          { jp: "冷たい水を飲みます。", kana: "つめたいみずをのみます。", romaji: "tsumetai mizu o nomimasu.", vi: "Tôi uống nước lạnh." }
+        ],
+        usage: "Đi với trợ từ を để chỉ đồ uống hoặc thuốc.",
+        kanjis: [
+          {
+            char: "飲", hanViet: "ẨM", strokes: 12, radical: "食 (Thực)",
+            compounds: [
+              { word: "飲み物", kana: "のみもの", romaji: "nomimono", vi: "Đồ uống" },
+              { word: "飲食店", kana: "いんしょくてん", romaji: "inshokuten", vi: "Quán ăn uống" }
+            ]
+          }
+        ],
+        init: { status: "due", srsDays: 3, dueInDays: 0, mistakes: 1 }
+      },
+      {
+        id: "v203", lessonId: 2, word: "行く", kana: "いく", romaji: "iku",
+        meaning: "Đi", pos: "Động từ nhóm 1", hanViet: "HÀNH",
+        examples: [
+          { jp: "駅へ行く。", kana: "えきへいく。", romaji: "eki e iku.", vi: "Đi đến nhà ga." },
+          { jp: "明日、学校へ行きます。", kana: "あした、がっこうへいきます。", romaji: "ashita, gakkou e ikimasu.", vi: "Ngày mai tôi đi trường." }
+        ],
+        usage: "Đi kèm trợ từ へ hoặc に để chỉ nơi hướng tới.",
+        kanjis: [
+          {
+            char: "行", hanViet: "HÀNH", strokes: 6, radical: "行 (Hành)",
+            compounds: [
+              { word: "銀行", kana: "ぎんこう", romaji: "ginkou", vi: "Ngân hàng" },
+              { word: "旅行", kana: "りょこう", romaji: "ryokou", vi: "Du lịch" }
+            ]
+          }
+        ],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v204", lessonId: 2, word: "見る", kana: "みる", romaji: "miru",
+        meaning: "Xem / Nhìn", pos: "Động từ nhóm 2", hanViet: "KIẾN",
+        examples: [
+          { jp: "テレビを見ます。", kana: "テレビをみます。", romaji: "terebi o mimasu.", vi: "Tôi xem ti vi." },
+          { jp: "映画を見ます。", kana: "えいがをみます。", romaji: "eiga o mimasu.", vi: "Tôi xem phim." }
+        ],
+        usage: "Dùng với trợ từ を để chỉ đối tượng được xem.",
+        kanjis: [
+          {
+            char: "見", hanViet: "KIẾN", strokes: 7, radical: "見 (Kiến)",
+            compounds: [
+              { word: "見学", kana: "けんがく", romaji: "kengaku", vi: "Tham quan học tập" },
+              { word: "意見", kana: "いけん", romaji: "iken", vi: "Ý kiến" }
+            ]
+          }
+        ],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v205", lessonId: 2, word: "テレビ", kana: "テレビ", romaji: "terebi",
+        meaning: "Ti vi", pos: "Danh từ", hanViet: null,
+        examples: [
+          { jp: "毎晩テレビを見ます。", kana: "まいばんテレビをみます。", romaji: "maiban terebi o mimasu.", vi: "Mỗi tối tôi đều xem ti vi." }
+        ],
+        usage: "Từ vay mượn tiếng Anh, luôn viết bằng Katakana.",
+        kanjis: [],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v206", lessonId: 2, word: "コーヒー", kana: "コーヒー", romaji: "koohii",
+        meaning: "Cà phê", pos: "Danh từ", hanViet: null,
+        examples: [
+          { jp: "朝、コーヒーを飲みます。", kana: "あさ、コーヒーをのみます。", romaji: "asa, koohii o nomimasu.", vi: "Buổi sáng tôi uống cà phê." }
+        ],
+        usage: "Chú ý dấu trường âm ー kéo dài âm tiết.",
+        kanjis: [],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v207", lessonId: 2, word: "学校", kana: "がっこう", romaji: "gakkou",
+        meaning: "Trường học", pos: "Danh từ", hanViet: "HỌC HIỆU",
+        examples: [
+          { jp: "学校は八時半に始まります。", kana: "がっこうははちじはんにはじまります。", romaji: "gakkou wa hachiji han ni hajimarimasu.", vi: "Trường học bắt đầu lúc 8 giờ rưỡi." }
+        ],
+        usage: "Chú ý âm ngắt nhỏ っ đọc gọn giữa ga và kou.",
+        kanjis: [
+          {
+            char: "学", hanViet: "HỌC", strokes: 8, radical: "子 (Tử)",
+            compounds: [
+              { word: "学生", kana: "がくせい", romaji: "gakusei", vi: "Học sinh" },
+              { word: "大学", kana: "だいがく", romaji: "daigaku", vi: "Đại học" }
+            ]
+          },
+          {
+            char: "校", hanViet: "HIỆU", strokes: 10, radical: "木 (Mộc)",
+            compounds: [
+              { word: "高校", kana: "こうこう", romaji: "koukou", vi: "Trường cấp 3" },
+              { word: "校長", kana: "こうちょう", romaji: "kouchou", vi: "Hiệu trưởng" }
+            ]
+          }
+        ],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v208", lessonId: 2, word: "パン", kana: "パン", romaji: "pan",
+        meaning: "Bánh mì", pos: "Danh từ", hanViet: null,
+        examples: [
+          { jp: "朝、パンを食べます。", kana: "あさ、パンをたべます。", romaji: "asa, pan o tabemasu.", vi: "Buổi sáng tôi ăn bánh mì." }
+        ],
+        usage: "Từ vay mượn viết bằng Katakana.",
+        kanjis: [],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v209", lessonId: 2, word: "水", kana: "みず", romaji: "mizu",
+        meaning: "Nước lọc", pos: "Danh từ", hanViet: "THỦY",
+        examples: [
+          { jp: "水を飲みます。", kana: "みずをのみます。", romaji: "mizu o nomimasu.", vi: "Tôi uống nước." }
+        ],
+        usage: "Chỉ nước lạnh hoặc nước nguội nói chung.",
+        kanjis: [],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+
+      // ==================== BÀI 3 (7 từ — địa điểm, phương tiện, mua sắm) ====================
+      {
+        id: "v301", lessonId: 3, word: "駅", kana: "えき", romaji: "eki",
+        meaning: "Nhà ga", pos: "Danh từ", hanViet: "DỊCH",
+        examples: [
+          { jp: "駅まで歩きます。", kana: "えきまであるきます。", romaji: "eki made arukimasu.", vi: "Tôi đi bộ đến nhà ga." }
+        ],
+        usage: "Chỉ nhà ga tàu điện hoặc tàu hỏa.",
+        kanjis: [
+          {
+            char: "駅", hanViet: "DỊCH", strokes: 14, radical: "馬 (Mã)",
+            compounds: [
+              { word: "駅前", kana: "えきまえ", romaji: "ekimae", vi: "Trước nhà ga" },
+              { word: "東京駅", kana: "とうきょうえき", romaji: "toukyou-eki", vi: "Ga Tokyo" }
+            ]
+          }
+        ],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v302", lessonId: 3, word: "電車", kana: "でんしゃ", romaji: "densha",
+        meaning: "Tàu điện", pos: "Danh từ", hanViet: "ĐIỆN XA",
+        examples: [
+          { jp: "電車で会社へ行きます。", kana: "でんしゃでかいしゃへいきます。", romaji: "densha de kaisha e ikimasu.", vi: "Tôi đi làm bằng tàu điện." }
+        ],
+        usage: "Đi với trợ từ で để chỉ phương tiện di chuyển.",
+        kanjis: [
+          {
+            char: "電", hanViet: "ĐIỆN", strokes: 13, radical: "雨 (Vũ)",
+            compounds: [
+              { word: "電話", kana: "でんわ", romaji: "denwa", vi: "Điện thoại" },
+              { word: "電気", kana: "でんき", romaji: "denki", vi: "Điện / Đèn" }
+            ]
+          },
+          {
+            char: "車", hanViet: "XA", strokes: 7, radical: "車 (Xa)",
+            compounds: [
+              { word: "自動車", kana: "じどうしゃ", romaji: "jidousha", vi: "Xe ô tô" },
+              { word: "自転車", kana: "じてんしゃ", romaji: "jitensha", vi: "Xe đạp" }
+            ]
+          }
+        ],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v303", lessonId: 3, word: "買う", kana: "かう", romaji: "kau",
+        meaning: "Mua", pos: "Động từ nhóm 1", hanViet: "MÃI",
+        examples: [
+          { jp: "スーパーでりんごを買います。", kana: "スーパーでりんごをかいます。", romaji: "suupaa de ringo o kaimasu.", vi: "Tôi mua táo ở siêu thị." }
+        ],
+        usage: "Địa điểm mua hàng đi với trợ từ で (〜で買う).",
+        kanjis: [
+          {
+            char: "買", hanViet: "MÃI", strokes: 12, radical: "貝 (Bối)",
+            compounds: [
+              { word: "買い物", kana: "かいもの", romaji: "kaimono", vi: "Mua sắm" },
+              { word: "売買", kana: "ばいばい", romaji: "baibai", vi: "Mua bán" }
+            ]
+          }
+        ],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v304", lessonId: 3, word: "店", kana: "みせ", romaji: "mise",
+        meaning: "Cửa hàng / Tiệm", pos: "Danh từ", hanViet: "ĐIẾM",
+        examples: [
+          { jp: "あの店は安いです。", kana: "あのみせはやすいです。", romaji: "ano mise wa yasui desu.", vi: "Cửa hàng kia giá rẻ." }
+        ],
+        usage: "Dùng chỉ cửa hàng nói chung.",
+        kanjis: [
+          {
+            char: "店", hanViet: "ĐIẾM", strokes: 8, radical: "广 (Nghiễm)",
+            compounds: [
+              { word: "店員", kana: "てんいん", romaji: "ten'in", vi: "Nhân viên cửa hàng" },
+              { word: "喫茶店", kana: "きっさてん", romaji: "kissaten", vi: "Quán cà phê" }
+            ]
+          }
+        ],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v305", lessonId: 3, word: "いくら", kana: "いくら", romaji: "ikura",
+        meaning: "Bao nhiêu tiền", pos: "Đại từ nghi vấn", hanViet: null,
+        examples: [
+          { jp: "これはいくらですか。", kana: "これはいくらですか。", romaji: "kore wa ikura desu ka.", vi: "Cái này bao nhiêu tiền vậy?" }
+        ],
+        usage: "Dùng để hỏi giá tiền khi mua sắm.",
+        kanjis: [],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v306", lessonId: 3, word: "どこ", kana: "どこ", romaji: "doko",
+        meaning: "Ở đâu", pos: "Đại từ nghi vấn", hanViet: null,
+        examples: [
+          { jp: "トイレはどこですか。", kana: "トイレはどこですか。", romaji: "toire wa doko desu ka.", vi: "Nhà vệ sinh ở đâu vậy ạ?" }
+        ],
+        usage: "Dùng để hỏi vị trí địa điểm.",
+        kanjis: [],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      },
+      {
+        id: "v307", lessonId: 3, word: "スーパー", kana: "スーパー", romaji: "suupaa",
+        meaning: "Siêu thị", pos: "Danh từ", hanViet: null,
+        examples: [
+          { jp: "スーパーへ行きます。", kana: "スーパーへいきます。", romaji: "suupaa e ikimasu.", vi: "Tôi đi siêu thị." }
+        ],
+        usage: "Viết tắt của supermarket, dùng bằng Katakana.",
+        kanjis: [],
+        init: { status: "unlearned", srsDays: 0, dueInDays: 0, mistakes: 0 }
+      }
+    ];
+
+    /* =========================================================================
+       3. STATE MANAGEMENT & LOCALSTORAGE (PHASE 1 PROTOTYPE)
+       ========================================================================= */
+    let app = null;
+    let strokeAnimTimer = null;
+
+    function createInitialState() {
+      const words = {};
+      VOCAB_ITEMS.forEach(item => {
+        words[item.id] = {
+          status: item.init.status,       // 'unlearned' | 'learning' | 'due' | 'remembered' | 'mastered'
+          srsDays: item.init.srsDays,     // 0 | 1 | 3 | 7 | 14 | 30
+          dueInDays: item.init.dueInDays, // <= 0 means due today/overdue
+          mistakes: item.init.mistakes
+        };
+      });
+
+      return {
+        topTab: "lessons",            // 'lessons' | 'review'
+        screen: "home",               // 'home' | 'lessonDetail' | 'wordDetail' | 'studySession' | 'reviewSession'
+        selectedLessonId: 2,
+        selectedWordId: null,
+        lessonFilter: "all",          // 'all' | 'unlearned' | 'learning' | 'due' | 'remembered' | 'mastered'
+        showMeanings: false,
+        lessonScrollTop: 0,
+        reviewScope: "mixed",         // 'mixed' | lessonId (number)
+        words,
+        studyDraft: null,             // Draft state for 5-word study session
+        reviewSession: null           // Active review exercise session
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || !parsed.words) return createInitialState();
+
+        const base = createInitialState();
+        VOCAB_ITEMS.forEach(item => {
+          if (parsed.words[item.id]) {
+            base.words[item.id] = {
+              status: parsed.words[item.id].status || item.init.status,
+              srsDays: Number(parsed.words[item.id].srsDays) || 0,
+              dueInDays: Number(parsed.words[item.id].dueInDays) || 0,
+              mistakes: Number(parsed.words[item.id].mistakes) || 0
+            };
+          }
+        });
+        base.topTab = parsed.topTab === "review" ? "review" : "lessons";
+        base.screen = parsed.screen || "home";
+        base.selectedLessonId = Number(parsed.selectedLessonId) || 2;
+        base.selectedWordId = parsed.selectedWordId || null;
+        base.lessonFilter = parsed.lessonFilter || "all";
+        base.showMeanings = Boolean(parsed.showMeanings);
+        base.lessonScrollTop = Number(parsed.lessonScrollTop) || 0;
+        base.reviewScope = parsed.reviewScope !== undefined ? parsed.reviewScope : "mixed";
+        base.studyDraft = parsed.studyDraft || null;
+        base.reviewSession = parsed.reviewSession || null;
+        return base;
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(app));
+      } catch (e) {
+        // Canvas iframe sandbox may restrict localStorage on hard reload
+      }
+    }
+
+    function getMeta(id) {
+      return VOCAB_ITEMS.find(w => w.id === id);
+    }
+
+    function getWS(id) {
+      return app.words[id];
+    }
+
+    /* =========================================================================
+       4. 5 VISUAL STATUS ICONS & HUMAN-FRIENDLY LABELS
+       ========================================================================= */
+    const STATUS_CONFIG = {
+      unlearned: { label: "Chưa học", pillCls: "unlearned" },
+      learning: { label: "Đang học", pillCls: "learning" },
+      due: { label: "Hôm nay", pillCls: "due" },
+      remembered: { label: "Đã nhớ", pillCls: "remembered" },
+      mastered: { label: "Đã vững", pillCls: "mastered" }
+    };
+
+    function renderStatusIcon(status, small = false) {
+      const cls = small ? "st-icon sm" : "st-icon";
+      if (status === "unlearned") {
+        // Hollow gray circle
+        return `<span class="${cls}" title="Chưa học"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#94A3B8" stroke-width="2"/></svg></span>`;
+      }
+      if (status === "learning") {
+        // Half-filled blue circle
+        return `<span class="${cls}" title="Đang học"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#3B82F6" stroke-width="2"/><path d="M10,3 A7,7 0 0,0 10,17 Z" fill="#3B82F6"/></svg></span>`;
+      }
+      if (status === "due") {
+        // Solid warm orange dot
+        return `<span class="${cls}" title="Hôm nay"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="#F97316"/></svg></span>`;
+      }
+      if (status === "remembered") {
+        // Green checkmark badge
+        return `<span class="${cls}" title="Đã nhớ"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#10B981"/><path d="M6.2,10.3 L8.8,12.8 L14,7.4" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+      }
+      // Gold star badge ('mastered')
+      return `<span class="${cls}" title="Đã vững"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#FEF9C3" stroke="#EAB308" stroke-width="1.3"/><path d="M10,4.5 L11.6,7.9 L15.3,8.4 L12.6,11 L13.3,14.7 L10,12.9 L6.7,14.7 L7.4,11 L4.7,8.4 L8.4,7.9 Z" fill="#EAB308"/></svg></span>`;
+    }
+
+    function renderStatusPill(status) {
+      const cfg = STATUS_CONFIG[status] || STATUS_CONFIG.unlearned;
+      return `<span class="st-pill ${cfg.pillCls}">${renderStatusIcon(status, true)}<span>${cfg.label}</span></span>`;
+    }
+
+    /* =========================================================================
+       5. CONTROLLED SRS ENGINE ([1, 3, 7, 14, 30] DAYS)
+       ========================================================================= */
+    function advanceSrsStep(currentDays) {
+      const cur = Number(currentDays) || 1;
+      const idx = SRS_STEPS.indexOf(cur);
+      if (idx === -1) return 1;
+      return SRS_STEPS[Math.min(idx + 1, SRS_STEPS.length - 1)];
+    }
+
+    // Controlled demotion: 1->1, 3->1, 7->3, 14->3, 30->7
+    function demoteSrsStep(currentDays) {
+      const cur = Number(currentDays) || 1;
+      if (cur <= 3) return 1;
+      if (cur === 7) return 3;
+      if (cur === 14) return 3;
+      if (cur >= 30) return 7;
+      return 1;
+    }
+
+    function getAllDueWords() {
+      return VOCAB_ITEMS.filter(w => {
+        const ws = getWS(w.id);
+        return ws.status === "due" || (ws.status !== "unlearned" && ws.dueInDays <= 0);
+      });
+    }
+
+    /* =========================================================================
+       6. AUDIO PLAYBACK (NO ANSWER TEXT LEAK) & UI HELPERS
+       ========================================================================= */
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function playJapaneseAudio(jpText, btnEl, ev) {
+      if (ev) ev.stopPropagation();
+      document.querySelectorAll(".audio-btn.playing").forEach(b => b.classList.remove("playing"));
+      if (btnEl) btnEl.classList.add("playing");
+
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(jpText);
+          u.lang = "ja-JP";
+          u.rate = 0.92;
+          u.onend = () => { if (btnEl) btnEl.classList.remove("playing"); };
+          u.onerror = () => { if (btnEl) btnEl.classList.remove("playing"); };
+          window.speechSynthesis.speak(u);
+          setTimeout(() => { if (btnEl) btnEl.classList.remove("playing"); }, 1800);
+        } else {
+          // Silent visual wave pulse fallback without revealing word text
+          setTimeout(() => { if (btnEl) btnEl.classList.remove("playing"); }, 950);
+        }
+      } catch (e) {
+        setTimeout(() => { if (btnEl) btnEl.classList.remove("playing"); }, 950);
+      }
+    }
+
+    function audioBtnHtml(jpText, label = "Nghe") {
+      const safe = String(jpText).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      return `
+        <button type="button" class="audio-btn" onclick="playJapaneseAudio('${safe}', this, event)">
+          <span class="wave-bars"><i></i><i></i><i></i></span>
+          <span>${label}</span>
+        </button>
+      `;
+    }
+
+    function wordDisplayHtml(meta, wordCls = "word-main", kanaCls = "word-kana") {
+      const hasKanji = meta.kanjis && meta.kanjis.length > 0;
+      return `
+        <span class="${wordCls} jp">${meta.word}</span>
+        ${hasKanji ? `<span class="${kanaCls} jp">${meta.kana}</span>` : ""}
+        <span class="romaji-inline">${meta.romaji}</span>
+      `;
+    }
+
+    function fullAnswerHtml(meta) {
+      const hasKanji = meta.kanjis && meta.kanjis.length > 0;
+      const reading = hasKanji ? `${meta.kana} / ${meta.romaji}` : meta.romaji;
+      return `<strong>${meta.word}</strong>（${reading}）— ${meta.meaning}`;
+    }
+
+    /* =========================================================================
+       7. NAVIGATION & TOP SEGMENTED CONTROL
+       ========================================================================= */
+    function switchTopTab(tab) {
+      app.topTab = tab;
+      if (tab === "lessons") {
+        app.screen = "home";
+      } else {
+        app.screen = "home";
+      }
+      saveState();
+      render();
+    }
+
+    function openLesson(lessonId) {
+      app.selectedLessonId = lessonId;
+      app.lessonFilter = "all";
+      app.lessonScrollTop = 0;
+      app.screen = "lessonDetail";
+      saveState();
+      render();
+    }
+
+    function setLessonFilter(filterKey) {
+      app.lessonFilter = filterKey;
+      saveState();
+      render();
+    }
+
+    function goBackFromWordDetail() {
+      app.screen = "lessonDetail";
+      saveState();
+      render(() => {
+        const vp = document.getElementById("viewport");
+        if (vp) vp.scrollTop = app.lessonScrollTop || 0;
+      });
+    }
+
+    /* =========================================================================
+       8. QUICK PREVIEW BOTTOM SHEET -> FULL VOCABULARY DETAIL PAGE
+       ========================================================================= */
+    let sheetSwipeStartY = 0;
+
+    function openQuickSheet(wordId) {
+      const vp = document.getElementById("viewport");
+      if (vp && app.screen === "lessonDetail") {
+        app.lessonScrollTop = vp.scrollTop;
+        saveState();
+      }
+
+      const meta = getMeta(wordId);
+      if (!meta) return;
+      const hasKanji = meta.kanjis && meta.kanjis.length > 0;
+      const ex = meta.examples[0];
+
+      const metaLine = hasKanji && meta.hanViet
+        ? `${meta.pos} · Hán-Việt: <strong>${meta.hanViet}</strong>`
+        : `${meta.pos}`;
+
+      const panel = document.getElementById("quick-sheet-panel");
+      panel.innerHTML = `
+        <div class="sheet-top">
+          <div>
+            <div class="sheet-word jp">${meta.word}</div>
+            <div class="sheet-kana">
+              ${hasKanji ? `<span class="jp">${meta.kana}</span> · ` : ""}<span>${meta.romaji}</span>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${audioBtnHtml(meta.word, "Nghe")}
+            <button type="button" class="btn-x" aria-label="Đóng" onclick="closeQuickSheet()">×</button>
+          </div>
+        </div>
+
+        <div class="sheet-meaning">${meta.meaning}</div>
+        <div class="sheet-meta">${metaLine}</div>
+
+        <div class="sheet-example">
+          <div class="sheet-ex-jp jp">${ex.jp}</div>
+          <div class="sheet-ex-vi">${ex.vi}</div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="openWordDetail('${meta.id}')">Xem chi tiết</button>
+      `;
+
+      panel.ontouchstart = (e) => {
+        if (e.touches && e.touches[0]) sheetSwipeStartY = e.touches[0].clientY;
+      };
+      panel.ontouchend = (e) => {
+        if (e.changedTouches && e.changedTouches[0]) {
+          if (e.changedTouches[0].clientY - sheetSwipeStartY > 55) closeQuickSheet();
+        }
+      };
+
+      document.getElementById("quick-sheet").classList.add("open");
+    }
+
+    function closeQuickSheet() {
+      const el = document.getElementById("quick-sheet");
+      if (el) el.classList.remove("open");
+    }
+
+    function openWordDetail(wordId) {
+      closeQuickSheet();
+      app.selectedWordId = wordId;
+      app.screen = "wordDetail";
+      saveState();
+      render();
+    }
+
+    function openSingleCardModal(wordId) {
+      const meta = getMeta(wordId);
+      if (!meta) return;
+      let flipped = false;
+
+      function draw() {
+        const hasKanji = meta.kanjis && meta.kanjis.length > 0;
+        const ex = meta.examples[0];
+        document.getElementById("modal-panel").innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-size:12.5px; font-weight:700; color:var(--fg-sub);">Xem lại Flashcard</span>
+            <button type="button" class="btn-x" onclick="closeModal()">×</button>
+          </div>
+          <div id="single-fc-card" class="flashcard-box" style="min-height:225px; margin-bottom:12px;">
+            <div class="fc-word jp">${meta.word}</div>
+            ${audioBtnHtml(meta.word, "Nghe từ")}
+            ${!flipped ? `
+              <div class="fc-hint">Chạm vào thẻ để lật mặt sau</div>
+            ` : `
+              <div class="fc-back" onclick="event.stopPropagation()">
+                <div class="fc-reading">${hasKanji ? `<span class="jp">${meta.kana}</span> · ` : ""}${meta.romaji}</div>
+                <div class="fc-meaning">${meta.meaning}</div>
+                <div class="fc-ex">
+                  <div class="jp" style="font-weight:600;">${ex.jp}</div>
+                  <div style="color:var(--fg-sub); margin-top:2px;">${ex.vi}</div>
+                </div>
+              </div>
+            `}
+          </div>
+          <button type="button" class="btn btn-outline" style="width:100%;" onclick="closeModal()">Đóng</button>
+        `;
+        document.getElementById("single-fc-card").onclick = () => {
+          flipped = !flipped;
+          draw();
+        };
+      }
+
+      draw();
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function markWordDueToday(wordId) {
+      const ws = getWS(wordId);
+      const meta = getMeta(wordId);
+      if (!ws || ws.status === "unlearned") return;
+
+      ws.status = "due";
+      ws.dueInDays = 0;
+      saveState();
+      showToast(`Đã đưa "${meta.word}" vào danh sách ôn hôm nay`);
+      render();
+    }
+
+    /* =========================================================================
+       9. KANJI STROKE ORDER VIEWER (KANJIVG STRUCTURE, STEP-BY-STEP + REPLAY)
+       ========================================================================= */
+    function openKanjiStrokeModal(char) {
+      const data = KANJI_STROKES[char];
+      if (!data) {
+        showToast("Chưa có dữ liệu nét cho chữ Kanji này");
+        return;
+      }
+
+      const total = data.strokes.length;
+      let visibleCount = total;
+      let speed = 1; // 1 | 0.6
+
+      function drawSvgContent(count) {
+        let pathsHtml = "";
+        for (let i = 0; i < count; i++) {
+          const st = data.strokes[i];
+          const isLatest = i === count - 1;
+          const strokeColor = isLatest ? "#1B6B43" : "#16191D";
+          pathsHtml += `
+            <path d="${st.d}" fill="none" stroke="${strokeColor}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="${st.sx}" cy="${st.sy}" r="6.2" fill="${isLatest ? "#1B6B43" : "#64748B"}" />
+            <text x="${st.sx}" y="${st.sy + 2.6}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFFFFF">${i + 1}</text>
+          `;
+        }
+
+        return `
+          <svg viewBox="0 0 109 109" width="194" height="194" aria-label="Thứ tự nét chữ ${char}">
+            <!-- 2x2 Quadrant Dashed Grid -->
+            <rect x="2" y="2" width="105" height="105" rx="6" fill="none" stroke="#CBD5E1" stroke-width="1.2"/>
+            <line x1="54.5" y1="2" x2="54.5" y2="107" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+            <line x1="2" y1="54.5" x2="107" y2="54.5" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+            <!-- Faint Background Reference Glyph -->
+            <text x="54.5" y="88" text-anchor="middle" font-size="86" font-weight="700" fill="#E2E8F0" class="jp">${char}</text>
+            <!-- Drawn Strokes -->
+            ${pathsHtml}
+          </svg>
+        `;
+      }
+
+      function renderStrokeModal() {
+        clearInterval(strokeAnimTimer);
+        document.getElementById("modal-panel").innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div>
+              <strong style="font-size:15px;">Thứ tự nét chữ 「<span class="jp">${char}</span>」</strong>
+              <div style="font-size:12px; color:var(--fg-sub);">Nét <span id="stroke-counter">${visibleCount}</span> / ${total}</div>
+            </div>
+            <button type="button" class="btn-x" onclick="closeModal()">×</button>
+          </div>
+
+          <div id="stroke-stage-box" class="stroke-stage">
+            ${drawSvgContent(visibleCount)}
+          </div>
+
+          <div class="stroke-controls">
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" id="btn-stroke-prev">◂ Nét trước</button>
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" id="btn-stroke-replay">↻ Vẽ lại</button>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" id="btn-stroke-next">Nét tiếp ▸</button>
+          </div>
+
+          <div style="display:flex; justify-content:center; margin-top:4px;">
+            <button type="button" class="btn btn-soft btn-sm" id="btn-stroke-speed">
+              Tốc độ: ${speed === 1 ? "1.0x (Chuẩn)" : "0.6x (Chậm)"}
+            </button>
+          </div>
+
+          <div class="kanjivg-note">Dữ liệu nét vẽ mô phỏng cấu trúc KanjiVG (CC BY-SA 3.0).</div>
+        `;
+
+        const updateStage = () => {
+          const box = document.getElementById("stroke-stage-box");
+          const cnt = document.getElementById("stroke-counter");
+          if (box) box.innerHTML = drawSvgContent(visibleCount);
+          if (cnt) cnt.textContent = visibleCount;
+        };
+
+        const runReplay = () => {
+          clearInterval(strokeAnimTimer);
+          visibleCount = 1;
+          updateStage();
+          const stepMs = speed === 1 ? 430 : 720;
+          strokeAnimTimer = setInterval(() => {
+            if (visibleCount < total) {
+              visibleCount++;
+              updateStage();
+            } else {
+              clearInterval(strokeAnimTimer);
+            }
+          }, stepMs);
+        };
+
+        document.getElementById("btn-stroke-prev").onclick = () => {
+          clearInterval(strokeAnimTimer);
+          visibleCount = Math.max(1, visibleCount - 1);
+          updateStage();
+        };
+        document.getElementById("btn-stroke-next").onclick = () => {
+          clearInterval(strokeAnimTimer);
+          visibleCount = Math.min(total, visibleCount + 1);
+          updateStage();
+        };
+        document.getElementById("btn-stroke-replay").onclick = runReplay;
+        document.getElementById("btn-stroke-speed").onclick = () => {
+          speed = speed === 1 ? 0.6 : 1;
+          renderStrokeModal();
+          runReplay();
+        };
+
+        document.getElementById("modal-backdrop").classList.add("open");
+        runReplay();
+      }
+
+      renderStrokeModal();
+    }
+
+    function closeModal() {
+      clearInterval(strokeAnimTimer);
+      const el = document.getElementById("modal-backdrop");
+      if (el) el.classList.remove("open");
+    }
+
+    /* =========================================================================
+       10. DYNAMIC DISTRACTORS & QUESTION BUILDER
+       ========================================================================= */
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createChoices(targetMeta, mode, avoidCorrectIdx = -1) {
+      // mode: 'jp2vi' | 'listen2jp' | 'vi2jp'
+      const samePos = VOCAB_ITEMS.filter(w => w.id !== targetMeta.id && w.pos === targetMeta.pos);
+      const sameLesson = VOCAB_ITEMS.filter(w => w.id !== targetMeta.id && w.lessonId === targetMeta.lessonId && w.pos !== targetMeta.pos);
+      const others = VOCAB_ITEMS.filter(w => w.id !== targetMeta.id && w.pos !== targetMeta.pos && w.lessonId !== targetMeta.lessonId);
+
+      const pool = [...shuffle(samePos), ...shuffle(sameLesson), ...shuffle(others)];
+      const distractors = pool.slice(0, 3);
+
+      const options = shuffle([targetMeta, ...distractors]).map(w => {
+        if (mode === "jp2vi") {
+          return { wordId: w.id, text: w.meaning, isJp: false, isCorrect: w.id === targetMeta.id };
+        }
+        return {
+          wordId: w.id,
+          text: `${w.word} (${w.romaji})`,
+          isJp: true,
+          isCorrect: w.id === targetMeta.id
+        };
+      });
+
+      if (avoidCorrectIdx >= 0 && options.length > 1) {
+        const curIdx = options.findIndex(o => o.isCorrect);
+        if (curIdx === avoidCorrectIdx) {
+          const swapWith = (curIdx + 1) % options.length;
+          [options[curIdx], options[swapWith]] = [options[swapWith], options[curIdx]];
+        }
+      }
+
+      return options;
+    }
+
+    /* =========================================================================
+       11. ACTIVE STUDY SESSION (5 NEW WORDS: DRAFT -> UNDO -> QUIZ -> SUMMARY)
+       ========================================================================= */
+    function startStudyBatch(lessonId) {
+      const batch = VOCAB_ITEMS.filter(w => w.lessonId === lessonId && getWS(w.id).status === "unlearned").slice(0, 5);
+      if (batch.length === 0) {
+        showToast("Đã học hết từ mới của bài này!");
+        return;
+      }
+
+      // Never pre-set word status on start; keep all choices in studyDraft until completed
+      app.studyDraft = {
+        lessonId,
+        phase: "flashcard",    // 'flashcard' | 'quiz' | 'summary'
+        wordIds: batch.map(w => w.id),
+        fcIndex: 0,
+        flipped: false,
+        history: [],
+        draftRatings: {},    // wordId -> 'remembered' | 'unremembered'
+        quizQueue: [],
+        quizIndex: 0,
+        answered: false,
+        chosenIdx: null,
+        retriedIds: [],
+        quizOutcomes: {}     // wordId -> 'remembered' | 'learning'
+      };
+      app.screen = "studySession";
+      saveState();
+      render();
+    }
+
+    function flipStudyCard() {
+      const s = app.studyDraft;
+      if (!s || s.flipped) return;
+      s.flipped = true;
+      saveState();
+      render();
+    }
+
+    function rateStudyCard(isRemembered) {
+      const s = app.studyDraft;
+      if (!s || s.phase !== "flashcard") return;
+      const wid = s.wordIds[s.fcIndex];
+      const prevRating = s.draftRatings[wid] || null;
+
+      s.history.push({ index: s.fcIndex, wordId: wid, prevRating });
+      s.draftRatings[wid] = isRemembered ? "remembered" : "unremembered";
+
+      if (s.fcIndex + 1 < s.wordIds.length) {
+        s.fcIndex++;
+        s.flipped = false;
+      } else {
+        // Build 2-round quiz: Round 1 Recognition/Listening, Round 2 Active Recall (Việt -> Nhật)
+        const ordered = [
+          ...s.wordIds.filter(id => s.draftRatings[id] === "unremembered"),
+          ...s.wordIds.filter(id => s.draftRatings[id] !== "unremembered")
+        ];
+
+        const round1 = ordered.map((id, idx) => {
+          const mode = idx % 2 === 0 ? "jp2vi" : "listen2jp";
+          return {
+            wordId: id,
+            mode,
+            options: createChoices(getMeta(id), mode),
+            isRetry: false
+          };
+        });
+
+        const round2 = shuffle(ordered).map(id => ({
+          wordId: id,
+          mode: "vi2jp",
+          options: createChoices(getMeta(id), "vi2jp"),
+          isRetry: false
+        }));
+
+        s.phase = "quiz";
+        s.quizQueue = [...round1, ...round2];
+        s.quizIndex = 0;
+        s.answered = false;
+        s.chosenIdx = null;
+      }
+
+      saveState();
+      render();
+    }
+
+    function undoStudyFlashcard() {
+      const s = app.studyDraft;
+      if (!s || s.phase !== "flashcard" || s.history.length === 0) return;
+
+      const last = s.history.pop();
+      if (last.prevRating) s.draftRatings[last.wordId] = last.prevRating;
+      else delete s.draftRatings[last.wordId];
+
+      // Ensure reverted word remains 'unlearned'
+      const ws = getWS(last.wordId);
+      if (ws && ws.status === "unlearned") {
+        ws.srsDays = 0;
+        ws.dueInDays = 0;
+      }
+
+      s.fcIndex = last.index;
+      s.flipped = true;
+      saveState();
+      showToast("Đã hoàn tác thẻ trước");
+      render();
+    }
+
+    function submitStudyQuizChoice(optIdx) {
+      const s = app.studyDraft;
+      if (!s || s.phase !== "quiz" || s.answered) return;
+      const q = s.quizQueue[s.quizIndex];
+      const picked = q.options[optIdx];
+      const ws = getWS(q.wordId);
+
+      s.answered = true;
+      s.chosenIdx = optIdx;
+
+      if (picked.isCorrect) {
+        if (!s.quizOutcomes[q.wordId]) {
+          s.quizOutcomes[q.wordId] = "remembered";
+        }
+      } else {
+        ws.mistakes += 1;
+        if (!q.isRetry && !s.retriedIds.includes(q.wordId)) {
+          s.retriedIds.push(q.wordId);
+          const altModes = ["jp2vi", "listen2jp", "vi2jp"].filter(m => m !== q.mode);
+          const nextMode = altModes[Math.floor(Math.random() * altModes.length)];
+          const oldCorrectIdx = q.options.findIndex(o => o.isCorrect);
+          s.quizQueue.push({
+            wordId: q.wordId,
+            mode: nextMode,
+            options: createChoices(getMeta(q.wordId), nextMode, oldCorrectIdx),
+            isRetry: true
+          });
+        } else {
+          s.quizOutcomes[q.wordId] = "learning";
+        }
+      }
+
+      saveState();
+      render();
+    }
+
+    function nextStudyQuizQuestion() {
+      const s = app.studyDraft;
+      if (!s) return;
+
+      if (s.quizIndex + 1 < s.quizQueue.length) {
+        s.quizIndex++;
+        s.answered = false;
+        s.chosenIdx = null;
+      } else {
+        // Commit final status & starting 1-day SRS schedule only on full session completion
+        s.wordIds.forEach(wid => {
+          const ws = getWS(wid);
+          const weakInQuiz = s.quizOutcomes[wid] === "learning";
+          const weakInFc = s.draftRatings[wid] === "unremembered";
+          ws.status = (weakInQuiz || weakInFc) ? "learning" : "remembered";
+          ws.srsDays = 1;
+          ws.dueInDays = 1;
+        });
+        s.phase = "summary";
+      }
+
+      saveState();
+      render();
+    }
+
+    function exitStudySession() {
+      const s = app.studyDraft;
+      const lessonId = s ? s.lessonId : app.selectedLessonId;
+
+      if (s && s.phase === "summary") {
+        app.studyDraft = null;
+      } else if (s) {
+        // Discard incomplete draft so uncompleted words stay 'unlearned' (hollow gray circle)
+        s.wordIds.forEach(wid => {
+          const ws = getWS(wid);
+          if (ws && ws.status === "unlearned") {
+            ws.srsDays = 0;
+            ws.dueInDays = 0;
+          }
+        });
+        app.studyDraft = null;
+        showToast("Đã thoát buổi học — các từ chưa hoàn tất giữ nguyên Chưa học");
+      }
+
+      app.selectedLessonId = lessonId;
+      app.screen = "lessonDetail";
+      saveState();
+      render();
+    }
+
+    /* =========================================================================
+       12. REVIEW TAB (BY LESSON OR MIXED LEARNED LESSONS, SILENT SRS PRIORITY)
+       ========================================================================= */
+    function getLearnedPoolByScope(scope) {
+      return VOCAB_ITEMS.filter(w => {
+        const ws = getWS(w.id);
+        const isLearned = ws.status !== "unlearned";
+        if (!isLearned) return false;
+        if (scope === "mixed") return true;
+        return w.lessonId === Number(scope);
+      });
+    }
+
+    function startReviewExercise(scopeOverride) {
+      const scope = scopeOverride !== undefined ? scopeOverride : app.reviewScope;
+      app.reviewScope = scope;
+
+      const pool = getLearnedPoolByScope(scope);
+      if (pool.length === 0) {
+        showToast("Chưa có từ đã học trong phạm vi này");
+        return;
+      }
+
+      // Silent SRS prioritization: (1) due/overdue -> (2) past mistakes -> (3) filler learned words
+      const dueItems = pool.filter(w => getWS(w.id).status === "due" || getWS(w.id).dueInDays <= 0);
+      const nonDueItems = pool.filter(w => getWS(w.id).status !== "due" && getWS(w.id).dueInDays > 0);
+
+      dueItems.sort((a, b) => getWS(a.id).dueInDays - getWS(b.id).dueInDays || getWS(b.id).mistakes - getWS(a.id).mistakes);
+      nonDueItems.sort((a, b) => getWS(b.id).mistakes - getWS(a.id).mistakes);
+
+      const orderedPool = [...dueItems, ...nonDueItems];
+      const sessionWords = orderedPool.slice(0, 10);
+
+      const modes = ["jp2vi", "listen2jp", "vi2jp"];
+      const questions = sessionWords.map((meta, idx) => {
+        const ws = getWS(meta.id);
+        const wasDue = ws.status === "due" || ws.dueInDays <= 0;
+        const mode = modes[idx % modes.length];
+        return {
+          wordId: meta.id,
+          wasDue,
+          mode,
+          options: createChoices(meta, mode)
+        };
+      });
+
+      app.reviewSession = {
+        scope,
+        phase: "active", // 'active' | 'summary'
+        questions,
+        index: 0,
+        answered: false,
+        chosenIdx: null,
+        feedback: null,
+        results: []
+      };
+      app.screen = "reviewSession";
+      saveState();
+      render();
+    }
+
+    function submitReviewChoice(optIdx) {
+      const r = app.reviewSession;
+      if (!r || r.phase !== "active" || r.answered) return;
+      const q = r.questions[r.index];
+      const picked = q.options[optIdx];
+      const ws = getWS(q.wordId);
+      const meta = getMeta(q.wordId);
+
+      r.answered = true;
+      r.chosenIdx = optIdx;
+
+      const oldDays = Number(ws.srsDays) || 1;
+
+      if (picked.isCorrect) {
+        if (q.wasDue) {
+          // Due item answered correctly: advance +1 SRS step
+          const newDays = advanceSrsStep(oldDays);
+          ws.srsDays = newDays;
+          ws.dueInDays = newDays;
+          ws.status = newDays >= 30 ? "mastered" : "remembered";
+
+          r.feedback = {
+            ok: true,
+            html: newDays >= 30
+              ? `✅ Chính xác! ${fullAnswerHtml(meta)}<br/>Mốc ôn: <strong>${oldDays} ngày → ${newDays} ngày (Đã vững ★)</strong>`
+              : `✅ Chính xác! ${fullAnswerHtml(meta)}<br/>Mốc ôn: <strong>${oldDays} ngày → ${newDays} ngày</strong>`
+          };
+          r.results.push({ wordId: q.wordId, correct: true, srsChanged: true, oldDays, newDays, status: ws.status });
+        } else {
+          // Extra filler word answered correctly: practiced without inflating or penalizing schedule
+          r.feedback = {
+            ok: true,
+            html: `✅ Chính xác! ${fullAnswerHtml(meta)}<br/><span style="color:var(--fg-sub);">Từ luyện thêm — giữ nguyên lịch ôn hiện tại.</span>`
+          };
+          r.results.push({ wordId: q.wordId, correct: true, srsChanged: false, oldDays, newDays: oldDays, status: ws.status });
+        }
+      } else {
+        // Any wrong answer applies controlled demotion: 1->1, 3->1, 7->3, 14->3, 30->7
+        ws.mistakes += 1;
+        const newDays = demoteSrsStep(oldDays);
+        ws.srsDays = newDays;
+        ws.dueInDays = 0;
+        ws.status = "due";
+
+        r.feedback = {
+          ok: false,
+          html: `❌ Chưa đúng! Đáp án đúng: ${fullAnswerHtml(meta)}<br/>Hạ mốc có kiểm soát: <strong>${oldDays} ngày → ${newDays} ngày</strong>`
+        };
+        r.results.push({ wordId: q.wordId, correct: false, srsChanged: true, oldDays, newDays, status: ws.status });
+      }
+
+      saveState();
+      render();
+    }
+
+    function nextReviewQuestion() {
+      const r = app.reviewSession;
+      if (!r) return;
+      if (r.index + 1 < r.questions.length) {
+        r.index++;
+        r.answered = false;
+        r.chosenIdx = null;
+        r.feedback = null;
+      } else {
+        r.phase = "summary";
+      }
+      saveState();
+      render();
+    }
+
+    function exitReviewSession() {
+      app.reviewSession = null;
+      app.screen = "home";
+      saveState();
+      render();
+    }
+
+    /* =========================================================================
+       13. PHASE 1 UTILITY MODAL (SANDBOX LIMITATION NOTE & +1 DAY SIMULATION)
+       ========================================================================= */
+    function openPhase1UtilityModal() {
+      let confirmReset = false;
+
+      function drawModal() {
+        document.getElementById("modal-panel").innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:15.5px;">Ghi chú Phase 1 &amp; Giả lập</strong>
+            <button type="button" class="btn-x" onclick="closeModal()">×</button>
+          </div>
+
+          <div style="background:var(--bg-app); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:12px; color:var(--fg-sub); margin-bottom:12px;">
+            <strong style="color:var(--fg-main);">Lưu ý giới hạn môi trường Canvas:</strong><br/>
+            <code>localStorage</code> giữ trạng thái xuyên suốt trong phiên chạy, chuyển màn hình và đóng/mở sheet; việc sống qua thao tác tải lại trang cứng trong iframe sandbox của Canvas bị giới hạn bởi trình duyệt và sẽ được kiểm chứng trên web thật ở Phase 2.
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn btn-outline" style="width:100%;" onclick="simulatePassOneDay()">
+              ⏩ Giả lập +1 ngày trôi qua (cập nhật từ đến hạn)
+            </button>
+
+            ${!confirmReset ? `
+              <button type="button" class="btn btn-danger-soft" style="width:100%;" id="btn-ask-reset">
+                ↺ Đặt lại dữ liệu demo ban đầu
+              </button>
+            ` : `
+              <div style="background:var(--danger-soft); padding:10px; border-radius:10px;">
+                <div style="font-size:12px; color:var(--danger); font-weight:700; margin-bottom:8px;">
+                  Xác nhận đặt lại toàn bộ dữ liệu demo về mặc định?
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                  <button type="button" class="btn btn-outline btn-sm" style="width:100%;" id="btn-cancel-reset">Hủy</button>
+                  <button type="button" class="btn btn-danger-soft btn-sm" style="width:100%; border:1px solid var(--danger);" onclick="executeDemoReset()">Xác nhận</button>
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+
+        const ask = document.getElementById("btn-ask-reset");
+        if (ask) ask.onclick = () => { confirmReset = true; drawModal(); };
+        const cancel = document.getElementById("btn-cancel-reset");
+        if (cancel) cancel.onclick = () => { confirmReset = false; drawModal(); };
+      }
+
+      drawModal();
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function simulatePassOneDay() {
+      let newlyDue = 0;
+      VOCAB_ITEMS.forEach(item => {
+        const ws = getWS(item.id);
+        if (ws.status !== "unlearned") {
+          ws.dueInDays -= 1;
+          if (ws.dueInDays <= 0 && ws.status !== "due") {
+            ws.status = "due";
+            newlyDue++;
+          }
+        }
+      });
+      saveState();
+      closeModal();
+      showToast(`Đã qua +1 ngày (${newlyDue} từ chuyển sang Hôm nay)`);
+      render();
+    }
+
+    function executeDemoReset() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      app = createInitialState();
+      saveState();
+      closeModal();
+      showToast("Đã đặt lại dữ liệu demo ban đầu");
+      render();
+    }
+
+    /* =========================================================================
+       14. SCREEN RENDERERS
+       ========================================================================= */
+    function renderLessonsHome() {
+      const curLesson = LESSONS.find(l => l.id === app.selectedLessonId) || LESSONS[1];
+      const curWords = VOCAB_ITEMS.filter(w => w.lessonId === curLesson.id);
+      const learnedCount = curWords.filter(w => getWS(w.id).status !== "unlearned").length;
+      const pct = Math.round((learnedCount / curWords.length) * 100);
+
+      return `
+        <div class="hero-card">
+          <div class="hero-title">${curLesson.title}</div>
+          <div class="hero-sub">Đã học ${learnedCount}/${curWords.length} từ (${pct}%)</div>
+          <div class="hero-track"><div class="hero-fill" style="width:${pct}%"></div></div>
+          <button type="button" class="btn-white" onclick="openLesson(${curLesson.id})">
+            Tiếp tục ${curLesson.title.split(":")[0]} →
+          </button>
+        </div>
+
+        <div class="section-title">Danh sách bài học (N5)</div>
+        ${LESSONS.map(lesson => {
+          const words = VOCAB_ITEMS.filter(w => w.lessonId === lesson.id);
+          const done = words.filter(w => getWS(w.id).status !== "unlearned").length;
+          const p = Math.round((done / words.length) * 100);
+          return `
+            <div class="lesson-card ${lesson.id === curLesson.id ? "current" : ""}" onclick="openLesson(${lesson.id})">
+              <div class="lesson-top">
+                <div class="lesson-name">${lesson.title}</div>
+                <div class="lesson-count">${done}/${words.length} từ</div>
+              </div>
+              <div class="lesson-desc">${lesson.desc}</div>
+              <div class="lesson-bar"><div class="lesson-bar-fill" style="width:${p}%"></div></div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function renderLessonDetail() {
+      const lesson = LESSONS.find(l => l.id === app.selectedLessonId) || LESSONS[1];
+      const allWords = VOCAB_ITEMS.filter(w => w.lessonId === lesson.id);
+      const unlearnedWords = allWords.filter(w => getWS(w.id).status === "unlearned");
+      const learnedWords = allWords.filter(w => getWS(w.id).status !== "unlearned");
+      const nextBatch = Math.min(5, unlearnedWords.length);
+
+      // Compute counts for each of the 5 visual statuses
+      const counts = {
+        all: allWords.length,
+        unlearned: allWords.filter(w => getWS(w.id).status === "unlearned").length,
+        learning: allWords.filter(w => getWS(w.id).status === "learning").length,
+        due: allWords.filter(w => getWS(w.id).status === "due").length,
+        remembered: allWords.filter(w => getWS(w.id).status === "remembered").length,
+        mastered: allWords.filter(w => getWS(w.id).status === "mastered").length
+      };
+
+      // If current active filter now has 0 items, fallback to 'all'
+      if (app.lessonFilter !== "all" && counts[app.lessonFilter] === 0) {
+        app.lessonFilter = "all";
+      }
+
+      const filteredWords = app.lessonFilter === "all"
+        ? allWords
+        : allWords.filter(w => getWS(w.id).status === app.lessonFilter);
+
+      const filterKeys = ["unlearned", "learning", "due", "remembered", "mastered"];
+
+      return `
+        <div class="header-nav">
+          <button type="button" class="btn-ghost" onclick="app.screen='home'; saveState(); render();">← Bài học</button>
+          <button type="button" class="btn-ghost" onclick="app.showMeanings=!app.showMeanings; saveState(); render();">
+            ${app.showMeanings ? "🙈 Ẩn nghĩa" : "👁 Nghĩa"}
+          </button>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <div style="font-size:18px; font-weight:800;">${lesson.title}</div>
+          <div style="font-size:12.5px; color:var(--fg-sub);">${learnedWords.length}/${allWords.length} từ đã học · Chạm vào từ để xem nhanh</div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+          ${nextBatch > 0
+            ? `<button type="button" class="btn btn-primary" onclick="startStudyBatch(${lesson.id})">Học tiếp ${nextBatch} từ mới</button>`
+            : `<button type="button" class="btn btn-soft" style="width:100%;" disabled>Đã học hết từ mới của bài</button>`
+          }
+          ${learnedWords.length > 0 ? `
+            <button type="button" class="btn btn-outline" style="width:100%;" onclick="startReviewExercise(${lesson.id})">
+              Ôn tập bài này
+            </button>
+          ` : ""}
+        </div>
+
+        <!-- Single-Row Horizontally Scrollable Status Filter Chips (Hide 0-count chips except Tất cả) -->
+        <div class="filter-strip" role="group" aria-label="Lọc theo trạng thái">
+          <button type="button" class="filter-chip ${app.lessonFilter === "all" ? "active" : ""}" onclick="setLessonFilter('all')">
+            Tất cả (${counts.all})
+          </button>
+          ${filterKeys.filter(k => counts[k] > 0).map(k => `
+            <button type="button" class="filter-chip ${app.lessonFilter === k ? "active" : ""}" onclick="setLessonFilter('${k}')">
+              ${renderStatusIcon(k, true)}
+              <span>${STATUS_CONFIG[k].label} (${counts[k]})</span>
+            </button>
+          `).join("")}
+          ${app.lessonFilter !== "all" ? `
+            <button type="button" class="filter-clear" onclick="setLessonFilter('all')">Bỏ lọc ×</button>
+          ` : ""}
+        </div>
+
+        <!-- Word Rows (Compact status icon only on the right) -->
+        ${filteredWords.map(meta => {
+          const ws = getWS(meta.id);
+          return `
+            <div class="word-row" onclick="openQuickSheet('${meta.id}')">
+              <div>
+                <div class="word-top-line">${wordDisplayHtml(meta)}</div>
+                <div class="word-meaning ${app.showMeanings ? "" : "masked"}">
+                  ${app.showMeanings ? meta.meaning : "Chạm để xem nghĩa"}
+                </div>
+              </div>
+              <div>${renderStatusIcon(ws.status)}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function renderWordDetailPage() {
+      const meta = getMeta(app.selectedWordId);
+      if (!meta) return renderLessonDetail();
+      const ws = getWS(meta.id);
+      const hasKanji = meta.kanjis && meta.kanjis.length > 0;
+
+      return `
+        <div class="detail-page">
+          <div class="header-nav">
+            <button type="button" class="btn-ghost" onclick="goBackFromWordDetail()">← Quay lại</button>
+            ${renderStatusPill(ws.status)}
+          </div>
+
+          <div class="detail-hero">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+              <div>
+                <div class="detail-word jp">${meta.word}</div>
+                <div style="font-size:14.5px; color:var(--fg-sub); margin-top:3px;">
+                  ${hasKanji ? `<span class="jp">${meta.kana}</span> · ` : ""}<span>${meta.romaji}</span>
+                </div>
+              </div>
+              ${audioBtnHtml(meta.word, "Nghe từ")}
+            </div>
+
+            <div style="font-size:19px; font-weight:800; margin:12px 0 3px;">${meta.meaning}</div>
+            <div style="font-size:12.5px; color:var(--fg-sub);">${meta.pos}</div>
+          </div>
+
+          <div class="card">
+            <div class="block-heading">Ví dụ minh họa</div>
+            ${meta.examples.map(ex => `
+              <div class="ex-row">
+                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                  <div>
+                    <div class="jp" style="font-size:15px; font-weight:700;">${ex.jp}</div>
+                    <div style="font-size:12px; color:var(--fg-sub); margin-top:2px;">
+                      <span class="jp">${ex.kana}</span> · <span>${ex.romaji}</span>
+                    </div>
+                  </div>
+                  ${audioBtnHtml(ex.jp, "Nghe")}
+                </div>
+                <div style="font-size:13px; color:var(--fg-main); margin-top:5px;">${ex.vi}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="card">
+            <div class="block-heading">Cách dùng</div>
+            <div style="font-size:13.5px; color:var(--fg-main);">Cách dùng: ${meta.usage}</div>
+          </div>
+
+          ${hasKanji ? `
+            <div class="card">
+              <div class="block-heading">Chữ Kanji cấu thành</div>
+              ${meta.kanjis.map(k => `
+                <div class="kanji-item-card" onclick="openKanjiStrokeModal('${k.char}')">
+                  <div class="kanji-item-top">
+                    <div class="kanji-left">
+                      <div class="kanji-glyph-box jp">${k.char}</div>
+                      <div>
+                        <div style="font-size:14px; font-weight:800;">Hán-Việt: ${k.hanViet}</div>
+                        <div style="font-size:12px; color:var(--fg-sub);">${k.strokes} nét · Bộ thủ: ${k.radical}</div>
+                      </div>
+                    </div>
+                    <span class="stroke-trigger">Xem nét viết ▸</span>
+                  </div>
+                  <div style="font-size:11.5px; font-weight:700; color:var(--fg-sub); margin-bottom:4px;">Từ ghép tiêu biểu:</div>
+                  ${k.compounds.slice(0, 2).map(c => `
+                    <div style="font-size:12.5px; margin-bottom:2px;">
+                      <strong class="jp">${c.word}</strong>
+                      <span class="jp" style="color:var(--fg-sub);"> (${c.kana}</span><span class="romaji-inline">${c.romaji}</span><span style="color:var(--fg-sub);">)</span>: ${c.vi}
+                    </div>
+                  `).join("")}
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderStudySessionScreen() {
+      const s = app.studyDraft;
+      if (!s) return renderLessonDetail();
+
+      if (s.phase === "flashcard") {
+        const meta = getMeta(s.wordIds[s.fcIndex]);
+        const hasKanji = meta.kanjis && meta.kanjis.length > 0;
+        const ex = meta.examples[0];
+        const pct = Math.round((s.fcIndex / s.wordIds.length) * 100);
+
+        return `
+          <div class="header-nav">
+            <button type="button" class="btn-ghost" onclick="exitStudySession()">× Thoát</button>
+            <span style="font-size:12.5px; font-weight:700; color:var(--fg-sub);">Thẻ ${s.fcIndex + 1}/${s.wordIds.length}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+          <div class="flashcard-box" onclick="flipStudyCard()">
+            <div class="fc-word jp">${meta.word}</div>
+            ${audioBtnHtml(meta.word, "Nghe phát âm")}
+
+            ${!s.flipped ? `
+              <div class="fc-hint">Chạm vào thẻ để xem nghĩa và cách đọc</div>
+            ` : `
+              <div class="fc-back" onclick="event.stopPropagation()">
+                <div class="fc-reading">${hasKanji ? `<span class="jp">${meta.kana}</span> · ` : ""}${meta.romaji}</div>
+                <div class="fc-meaning">${meta.meaning}</div>
+                <div class="fc-ex">
+                  <div class="jp" style="font-weight:600;">${ex.jp}</div>
+                  <div style="color:var(--fg-sub); margin-top:2px;">${ex.vi}</div>
+                </div>
+              </div>
+            `}
+          </div>
+
+          ${s.flipped ? `
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+              <button type="button" class="btn btn-danger-soft" onclick="rateStudyCard(false)">Chưa nhớ</button>
+              <button type="button" class="btn btn-success-soft" onclick="rateStudyCard(true)">Đã nhớ</button>
+            </div>
+          ` : ""}
+
+          ${s.history.length > 0 ? `
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="undoStudyFlashcard()">
+              ↩ Hoàn tác thẻ trước
+            </button>
+          ` : ""}
+        `;
+      }
+
+      if (s.phase === "quiz") {
+        const q = s.quizQueue[s.quizIndex];
+        const meta = getMeta(q.wordId);
+        const hasKanji = meta.kanjis && meta.kanjis.length > 0;
+        const pct = Math.round((s.quizIndex / s.quizQueue.length) * 100);
+
+        const typeLabels = {
+          jp2vi: "Nhận diện: Nhật → Việt",
+          listen2jp: "Nghe → Chọn từ đúng",
+          vi2jp: "Gợi nhớ chủ động: Việt → Nhật"
+        };
+
+        let promptHtml = "";
+        if (q.mode === "listen2jp") {
+          promptHtml = `
+            <div style="font-size:12.5px; color:var(--fg-sub); margin-bottom:12px;">Bấm nghe và chọn từ tương ứng:</div>
+            ${audioBtnHtml(meta.word, "Nghe âm thanh")}
+          `;
+        } else if (q.mode === "jp2vi") {
+          promptHtml = `
+            <div style="font-size:12.5px; color:var(--fg-sub); margin-bottom:4px;">Chọn nghĩa tiếng Việt đúng:</div>
+            <div class="quiz-prompt jp">${meta.word}</div>
+            <div style="font-size:13px; color:var(--fg-sub);">
+              ${hasKanji ? `<span class="jp">${meta.kana}</span> · ` : ""}<span>${meta.romaji}</span>
+            </div>
+          `;
+        } else {
+          promptHtml = `
+            <div style="font-size:12.5px; color:var(--fg-sub); margin-bottom:4px;">Chọn từ tiếng Nhật đúng:</div>
+            <div class="quiz-prompt">${meta.meaning}</div>
+          `;
+        }
+
+        return `
+          <div class="header-nav">
+            <button type="button" class="btn-ghost" onclick="exitStudySession()">× Thoát</button>
+            <span style="font-size:12.5px; font-weight:700; color:var(--fg-sub);">Kiểm tra ${s.quizIndex + 1}/${s.quizQueue.length}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+          <div class="quiz-card">
+            <div class="quiz-pill">${typeLabels[q.mode]} ${q.isRetry ? "• Lặp cuối buổi" : ""}</div>
+            ${promptHtml}
+          </div>
+
+          <div class="choices-list">
+            ${q.options.map((opt, idx) => {
+              let cls = "";
+              if (s.answered) {
+                if (opt.isCorrect) cls = "correct";
+                else if (idx === s.chosenIdx) cls = "wrong";
+              }
+              return `
+                <button type="button" class="choice-option ${cls} ${opt.isJp ? "jp" : ""}" ${s.answered ? "disabled" : ""} onclick="submitStudyQuizChoice(${idx})">
+                  ${opt.text}
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${s.answered ? `
+            <div class="feedback-banner ${q.options[s.chosenIdx].isCorrect ? "ok" : "err"}">
+              ${q.options[s.chosenIdx].isCorrect
+                ? `✅ Chính xác! ${fullAnswerHtml(meta)}`
+                : (q.isRetry
+                    ? `❌ Chưa đúng! Đáp án đúng: ${fullAnswerHtml(meta)}`
+                    : `❌ Chưa đúng! Đáp án đúng: ${fullAnswerHtml(meta)} — sẽ lặp lại ở cuối buổi.`)
+              }
+            </div>
+            <button type="button" class="btn btn-primary" onclick="nextStudyQuizQuestion()">Tiếp tục →</button>
+          ` : ""}
+        `;
+      }
+
+      // Summary Phase
+      const lessonObj = LESSONS.find(l => l.id === s.lessonId) || LESSONS[1];
+      return `
+        <div class="header-nav">
+          <div style="font-size:18px; font-weight:800;">Hoàn thành buổi học</div>
+        </div>
+
+        <div class="card" style="text-align:center;">
+          <div style="font-size:28px; margin-bottom:4px;">🎉</div>
+          <div style="font-size:16px; font-weight:800;">Đã hoàn thành ${s.wordIds.length} từ mới!</div>
+          <div style="font-size:12.5px; color:var(--fg-sub); margin-top:4px;">
+            Mốc khởi đầu <strong>1 ngày</strong> áp dụng cho lượt học đầu tiên (hẹn ôn lại vào <strong>Ngày mai</strong>).
+          </div>
+        </div>
+
+        <div class="section-title">Kết quả từng từ</div>
+        ${s.wordIds.map(wid => {
+          const meta = getMeta(wid);
+          const ws = getWS(wid);
+          return `
+            <div class="word-row" style="cursor:default;">
+              <div>
+                <div class="word-top-line">${wordDisplayHtml(meta)}</div>
+                <div class="word-meaning">${meta.meaning}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:7px;">
+                <span style="font-size:11.5px; font-weight:700; color:var(--fg-sub);">Ngày mai</span>
+                ${renderStatusIcon(ws.status)}
+              </div>
+            </div>
+          `;
+        }).join("")}
+
+        <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="exitStudySession()">
+          Quay về ${lessonObj.title.split(":")[0]}
+        </button>
+      `;
+    }
+
+    function renderReviewHome() {
+      const allDue = getAllDueWords();
+      const mixedPool = getLearnedPoolByScope("mixed");
+      const currentPool = getLearnedPoolByScope(app.reviewScope);
+      const currentDueCount = currentPool.filter(w => getWS(w.id).status === "due" || getWS(w.id).dueInDays <= 0).length;
+      const exerciseSize = Math.min(10, currentPool.length);
+
+      return `
+        ${allDue.length >= 10 ? `
+          <div class="card" style="background:var(--st-due-soft); border-color:#FDBA74;">
+            <div style="font-size:13px; font-weight:700; color:#9A3412;">
+              Có ${allDue.length} từ đến hạn ôn tập hôm nay
+            </div>
+            <div style="font-size:12px; color:#7C2D12; margin-top:2px;">
+              Nên làm một lượt ôn tập để giữ trí nhớ (các bài học mới vẫn mở bình thường).
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="section-title">Chọn phạm vi bài tập ôn tập</div>
+
+        <div class="scope-option ${app.reviewScope === "mixed" ? "selected" : ""}" onclick="app.reviewScope='mixed'; saveState(); render();">
+          <div>
+            <div style="font-size:14.5px; font-weight:700;">Trộn các bài đã học</div>
+            <div style="font-size:12px; color:var(--fg-sub);">${mixedPool.length} từ đã học · ${allDue.length} từ đến hạn hôm nay</div>
+          </div>
+          <span style="font-size:16px; color:var(--primary); font-weight:800;">${app.reviewScope === "mixed" ? "●" : "○"}</span>
+        </div>
+
+        ${LESSONS.map(lesson => {
+          const lPool = getLearnedPoolByScope(lesson.id);
+          const lDue = lPool.filter(w => getWS(w.id).status === "due" || getWS(w.id).dueInDays <= 0).length;
+          const disabled = lPool.length === 0;
+          return `
+            <div class="scope-option ${String(app.reviewScope) === String(lesson.id) ? "selected" : ""}"
+                 style="${disabled ? "opacity:0.5; cursor:not-allowed;" : ""}"
+                 onclick="${disabled ? "" : `app.reviewScope=${lesson.id}; saveState(); render();`}">
+              <div>
+                <div style="font-size:14px; font-weight:700;">${lesson.title}</div>
+                <div style="font-size:12px; color:var(--fg-sub);">
+                  ${disabled ? "Chưa có từ đã học" : `${lPool.length} từ đã học · ${lDue} từ đến hạn hôm nay`}
+                </div>
+              </div>
+              <span style="font-size:16px; color:var(--primary); font-weight:800;">${String(app.reviewScope) === String(lesson.id) ? "●" : "○"}</span>
+            </div>
+          `;
+        }).join("")}
+
+        <div class="card" style="margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+            <span style="color:var(--fg-sub);">Từ đến hạn trong phạm vi:</span>
+            <strong style="color:var(--st-due);">${currentDueCount} từ</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:12px;">
+            <span style="color:var(--fg-sub);">Số câu bài tập lượt này:</span>
+            <strong>${exerciseSize} câu (tối đa 10)</strong>
+          </div>
+          <button type="button" class="btn btn-primary" ${exerciseSize === 0 ? "disabled" : ""} onclick="startReviewExercise()">
+            Bắt đầu làm bài tập (${exerciseSize} câu)
+          </button>
+        </div>
+      `;
+    }
+
+    function renderReviewSessionScreen() {
+      const r = app.reviewSession;
+      if (!r) return renderReviewHome();
+
+      if (r.phase === "summary") {
+        const correctTotal = r.results.filter(x => x.correct).length;
+        return `
+          <div class="header-nav">
+            <div style="font-size:18px; font-weight:800;">Kết quả ôn tập</div>
+          </div>
+
+          <div class="card" style="text-align:center;">
+            <div style="font-size:28px; margin-bottom:4px;">🎯</div>
+            <div style="font-size:16px; font-weight:800;">Đúng ${correctTotal}/${r.results.length} câu</div>
+            <div style="font-size:12.5px; color:var(--fg-sub); margin-top:4px;">
+              Chỉ các từ đến hạn hoặc trả lời sai mới cập nhật lịch ôn tiếp theo.
+            </div>
+          </div>
+
+          <div class="section-title">Chi tiết từng từ</div>
+          ${r.results.map(item => {
+            const meta = getMeta(item.wordId);
+            const ws = getWS(item.wordId);
+            return `
+              <div class="word-row" style="cursor:default;">
+                <div>
+                  <div class="word-top-line">${wordDisplayHtml(meta)}</div>
+                  <div class="word-meaning">${meta.meaning}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <span style="font-size:11px; font-weight:700; color:${item.srsChanged ? (item.correct ? "var(--st-remembered)" : "var(--st-due)") : "var(--fg-muted)"};">
+                    ${item.srsChanged ? `${item.oldDays}d → ${item.newDays}d` : "Luyện thêm"}
+                  </span>
+                  ${renderStatusIcon(ws.status)}
+                </div>
+              </div>
+            `;
+          }).join("")}
+
+          <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="exitReviewSession()">
+            Hoàn tất
+          </button>
+        `;
+      }
+
+      const q = r.questions[r.index];
+      const meta = getMeta(q.wordId);
+      const hasKanji = meta.kanjis && meta.kanjis.length > 0;
+      const pct = Math.round((r.index / r.questions.length) * 100);
+
+      let promptArea = "";
+      if (q.mode === "listen2jp") {
+        promptArea = `
+          <div style="font-size:12.5px; color:var(--fg-sub); margin-bottom:12px;">Nghe âm thanh và chọn từ đúng:</div>
+          ${audioBtnHtml(meta.word, "Nghe âm thanh")}
+        `;
+      } else if (q.mode === "jp2vi") {
+        promptArea = `
+          <div style="font-size:12.5px; color:var(--fg-sub); margin-bottom:4px;">Chọn nghĩa tiếng Việt đúng:</div>
+          <div class="quiz-prompt jp">${meta.word}</div>
+          <div style="font-size:13px; color:var(--fg-sub);">
+            ${hasKanji ? `<span class="jp">${meta.kana}</span> · ` : ""}<span>${meta.romaji}</span>
+          </div>
+        `;
+      } else {
+        promptArea = `
+          <div style="font-size:12.5px; color:var(--fg-sub); margin-bottom:4px;">Chọn từ tiếng Nhật đúng:</div>
+          <div class="quiz-prompt">${meta.meaning}</div>
+        `;
+      }
+
+      return `
+        <div class="header-nav">
+          <button type="button" class="btn-ghost" onclick="exitReviewSession()">× Thoát</button>
+          <span style="font-size:12.5px; font-weight:700; color:var(--fg-sub);">Câu ${r.index + 1}/${r.questions.length}</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+        <div class="quiz-card">
+          <div class="quiz-pill">Bài ${meta.lessonId}</div>
+          ${promptArea}
+        </div>
+
+        <div class="choices-list">
+          ${q.options.map((opt, idx) => {
+            let cls = "";
+            if (r.answered) {
+              if (opt.isCorrect) cls = "correct";
+              else if (idx === r.chosenIdx) cls = "wrong";
+            }
+            return `
+              <button type="button" class="choice-option ${cls} ${opt.isJp ? "jp" : ""}" ${r.answered ? "disabled" : ""} onclick="submitReviewChoice(${idx})">
+                ${opt.text}
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        ${r.answered && r.feedback ? `
+          <div class="feedback-banner ${r.feedback.ok ? "ok" : "err"}">
+            ${r.feedback.html}
+          </div>
+          <button type="button" class="btn btn-primary" onclick="nextReviewQuestion()">Tiếp theo →</button>
+        ` : ""}
+      `;
+    }
+
+    /* =========================================================================
+       15. MASTER RENDER & INITIALIZATION
+       ========================================================================= */
+    function render(afterCallback) {
+      const vp = document.getElementById("viewport");
+      const topShell = document.getElementById("top-shell");
+      const stickyFooter = document.getElementById("detail-sticky-footer");
+      const dueCount = getAllDueWords().length;
+
+      // Update Segmented Control active state & due pill
+      document.getElementById("seg-lessons").classList.toggle("active", app.topTab === "lessons");
+      document.getElementById("seg-review").classList.toggle("active", app.topTab === "review");
+      const duePill = document.getElementById("seg-due-pill");
+      if (dueCount > 0) {
+        duePill.style.display = "inline-block";
+        duePill.textContent = dueCount;
+      } else {
+        duePill.style.display = "none";
+      }
+
+      // Hide top Segmented Control when inside Focus Mode or sub-detail screens
+      const hideTopShell = app.screen !== "home";
+      topShell.classList.toggle("hidden", hideTopShell);
+
+      // Sticky bottom bar only on Vocabulary Detail Page
+      if (app.screen === "wordDetail" && app.selectedWordId) {
+        const ws = getWS(app.selectedWordId);
+        const isUnlearned = !ws || ws.status === "unlearned";
+        stickyFooter.classList.add("visible");
+        stickyFooter.innerHTML = `
+          <div class="detail-btn-grid">
+            <button type="button" class="btn btn-outline" onclick="openSingleCardModal('${app.selectedWordId}')">
+              Xem lại Flashcard
+            </button>
+            <button type="button" class="btn btn-primary" ${isUnlearned ? "disabled" : ""} onclick="markWordDueToday('${app.selectedWordId}')">
+              Cần ôn sớm
+            </button>
+          </div>
+          ${isUnlearned ? `<div class="helper-caption">Chỉ dùng cho từ đã học</div>` : ""}
+        `;
+      } else {
+        stickyFooter.classList.remove("visible");
+        stickyFooter.innerHTML = "";
+      }
+
+      // Render active view
+      if (app.screen === "home") {
+        vp.innerHTML = app.topTab === "review" ? renderReviewHome() : renderLessonsHome();
+      } else if (app.screen === "lessonDetail") {
+        vp.innerHTML = renderLessonDetail();
+      } else if (app.screen === "wordDetail") {
+        vp.innerHTML = renderWordDetailPage();
+      } else if (app.screen === "studySession") {
+        vp.innerHTML = renderStudySessionScreen();
+      } else if (app.screen === "reviewSession") {
+        vp.innerHTML = renderReviewSessionScreen();
+      }
+
+      if (typeof afterCallback === "function") afterCallback();
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      app = loadState();
+      render();
+    });
+  </script>
+</body>
+</html>

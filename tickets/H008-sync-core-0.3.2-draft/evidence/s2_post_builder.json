@@ -1,0 +1,74 @@
+{
+  "range": {
+    "from": 1797526800000,
+    "to": 1797586903767
+  },
+  "sessions": 1,
+  "subagents": 0,
+  "prompts": 1,
+  "steps": 29,
+  "tokens": {
+    "input": 41312,
+    "output": 6332,
+    "reasoning": 5489,
+    "cache": {
+      "read": 912676,
+      "write": 0
+    }
+  },
+  "cost": 0,
+  "tools": {
+    "mode": "detail",
+    "totals": {
+      "calls": 28,
+      "succeeded": 28,
+      "failed": 0,
+      "unfinished": 0
+    },
+    "usage": [
+      {
+        "name": "shell",
+        "calls": 27,
+        "succeeded": 27,
+        "failed": 0,
+        "unfinished": 0,
+        "durationP50": 93
+      },
+      {
+        "name": "write",
+        "calls": 1,
+        "succeeded": 1,
+        "failed": 0,
+        "unfinished": 0,
+        "durationP50": 12
+      }
+    ]
+  },
+  "activeDays": 1,
+  "streak": 1,
+  "activity": [
+    {
+      "date": "2026-12-18",
+      "steps": 29
+    }
+  ],
+  "models": [
+    {
+      "model": {
+        "id": "muse-ember-1.1",
+        "providerID": "opencode-go"
+      },
+      "steps": 29,
+      "tokens": {
+        "input": 41312,
+        "output": 6332,
+        "reasoning": 5489,
+        "cache": {
+          "read": 912676,
+          "write": 0
+        }
+      },
+      "cost": 0
+    }
+  ]
+}

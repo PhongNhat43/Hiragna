@@ -1,0 +1,14 @@
+### Upgrade v0.2 -> v0.3: setup run 1 (expected provision adapters/)
+[OK]   Runtime provisioned and verified at 5f9ed489663fb44aa374e645bdc6ecbaa2b7a12e (0.3.0-draft).
+EXIT=0
+--- runtime entries ---
+adapters
+core
+kits
+--- adapters entries ---
+manual
+opencode
+orca
+--- manifest keys ---
+{'adapters_bundle_sha256': 'b0e43cd8111def3543483e3b9db2497fd90334fecb137d5f67781325de054ed1', 'core_bundle_sha256': '923c3447c9b09f81dc3b2765503d28e2b7400a9bcc24432d3e3f905e22df0304', 'factory_commit': '5f9ed489663fb44aa374e645bdc6ecbaa2b7a12e', 'factory_version': '0.3.0-draft', 'kits': {'japanese-learning': '0aecf3e0978e9fe974bd994df30fff2d578d065eb7fbb7d32e407b38af27fead', 'web-frontend': '5f9d63bc1f2ee9fd84ab0ef3ba53a56362c98fc0bb22fdf54d04433d34fb82c6'}}
+file_count 51
